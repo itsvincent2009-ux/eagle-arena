@@ -18,3 +18,13 @@ node_modules/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Database files
+*.sqlite3
+*.db
+
+# Uploaded media files
+backend/media/
+
+# Misplaced test image
+backend/products/samsung.webp
