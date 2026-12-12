@@ -30,6 +30,150 @@
 
     <!-- CART PAGE STYLES -->
     <link rel="stylesheet" href="../assets/css/cart.css">
+    <style>
+
+/* =========================================
+   CART PAGE — SIMPLE HEADER
+========================================= */
+
+.cart-page-header {
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 1px solid #e9edf2;
+    position: relative;
+    z-index: 100;
+}
+
+.cart-header-inner {
+    width: min(1320px, 92%);
+    min-height: 82px;
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    position: relative;
+}
+
+/* BACK TO SHOP */
+
+.cart-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #071a36;
+    text-decoration: none;
+
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+
+    padding: 11px 17px;
+
+    border: 1px solid #e2e7ee;
+    border-radius: 6px;
+
+    transition: all 0.25s ease;
+}
+
+.cart-back-button i {
+    font-size: 13px;
+    transition: transform 0.25s ease;
+}
+
+.cart-back-button:hover {
+    color: #1455a0;
+    border-color: #1455a0;
+    background: #f5f8fc;
+}
+
+.cart-back-button:hover i {
+    transform: translateX(-4px);
+}
+
+/* CENTERED LOGO TEXT */
+
+.cart-header-logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    text-decoration: none;
+    font-family: 'Manrope', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+.cart-header-logo span:first-child {
+    color: #071a36;
+}
+
+.cart-header-logo span:last-child {
+    color: #1455a0;
+}
+
+/* SECURITY LABEL */
+
+.cart-header-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #64748b;
+
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cart-header-label i {
+    color: #1455a0;
+    font-size: 14px;
+}
+
+/* MOBILE */
+
+@media (max-width: 576px) {
+
+    .cart-header-inner {
+        min-height: 70px;
+        width: 92%;
+    }
+
+    .cart-back-button {
+        padding: 9px 11px;
+        gap: 7px;
+        font-size: 12px;
+    }
+
+    .cart-back-button i {
+        font-size: 11px;
+    }
+
+    .cart-header-logo {
+        font-size: 15px;
+        gap: 3px;
+    }
+
+    .cart-header-label {
+        font-size: 0;
+        gap: 0;
+    }
+
+    .cart-header-label i {
+        font-size: 16px;
+    }
+
+}
+
+</style>
 
 </head>
 
@@ -39,230 +183,34 @@
          EAGLE ARENA SHARED HEADER
     ========================================== -->
 
-    <header class="main-header site-header" id="mainHeader">
+  <!-- =========================================
+     SIMPLE CART PAGE HEADER
+========================================== -->
 
-        <!-- MOBILE HEADER -->
+<header class="cart-page-header">
 
-        <div class="mobile-header-top">
+    <div class="cart-header-inner">
 
-            <button class="mobile-menu-btn" id="mobileMenuButton"
-                type="button"
-                aria-label="Open navigation menu"
-                aria-expanded="false"
-                aria-controls="mainNav">
+        <a href="products.html" class="cart-back-button">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Shop</span>
+        </a>
 
-                <i class="fa-solid fa-bars"></i>
+        <a href="index.html" class="cart-header-logo">
+            <span>EAGLE</span>
+            <span>ARENA</span>
+        </a>
 
-            </button>
-
-            <a href="index.html" class="logo">
-
-                <span class="logo-icon">
-                    <i class="fa-solid fa-eagle"></i>
-                </span>
-
-                <span class="logo-text">
-                    <strong>EAGLE</strong>
-                    <small>ARENA</small>
-                </span>
-
-            </a>
-
-            <a href="cart.html" class="cart-button header-action"
-                aria-label="Shopping cart">
-
-                <i class="fa-solid fa-bag-shopping"></i>
-                <span class="cart-count" id="cartCount">0</span>
-
-            </a>
-
+        <div class="cart-header-label">
+            <i class="fa-solid fa-lock"></i>
+            <span>Secure Shopping</span>
         </div>
 
+    </div>
 
-        <!-- MOBILE SEARCH -->
+</header>
 
-        <div class="mobile-search">
-
-            <form class="search-form" id="mobileSearchForm">
-
-                <i class="fa-solid fa-magnifying-glass"></i>
-
-                <input type="search"
-                    id="mobileSearch"
-                    placeholder="Search products, brands and more..."
-                    autocomplete="off">
-
-                <button type="submit" aria-label="Search">
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-
-            </form>
-
-        </div>
-
-
-        <!-- DESKTOP HEADER -->
-
-        <div class="header-main container desktop-header-main">
-
-            <a href="index.html" class="logo">
-
-                <span class="logo-icon">
-                    <i class="fa-solid fa-eagle"></i>
-                </span>
-
-                <span class="logo-text">
-                    <strong>EAGLE</strong>
-                    <small>ARENA</small>
-                </span>
-
-            </a>
-
-
-            <nav class="main-nav" id="mainNav">
-
-                <a href="index.html" class="nav-link">Home</a>
-
-
-                <div class="nav-item has-dropdown">
-
-                    <div class="shop-nav-heading">
-
-                        <a href="products.html" class="nav-link">Shop</a>
-
-                        <button type="button"
-                            class="shop-toggle-button"
-                            aria-label="Expand shop categories"
-                            aria-expanded="false">
-
-                            <i class="fa-solid fa-chevron-down"></i>
-
-                        </button>
-
-                    </div>
-
-
-                    <div class="mega-menu">
-
-                        <div class="mega-menu-column">
-
-                            <h4>Explore Products</h4>
-
-                            <a href="products.html">All Products</a>
-                            <a href="products.html?category=phones">Smartphones</a>
-                            <a href="products.html?category=laptops">Laptops</a>
-                            <a href="products.html?category=tablets">Tablets</a>
-                            <a href="products.html?category=accessories">Accessories</a>
-
-                        </div>
-
-
-                        <div class="mega-menu-column">
-
-                            <h4>Popular Collections</h4>
-
-                            <a href="products.html?category=audio">Audio & Headphones</a>
-                            <a href="products.html?category=gaming">Gaming</a>
-                            <a href="products.html?category=wearables">Smart Watches</a>
-                            <a href="products.html?category=electronics">Electronics</a>
-
-                        </div>
-
-
-                        <div class="mega-menu-feature">
-
-                            <span>THE EAGLE COLLECTION</span>
-
-                            <h3>Find your next favourite device.</h3>
-
-                            <a href="products.html">
-                                Explore the store
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <a href="account.html" class="nav-link mobile-extra-link">
-                    <i class="fa-regular fa-user"></i>
-                    <span>My Account</span>
-                </a>
-
-                <a href="contact.html" class="nav-link mobile-extra-link">
-                    <i class="fa-regular fa-envelope"></i>
-                    <span>Contact Us</span>
-                </a>
-
-
-                <a href="products.html?category=phones" class="nav-link">Phones</a>
-                <a href="products.html?category=laptops" class="nav-link">Laptops</a>
-                <a href="products.html?category=accessories" class="nav-link">Accessories</a>
-                <a href="products.html?sort=newest" class="nav-link">New Arrivals</a>
-
-            </nav>
-
-
-            <div class="header-actions">
-
-                <a href="login.html"
-                    class="header-action header-account"
-                    aria-label="My Account">
-
-                    <i class="fa-regular fa-user"></i>
-                    <span class="action-label">Account</span>
-
-                </a>
-
-
-                <a href="cart.html"
-                    class="cart-button header-action"
-                    aria-label="Shopping Cart">
-
-                    <i class="fa-solid fa-bag-shopping"></i>
-                    <span class="action-label">Cart</span>
-                    <span class="cart-count" id="desktopCartCount">0</span>
-
-                </a>
-
-            </div>
-
-        </div>
-
-
-        <!-- DESKTOP SEARCH -->
-
-        <div class="header-search-container">
-
-            <div class="container">
-
-                <form class="header-search search-form" id="searchForm">
-
-                    <i class="fa-solid fa-magnifying-glass"></i>
-
-                    <input type="search"
-                        id="headerSearch"
-                        placeholder="Search phones, laptops, accessories and more..."
-                        autocomplete="off">
-
-                    <button type="submit">Search</button>
-
-                </form>
-
-            </div>
-
-        </div>
-
-    </header>
-
-
-    <!-- MOBILE NAVIGATION OVERLAY -->
-
-    <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
-
+    
 
     <!-- =========================================
          MAIN CART PAGE
@@ -569,10 +517,7 @@
     <!-- EXISTING CART PAGE FUNCTIONALITY -->
     <script src="../assets/js/cart-page.js"></script>
 
-    <!-- SHARED NAVIGATION -->
-    <script src="../assets/js/shop-navigation.js"></script>
-    <script src="../assets/js/shop-header-scroll.js"></script>
-
+   
 </body>
 
 </html>
