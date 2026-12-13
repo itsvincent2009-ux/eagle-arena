@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart | Eagle Arena</title>
+
+    <meta name="description" content="Review your selected products and proceed to checkout at Eagle Arena.">
+    <meta name="theme-color" content="#071a36">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- SHARED EAGLE ARENA STYLES -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/customer.css">
+
+    <!-- CART PAGE STYLES -->
+    <link rel="stylesheet" href="../assets/css/cart.css">
+
+</head>
+
+<body>
+
+    <!-- =========================================
+         EAGLE ARENA SHARED HEADER
+    ========================================== -->
+
+    <header class="main-header site-header" id="mainHeader">
+
+        <!-- MOBILE HEADER -->
+
+        <div class="mobile-header-top">
+
+            <button class="mobile-menu-btn" id="mobileMenuButton"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="mainNav">
+
+                <i class="fa-solid fa-bars"></i>
+
+            </button>
+
+            <a href="index.html" class="logo">
+
+                <span class="logo-icon">
+                    <i class="fa-solid fa-eagle"></i>
+                </span>
+
+                <span class="logo-text">
+                    <strong>EAGLE</strong>
+                    <small>ARENA</small>
+                </span>
+
+            </a>
+
+            <a href="cart.html" class="cart-button header-action"
+                aria-label="Shopping cart">
+
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="cart-count" id="cartCount">0</span>
+
+            </a>
+
+        </div>
+
+
+        <!-- MOBILE SEARCH -->
+
+        <div class="mobile-search">
+
+            <form class="search-form" id="mobileSearchForm">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input type="search"
+                    id="mobileSearch"
+                    placeholder="Search products, brands and more..."
+                    autocomplete="off">
+
+                <button type="submit" aria-label="Search">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- DESKTOP HEADER -->
+
+        <div class="header-main container desktop-header-main">
+
+            <a href="index.html" class="logo">
+
+                <span class="logo-icon">
+                    <i class="fa-solid fa-eagle"></i>
+                </span>
+
+                <span class="logo-text">
+                    <strong>EAGLE</strong>
+                    <small>ARENA</small>
+                </span>
+
+            </a>
+
+
+            <nav class="main-nav" id="mainNav">
+
+                <a href="index.html" class="nav-link">Home</a>
+
+
+                <div class="nav-item has-dropdown">
+
+                    <div class="shop-nav-heading">
+
+                        <a href="products.html" class="nav-link">Shop</a>
+
+                        <button type="button"
+                            class="shop-toggle-button"
+                            aria-label="Expand shop categories"
+                            aria-expanded="false">
+
+                            <i class="fa-solid fa-chevron-down"></i>
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="mega-menu">
+
+                        <div class="mega-menu-column">
+
+                            <h4>Explore Products</h4>
+
+                            <a href="products.html">All Products</a>
+                            <a href="products.html?category=phones">Smartphones</a>
+                            <a href="products.html?category=laptops">Laptops</a>
+                            <a href="products.html?category=tablets">Tablets</a>
+                            <a href="products.html?category=accessories">Accessories</a>
+
+                        </div>
+
+
+                        <div class="mega-menu-column">
+
+                            <h4>Popular Collections</h4>
+
+                            <a href="products.html?category=audio">Audio & Headphones</a>
+                            <a href="products.html?category=gaming">Gaming</a>
+                            <a href="products.html?category=wearables">Smart Watches</a>
+                            <a href="products.html?category=electronics">Electronics</a>
+
+                        </div>
+
+
+                        <div class="mega-menu-feature">
+
+                            <span>THE EAGLE COLLECTION</span>
+
+                            <h3>Find your next favourite device.</h3>
+
+                            <a href="products.html">
+                                Explore the store
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <a href="account.html" class="nav-link mobile-extra-link">
+                    <i class="fa-regular fa-user"></i>
+                    <span>My Account</span>
+                </a>
+
+                <a href="contact.html" class="nav-link mobile-extra-link">
+                    <i class="fa-regular fa-envelope"></i>
+                    <span>Contact Us</span>
+                </a>
+
+
+                <a href="products.html?category=phones" class="nav-link">Phones</a>
+                <a href="products.html?category=laptops" class="nav-link">Laptops</a>
+                <a href="products.html?category=accessories" class="nav-link">Accessories</a>
+                <a href="products.html?sort=newest" class="nav-link">New Arrivals</a>
+
+            </nav>
+
+
+            <div class="header-actions">
+
+                <a href="login.html"
+                    class="header-action header-account"
+                    aria-label="My Account">
+
+                    <i class="fa-regular fa-user"></i>
+                    <span class="action-label">Account</span>
+
+                </a>
+
+
+                <a href="cart.html"
+                    class="cart-button header-action"
+                    aria-label="Shopping Cart">
+
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="action-label">Cart</span>
+                    <span class="cart-count" id="desktopCartCount">0</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- DESKTOP SEARCH -->
+
+        <div class="header-search-container">
+
+            <div class="container">
+
+                <form class="header-search search-form" id="searchForm">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input type="search"
+                        id="headerSearch"
+                        placeholder="Search phones, laptops, accessories and more..."
+                        autocomplete="off">
+
+                    <button type="submit">Search</button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- MOBILE NAVIGATION OVERLAY -->
+
+    <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
+
+
+    <!-- =========================================
+         MAIN CART PAGE
+    ========================================== -->
+
+    <main class="cart-page">
+
+        <!-- PAGE HEADING -->
+
+        <section class="cart-heading">
+
+            <div>
+
+                <span class="cart-eyebrow">YOUR SELECTION</span>
+
+                <h1>Your Shopping Cart</h1>
+
+                <p>
+                    Review your selected items and make sure everything
+                    is ready before checkout.
+                </p>
+
+            </div>
+
+
+            <div class="cart-heading-meta">
+
+                <span class="cart-item-count" id="cartItemCount">
+                    0 Items
+                </span>
+
+                <div class="cart-security-label">
+                    <i class="fa-solid fa-lock"></i>
+                    Secure Shopping
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CART CONTENT -->
+
+        <div class="cart-layout">
+
+
+            <!-- =====================================
+                 CART PRODUCTS
+            ====================================== -->
+
+            <section class="cart-products-section">
+
+                <div class="cart-section-heading">
+
+                    <div>
+                        <span class="cart-section-eyebrow">YOUR ORDER</span>
+                        <h2>Cart Items</h2>
+                    </div>
+
+                    <span id="cartProductCount">0 products</span>
+
+                </div>
+
+
+                <!-- DYNAMIC CART ITEMS -->
+
+                <div class="cart-items" id="cartItems">
+
+                    <div class="cart-loading">
+
+                        <i class="fas fa-spinner fa-spin"></i>
+
+                        <p>Loading your cart...</p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- EMPTY CART -->
+
+                <div class="empty-cart" id="emptyCart" hidden>
+
+                    <div class="empty-cart-icon">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+
+                    <span class="cart-section-eyebrow">NOTHING HERE YET</span>
+
+                    <h2>Your cart is empty</h2>
+
+                    <p>
+                        You haven't added any products yet.
+                        Explore our collection and find your next favourite device.
+                    </p>
+
+                    <a href="products.html" class="shop-now-button">
+
+                        Explore Products
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+
+                <!-- CART ACTIONS -->
+
+                <div class="cart-bottom-actions" id="cartBottomActions">
+
+                    <a href="products.html" class="back-to-shop">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+
+                        Continue Shopping
+
+                    </a>
+
+
+                    <button type="button"
+                        id="clearCartBtn"
+                        class="clear-cart-button">
+
+                        <i class="fa-regular fa-trash-can"></i>
+
+                        Clear Cart
+
+                    </button>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =====================================
+                 ORDER SUMMARY
+            ====================================== -->
+
+            <aside class="cart-summary" id="cartSummary">
+
+                <div class="summary-heading">
+
+                    <div>
+
+                        <span>ORDER OVERVIEW</span>
+
+                        <h2>Order Summary</h2>
+
+                    </div>
+
+                    <i class="fa-solid fa-receipt"></i>
+
+                </div>
+
+
+                <!-- SUBTOTAL -->
+
+                <div class="summary-row">
+
+                    <span>Subtotal</span>
+
+                    <strong id="cartSubtotal">₦0.00</strong>
+
+                </div>
+
+
+                <!-- DELIVERY -->
+
+                <div class="summary-row">
+
+                    <span>Estimated Delivery</span>
+
+                    <strong id="cartShipping">Calculated at checkout</strong>
+
+                </div>
+
+
+                <!-- DISCOUNT -->
+
+                <div class="summary-row discount-row">
+
+                    <span>Discount</span>
+
+                    <strong id="cartDiscount">₦0.00</strong>
+
+                </div>
+
+
+                <div class="summary-divider"></div>
+
+
+                <!-- TOTAL -->
+
+                <div class="cart-total-row">
+
+                    <span>Estimated Total</span>
+
+                    <strong id="cartTotal">₦0.00</strong>
+
+                </div>
+
+
+                <!-- CHECKOUT -->
+
+                <a href="checkout.html"
+                    class="checkout-button"
+                    id="checkoutButton">
+
+                    Proceed to Checkout
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+
+                <div class="secure-payment-note">
+
+                    <i class="fa-solid fa-lock"></i>
+
+                    <span>Secure checkout and protected payment</span>
+
+                </div>
+
+
+                <!-- SHOPPING BENEFITS -->
+
+                <div class="cart-benefits">
+
+                    <div>
+
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                        <span>
+                            <strong>Secure Shopping</strong>
+                            <small>Your information is protected.</small>
+                        </span>
+
+                    </div>
+
+
+                    <div>
+
+                        <i class="fa-solid fa-truck-fast"></i>
+
+                        <span>
+                            <strong>Reliable Delivery</strong>
+                            <small>Delivery options available at checkout.</small>
+                        </span>
+
+                    </div>
+
+
+                    <div>
+
+                        <i class="fa-solid fa-headset"></i>
+
+                        <span>
+                            <strong>Customer Support</strong>
+                            <small>We're here to help.</small>
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="cart-footer">
+
+        <p>
+            © 2026 Eagle Arena. All rights reserved.
+        </p>
+
+        <div>
+            <i class="fa-solid fa-lock"></i>
+            Secure shopping experience
+        </div>
+
+    </footer>
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/utils.js"></script>
+
+    <!-- EXISTING CART SERVICE -->
+    <script src="../assets/js/cart.js"></script>
+
+    <!-- EXISTING CART PAGE FUNCTIONALITY -->
+    <script src="../assets/js/cart-page.js"></script>
+
+    <!-- SHARED NAVIGATION -->
+    <script src="../assets/js/shop-navigation.js"></script>
+    <script src="../assets/js/shop-header-scroll.js"></script>
+
+</body>
+
+</html>

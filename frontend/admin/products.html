@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071a36">
+<title>Products | Eagle Arena Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body class="admin-body" data-admin-page="products">
+<div class="admin-app" id="adminApp">
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+<a class="admin-brand" href="dashboard.html"><span class="brand-mark"><i class="fa-solid fa-eagle"></i></span><span class="brand-copy"><strong>EAGLE ARENA</strong><small>ADMIN PANEL</small></span></a>
+<button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true"><i class="fa-solid fa-angles-left"></i></button>
+<div class="sidebar-section-label">WORKSPACE</div>
+<nav class="admin-nav">
+<a href="dashboard.html" class="admin-nav-link "><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+<a href="products.html" class="admin-nav-link active"><i class="fa-solid fa-box"></i><span>Products</span></a>
+<a href="categories.html" class="admin-nav-link "><i class="fa-solid fa-layer-group"></i><span>Categories</span></a>
+<a href="orders.html" class="admin-nav-link "><i class="fa-solid fa-bag-shopping"></i><span>Orders</span></a>
+<a href="customers.html" class="admin-nav-link "><i class="fa-solid fa-users"></i><span>Customers</span></a>
+<a href="inventory.html" class="admin-nav-link "><i class="fa-solid fa-warehouse"></i><span>Inventory</span></a>
+<a href="sales.html" class="admin-nav-link "><i class="fa-solid fa-chart-line"></i><span>Sales</span></a>
+</nav>
+<div class="sidebar-bottom"><a href="../customer/index.html" class="admin-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>View store</span></a><button class="admin-nav-link logout-link" id="adminLogout" type="button"><i class="fa-solid fa-right-from-bracket"></i><span>Sign out</span></button></div>
+</aside>
+<div class="admin-main">
+<header class="admin-topbar">
+<button class="mobile-sidebar-toggle" id="mobileSidebarToggle" type="button" aria-label="Open navigation" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+<div class="topbar-heading"><span class="eyebrow">EAGLE ARENA / ADMIN</span><h1>Products</h1></div>
+<div class="topbar-actions"><a href="../customer/index.html" class="store-link"><i class="fa-solid fa-store"></i><span>View store</span></a><div class="admin-profile"><span class="profile-avatar">EA</span><span class="profile-copy"><strong id="adminDisplayName">Administrator</strong><small>Store admin</small></span></div></div>
+</header>
+<main class="admin-content">
+
+<section class="admin-page-toolbar"><div><p>Manage the products available in your store.</p></div><a class="admin-button admin-button-primary" href="add-product.html"><i class="fa-solid fa-plus"></i> Add product</a></section>
+<section class="admin-panel">
+ <div class="table-toolbar"><label class="admin-search"><i class="fa-solid fa-magnifying-glass"></i><input id="productSearch" type="search" placeholder="Search products..." aria-label="Search products"></label><select id="productCategoryFilter"><option value="">All categories</option></select><select id="productStockFilter"><option value="">All stock statuses</option><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
+ <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminProductsTable"><tr><td colspan="6" class="table-empty">Products will load when the admin API is connected.</td></tr></tbody></table></div>
+ <div class="table-footer"><span id="productsCount">0 products</span><div class="table-pagination" id="productsPagination"></div></div>
+</section>
+</main>
+<footer class="admin-footer"><span>© <span data-current-year></span> Eagle Arena</span><span>Store administration</span></footer>
+</div></div>
+<div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script src="../assets/js/admin-ui.js"></script>
+</body></html>

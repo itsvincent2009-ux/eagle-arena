@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contact Us | Eagle Arena</title>
+
+    <meta name="description"
+        content="Contact Eagle Arena customer support for product enquiries, order assistance and general support.">
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- CONTACT CSS -->
+    <link rel="stylesheet" href="../assets/css/contact.css">
+</head>
+
+<body>
+
+    <!-- =====================================
+         HEADER
+    ====================================== -->
+
+    <header class="contact-header">
+
+        <div class="contact-header-container">
+
+            <a href="index.html" class="contact-logo" aria-label="Eagle Arena homepage">
+
+                <span class="logo-icon">
+                    <i class="fa-solid fa-eagle"></i>
+                </span>
+
+                <span class="logo-text">
+                    <strong>EAGLE</strong>
+                    <small>ARENA</small>
+                </span>
+
+            </a>
+
+            <a href="index.html" class="back-to-shopping">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Shopping</span>
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        
+
+
+        <!-- =====================================
+             CONTACT FORM SECTION
+        ====================================== -->
+
+        <section class="contact-main" id="contactForm">
+
+            <div class="contact-main-container">
+
+
+                <!-- LEFT INFORMATION -->
+
+                <div class="contact-main-info">
+
+                    <span class="section-eyebrow">
+                        SEND US A MESSAGE
+                    </span>
+
+                    <h2>
+                        We'd Love to
+                        Hear From You.
+                    </h2>
+
+                    <p class="contact-main-description">
+                        Whether you need help choosing a product,
+                        tracking an order, or resolving an issue,
+                        send us a message.
+                    </p>
+
+
+                    <div class="contact-benefits">
+
+                        <div class="contact-benefit">
+
+                            <div class="benefit-icon">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+
+                            <div>
+                                <h4>Product Enquiries</h4>
+                                <p>Questions about our products.</p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="contact-benefit">
+
+                            <div class="benefit-icon">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+
+                            <div>
+                                <h4>Order Assistance</h4>
+                                <p>Help with purchases and delivery.</p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="contact-benefit">
+
+                            <div class="benefit-icon">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+
+                            <div>
+                                <h4>General Support</h4>
+                                <p>We're ready to help.</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="contact-support-note">
+
+                        <div class="support-note-icon">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+
+                        <div>
+                            <h4>Your information matters.</h4>
+
+                            <p>
+                                Information submitted through our contact
+                                form should be handled securely.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FORM -->
+
+                <div class="contact-form-card">
+
+                    <div class="form-heading">
+
+                        <h3>Send a Message</h3>
+
+                        <p>
+                            Fill in the form below and tell us how we can help.
+                        </p>
+
+                    </div>
+
+
+                    <form id="contactFormElement" novalidate>
+
+
+                        <!-- NAME AND EMAIL -->
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="contactName">
+                                    Full Name <span>*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="contactName"
+                                    name="name"
+                                    placeholder="Enter your full name"
+                                    autocomplete="name"
+                                    required>
+
+                                <small class="form-error" id="nameError"></small>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="contactEmail">
+                                    Email Address <span>*</span>
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="contactEmail"
+                                    name="email"
+                                    placeholder="you@example.com"
+                                    autocomplete="email"
+                                    required>
+
+                                <small class="form-error" id="emailError"></small>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PHONE AND SUBJECT -->
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="contactPhone">
+                                    Phone Number
+                                </label>
+
+                                <input
+                                    type="tel"
+                                    id="contactPhone"
+                                    name="phone"
+                                    placeholder="Your phone number"
+                                    autocomplete="tel">
+
+                                <small class="form-error" id="phoneError"></small>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="contactSubject">
+                                    Subject <span>*</span>
+                                </label>
+
+                                <select
+                                    id="contactSubject"
+                                    name="subject"
+                                    required>
+
+                                    <option value="">Select an enquiry type</option>
+
+                                    <option value="Product Enquiry">
+                                        Product Enquiry
+                                    </option>
+
+                                    <option value="Order Assistance">
+                                        Order Assistance
+                                    </option>
+
+                                    <option value="Delivery">
+                                        Delivery
+                                    </option>
+
+                                    <option value="Payment">
+                                        Payment
+                                    </option>
+
+                                    <option value="Returns and Refunds">
+                                        Returns and Refunds
+                                    </option>
+
+                                    <option value="General Enquiry">
+                                        General Enquiry
+                                    </option>
+
+                                    <option value="Other">
+                                        Other
+                                    </option>
+
+                                </select>
+
+                                <small class="form-error" id="subjectError"></small>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ORDER NUMBER -->
+
+                        <div class="form-group">
+
+                            <label for="orderNumber">
+                                Order Number <span class="optional">(Optional)</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="orderNumber"
+                                name="orderNumber"
+                                placeholder="Enter your order number if applicable">
+
+                        </div>
+
+
+                        <!-- MESSAGE -->
+
+                        <div class="form-group">
+
+                            <label for="contactMessage">
+                                Your Message <span>*</span>
+                            </label>
+
+                            <textarea
+                                id="contactMessage"
+                                name="message"
+                                rows="6"
+                                maxlength="2000"
+                                placeholder="Tell us how we can help..."
+                                required></textarea>
+
+                            <div class="message-footer">
+
+                                <small class="form-error" id="messageError"></small>
+
+                                <span id="characterCount">0/2000</span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- SUBMIT -->
+
+                        <button
+                            type="submit"
+                            class="contact-submit-button"
+                            id="submitButton">
+
+                            <span>Send Message</span>
+
+                            <i class="fa-solid fa-paper-plane"></i>
+
+                        </button>
+
+
+                        <!-- FORM STATUS -->
+
+                        <p
+                            id="formMessage"
+                            role="status"
+                            aria-live="polite">
+                        </p>
+
+
+                        <p class="form-privacy-note">
+                            <i class="fa-solid fa-lock"></i>
+
+                            Your information is handled according to our
+                            <a href="privacy-policy.html">Privacy Policy</a>.
+                        </p>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             FREQUENTLY ASKED QUESTIONS
+        ====================================== -->
+
+        <section class="contact-faq">
+
+            <div class="faq-container">
+
+                <div class="section-heading">
+
+                    <span class="section-eyebrow">
+                        NEED QUICK ANSWERS?
+                    </span>
+
+                    <h2>Frequently Asked Questions</h2>
+
+                    <p>
+                        Here are some common questions about shopping with Eagle Arena.
+                    </p>
+
+                </div>
+
+
+                <div class="faq-grid">
+
+
+                    <!-- FAQ 1 -->
+
+                    <div class="faq-item">
+
+                        <button
+                            type="button"
+                            class="faq-question"
+                            aria-expanded="false">
+
+                            <span>How can I track my order?</span>
+
+                            <i class="fa-solid fa-plus"></i>
+
+                        </button>
+
+                        <div class="faq-answer">
+
+                            <p>
+                                You can check your order information through
+                                your Eagle Arena account. Sign in and visit
+                                your orders section to view available updates.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FAQ 2 -->
+
+                    <div class="faq-item">
+
+                        <button
+                            type="button"
+                            class="faq-question"
+                            aria-expanded="false">
+
+                            <span>What payment methods are supported?</span>
+
+                            <i class="fa-solid fa-plus"></i>
+
+                        </button>
+
+                        <div class="faq-answer">
+
+                            <p>
+                                Available payment methods will be displayed
+                                during checkout when payment services are
+                                configured.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FAQ 3 -->
+
+                    <div class="faq-item">
+
+                        <button
+                            type="button"
+                            class="faq-question"
+                            aria-expanded="false">
+
+                            <span>How can I ask about a product?</span>
+
+                            <i class="fa-solid fa-plus"></i>
+
+                        </button>
+
+                        <div class="faq-answer">
+
+                            <p>
+                                You can use the contact form on this page.
+                                Select Product Enquiry as your subject and
+                                include the product details in your message.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FAQ 4 -->
+
+                    <div class="faq-item">
+
+                        <button
+                            type="button"
+                            class="faq-question"
+                            aria-expanded="false">
+
+                            <span>How can I request a return or refund?</span>
+
+                            <i class="fa-solid fa-plus"></i>
+
+                        </button>
+
+                        <div class="faq-answer">
+
+                            <p>
+                                Contact our support team with your order
+                                number and a description of the issue.
+                                Our team can then provide guidance on the
+                                available return or refund process.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer class="contact-footer">
+
+        <div class="contact-footer-container">
+
+            <a href="index.html" class="contact-footer-logo">
+
+                <span class="logo-icon">
+                    <i class="fa-solid fa-eagle"></i>
+                </span>
+
+                <span class="logo-text">
+                    <strong>EAGLE</strong>
+                    <small>ARENA</small>
+                </span>
+
+            </a>
+
+
+            <p class="footer-copyright">
+                &copy; <span id="currentYear">2026</span>
+                Eagle Arena. All rights reserved.
+            </p>
+
+
+            <div class="footer-security">
+
+                <i class="fa-solid fa-lock"></i>
+
+                <span>Secure shopping experience</span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- CONTACT JAVASCRIPT -->
+    <script src="../assets/js/contact.js"></script>
+
+</body>
+</html>

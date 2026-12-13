@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Product Details | Eagle Arena</title>
+
+    <meta name="description" content="View product details and shop quality gadgets and accessories at Eagle Arena.">
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- PRODUCT DETAILS CSS -->
+    <link rel="stylesheet" href="../assets/css/product-details.css">
+</head>
+
+<body>
+
+    <!-- PAGE HEADER -->
+    <header class="product-page-header">
+        <div class="product-header-container">
+
+            <a href="index.html" class="product-page-logo">
+                <span class="logo-icon">
+                    <i class="fas fa-bolt"></i>
+                </span>
+                <span>Eagle Arena</span>
+            </a>
+
+            <a href="shop.html" class="back-to-shop">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Shop</span>
+            </a>
+
+        </div>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="product-details-main">
+
+        <!-- BREADCRUMB -->
+        <div class="product-breadcrumb">
+            <a href="index.html">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="shop.html">Shop</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Product Details</span>
+        </div>
+
+
+        <!-- PRODUCT DETAILS -->
+        <section class="product-details-section" id="productDetails">
+
+            <!-- PRODUCT IMAGES -->
+            <div class="product-gallery">
+
+                <div class="product-main-image">
+                    <img
+                        src="../assets/images/product-placeholder.png"
+                        alt="Product image"
+                        id="mainProductImage"
+                    >
+
+                    <span class="product-image-badge" id="productBadge"></span>
+                </div>
+
+                <div class="product-thumbnail-list" id="productThumbnails">
+                    <!-- Product thumbnails will be loaded here -->
+                </div>
+
+            </div>
+
+
+            <!-- PRODUCT INFORMATION -->
+            <div class="product-information">
+
+                <span class="product-brand" id="productBrand">
+                    Product Brand
+                </span>
+
+                <h1 id="productName">Loading product...</h1>
+
+                <div class="product-rating" id="productRating">
+                    <!-- Rating information will be loaded here -->
+                </div>
+
+                <div class="product-price-container">
+                    <span class="product-price" id="productPrice">₦0.00</span>
+                    <span class="product-old-price" id="productOldPrice"></span>
+                </div>
+
+                <div class="product-availability" id="productAvailability">
+                    Checking availability...
+                </div>
+
+                <p class="product-short-description" id="productDescription">
+                    Product information will appear here.
+                </p>
+
+                <div class="product-divider"></div>
+
+
+                <!-- QUANTITY -->
+                <div class="product-quantity-section">
+
+                    <label for="productQuantity">Quantity</label>
+
+                    <div class="quantity-control">
+
+                        <button type="button" id="decreaseQuantity" aria-label="Decrease quantity">
+                            <i class="fas fa-minus"></i>
+                        </button>
+
+                        <input
+                            type="number"
+                            id="productQuantity"
+                            value="1"
+                            min="1"
+                            max="99"
+                        >
+
+                        <button type="button" id="increaseQuantity" aria-label="Increase quantity">
+                            <i class="fas fa-plus"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTION BUTTONS -->
+                <div class="product-action-buttons">
+
+                    <button type="button" class="add-to-cart-btn" id="addToCartButton">
+                        <i class="fas fa-shopping-cart"></i>
+                        Add to Cart
+                    </button>
+
+                    <button type="button" class="add-to-wishlist-btn" id="addToWishlistButton" aria-label="Add to wishlist">
+                        <i class="far fa-heart"></i>
+                    </button>
+
+                </div>
+
+                <div class="product-information-footer">
+                    <div>
+                        <i class="fas fa-shield-alt"></i>
+                        Secure Shopping
+                    </div>
+
+                    <div>
+                        <i class="fas fa-truck"></i>
+                        Reliable Delivery
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PRODUCT DESCRIPTION AND SPECIFICATIONS -->
+        <section class="product-extra-section">
+
+            <div class="product-extra-heading">
+                <h2>Product Information</h2>
+            </div>
+
+            <div class="product-extra-content">
+
+                <div class="product-description-block">
+                    <h3>Description</h3>
+
+                    <p id="fullProductDescription">
+                        Detailed product description will appear here.
+                    </p>
+                </div>
+
+                <div class="product-specifications-block">
+                    <h3>Specifications</h3>
+
+                    <div class="product-specifications" id="productSpecifications">
+                        <!-- Product specifications will be loaded here -->
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RELATED PRODUCTS -->
+        <section class="related-products-section">
+
+            <div class="related-products-heading">
+                <div>
+                    <span class="section-label">YOU MAY ALSO LIKE</span>
+                    <h2>Related Products</h2>
+                </div>
+
+                <a href="shop.html">
+                    View All
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="related-products-grid" id="relatedProducts">
+                <!-- Related products will be loaded here -->
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="product-page-footer">
+
+        <div class="product-footer-container">
+
+            <div class="product-footer-brand">
+                <a href="index.html" class="footer-logo">
+                    <span class="logo-icon">
+                        <i class="fas fa-bolt"></i>
+                    </span>
+                    <span>Eagle Arena</span>
+                </a>
+
+                <p>
+                    Your destination for quality gadgets, electronics and accessories.
+                </p>
+            </div>
+
+            <div class="product-footer-links">
+                <a href="shop.html">Shop</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="privacy-policy.html">Privacy Policy</a>
+                <a href="terms-and-conditions.html">Terms & Conditions</a>
+            </div>
+
+        </div>
+
+        <div class="product-footer-bottom">
+            <p>&copy; 2026 Eagle Arena. All rights reserved.</p>
+        </div>
+
+    </footer>
+
+
+   <!-- JAVASCRIPT -->
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/products.js"></script>
+<script src="../assets/js/cart.js"></script>
+<script src="../assets/js/product-details.js"></script>
+</body>
+</html>
