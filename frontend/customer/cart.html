@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart | Eagle Arena</title>
+
+    <meta name="description" content="Review your selected products and proceed to checkout at Eagle Arena.">
+    <meta name="theme-color" content="#071a36">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- SHARED EAGLE ARENA STYLES -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/customer.css">
+
+    <!-- CART PAGE STYLES -->
+    <link rel="stylesheet" href="../assets/css/cart.css">
+    <style>
+
+/* =========================================
+   CART PAGE — SIMPLE HEADER
+========================================= */
+
+.cart-page-header {
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 1px solid #e9edf2;
+    position: relative;
+    z-index: 100;
+}
+
+.cart-header-inner {
+    width: min(1320px, 92%);
+    min-height: 82px;
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    position: relative;
+}
+
+/* BACK TO SHOP */
+
+.cart-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #071a36;
+    text-decoration: none;
+
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+
+    padding: 11px 17px;
+
+    border: 1px solid #e2e7ee;
+    border-radius: 6px;
+
+    transition: all 0.25s ease;
+}
+
+.cart-back-button i {
+    font-size: 13px;
+    transition: transform 0.25s ease;
+}
+
+.cart-back-button:hover {
+    color: #1455a0;
+    border-color: #1455a0;
+    background: #f5f8fc;
+}
+
+.cart-back-button:hover i {
+    transform: translateX(-4px);
+}
+
+/* CENTERED LOGO TEXT */
+
+.cart-header-logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    text-decoration: none;
+    font-family: 'Manrope', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+.cart-header-logo span:first-child {
+    color: #071a36;
+}
+
+.cart-header-logo span:last-child {
+    color: #1455a0;
+}
+
+/* SECURITY LABEL */
+
+.cart-header-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #64748b;
+
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cart-header-label i {
+    color: #1455a0;
+    font-size: 14px;
+}
+
+/* MOBILE */
+
+@media (max-width: 576px) {
+
+    .cart-header-inner {
+        min-height: 70px;
+        width: 92%;
+    }
+
+    .cart-back-button {
+        padding: 9px 11px;
+        gap: 7px;
+        font-size: 12px;
+    }
+
+    .cart-back-button i {
+        font-size: 11px;
+    }
+
+    .cart-header-logo {
+        font-size: 15px;
+        gap: 3px;
+    }
+
+    .cart-header-label {
+        font-size: 0;
+        gap: 0;
+    }
+
+    .cart-header-label i {
+        font-size: 16px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+    <!-- =========================================
+         EAGLE ARENA SHARED HEADER
+    ========================================== -->
+
+  <!-- =========================================
+     SIMPLE CART PAGE HEADER
+========================================== -->
+
+<header class="cart-page-header">
+
+    <div class="cart-header-inner">
+
+        <a href="products.html" class="cart-back-button">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Shop</span>
+        </a>
+
+        <a href="index.html" class="cart-header-logo">
+            <span>EAGLE</span>
+            <span>ARENA</span>
+        </a>
+
+        <div class="cart-header-label">
+            <i class="fa-solid fa-lock"></i>
+            <span>Secure Shopping</span>
+        </div>
+
+    </div>
+
+</header>
+
+    
+
+    <!-- =========================================
+         MAIN CART PAGE
+    ========================================== -->
+
+    <main class="cart-page">
+
+        <!-- PAGE HEADING -->
+
+        <section class="cart-heading">
+
+            <div>
+
+                <span class="cart-eyebrow">YOUR SELECTION</span>
+
+                <h1>Your Shopping Cart</h1>
+
+                <p>
+                    Review your selected items and make sure everything
+                    is ready before checkout.
+                </p>
+
+            </div>
+
+
+            <div class="cart-heading-meta">
+
+                <span class="cart-item-count" id="cartItemCount">
+                    0 Items
+                </span>
+
+                <div class="cart-security-label">
+                    <i class="fa-solid fa-lock"></i>
+                    Secure Shopping
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CART CONTENT -->
+
+        <div class="cart-layout">
+
+
+            <!-- =====================================
+                 CART PRODUCTS
+            ====================================== -->
+
+            <section class="cart-products-section">
+
+                <div class="cart-section-heading">
+
+                    <div>
+                        <span class="cart-section-eyebrow">YOUR ORDER</span>
+                        <h2>Cart Items</h2>
+                    </div>
+
+                    <span id="cartProductCount">0 products</span>
+
+                </div>
+
+
+                <!-- DYNAMIC CART ITEMS -->
+
+                <div class="cart-items" id="cartItems">
+
+                    <div class="cart-loading">
+
+                        <i class="fas fa-spinner fa-spin"></i>
+
+                        <p>Loading your cart...</p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- EMPTY CART -->
+
+                <div class="empty-cart" id="emptyCart" hidden>
+
+                    <div class="empty-cart-icon">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+
+                    <span class="cart-section-eyebrow">NOTHING HERE YET</span>
+
+                    <h2>Your cart is empty</h2>
+
+                    <p>
+                        You haven't added any products yet.
+                        Explore our collection and find your next favourite device.
+                    </p>
+
+                    <a href="products.html" class="shop-now-button">
+
+                        Explore Products
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+
+                <!-- CART ACTIONS -->
+
+                <div class="cart-bottom-actions" id="cartBottomActions">
+
+                    <a href="products.html" class="back-to-shop">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+
+                        Continue Shopping
+
+                    </a>
+
+
+                    <button type="button"
+                        id="clearCartBtn"
+                        class="clear-cart-button">
+
+                        <i class="fa-regular fa-trash-can"></i>
+
+                        Clear Cart
+
+                    </button>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =====================================
+                 ORDER SUMMARY
+            ====================================== -->
+
+            <aside class="cart-summary" id="cartSummary">
+
+                <div class="summary-heading">
+
+                    <div>
+
+                        <span>ORDER OVERVIEW</span>
+
+                        <h2>Order Summary</h2>
+
+                    </div>
+
+                    <i class="fa-solid fa-receipt"></i>
+
+                </div>
+
+
+                <!-- SUBTOTAL -->
+
+                <div class="summary-row">
+
+                    <span>Subtotal</span>
+
+                    <strong id="cartSubtotal">₦0.00</strong>
+
+                </div>
+
+
+                <!-- DELIVERY -->
+
+                <div class="summary-row">
+
+                    <span>Estimated Delivery</span>
+
+                    <strong id="cartShipping">Calculated at checkout</strong>
+
+                </div>
+
+
+                <!-- DISCOUNT -->
+
+                <div class="summary-row discount-row">
+
+                    <span>Discount</span>
+
+                    <strong id="cartDiscount">₦0.00</strong>
+
+                </div>
+
+
+                <div class="summary-divider"></div>
+
+
+                <!-- TOTAL -->
+
+                <div class="cart-total-row">
+
+                    <span>Estimated Total</span>
+
+                    <strong id="cartTotal">₦0.00</strong>
+
+                </div>
+
+
+                <!-- CHECKOUT -->
+
+                <a href="checkout.html"
+                    class="checkout-button"
+                    id="checkoutButton">
+
+                    Proceed to Checkout
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+
+                <div class="secure-payment-note">
+
+                    <i class="fa-solid fa-lock"></i>
+
+                    <span>Secure checkout and protected payment</span>
+
+                </div>
+
+
+                <!-- SHOPPING BENEFITS -->
+
+                <div class="cart-benefits">
+
+                    <div>
+
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                        <span>
+                            <strong>Secure Shopping</strong>
+                            <small>Your information is protected.</small>
+                        </span>
+
+                    </div>
+
+
+                    <div>
+
+                        <i class="fa-solid fa-truck-fast"></i>
+
+                        <span>
+                            <strong>Reliable Delivery</strong>
+                            <small>Delivery options available at checkout.</small>
+                        </span>
+
+                    </div>
+
+
+                    <div>
+
+                        <i class="fa-solid fa-headset"></i>
+
+                        <span>
+                            <strong>Customer Support</strong>
+                            <small>We're here to help.</small>
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="cart-footer">
+
+        <p>
+            © 2026 Eagle Arena. All rights reserved.
+        </p>
+
+        <div>
+            <i class="fa-solid fa-lock"></i>
+            Secure shopping experience
+        </div>
+
+    </footer>
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/utils.js"></script>
+
+    <!-- EXISTING CART SERVICE -->
+    <script src="../assets/js/cart.js"></script>
+
+    <!-- EXISTING CART PAGE FUNCTIONALITY -->
+    <script src="../assets/js/cart-page.js"></script>
+
+   
+</body>
+
+</html>

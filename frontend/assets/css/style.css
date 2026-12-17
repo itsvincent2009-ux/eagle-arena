@@ -1,0 +1,382 @@
+/* =========================================
+   EAGLE ARENA — GLOBAL DESIGN SYSTEM
+========================================= */
+
+/* 1. CSS VARIABLES */
+:root {
+    --primary: #123b70;
+    --primary-dark: #0b2850;
+    --primary-light: #eaf2fc;
+
+    --accent: #f4a623;
+    --accent-hover: #df9012;
+
+    --text-primary: #182230;
+    --text-secondary: #667085;
+    --text-light: #98a2b3;
+
+    --background: #ffffff;
+    --background-light: #f7f9fc;
+    --background-soft: #eef2f7;
+
+    --border: #e4e7ec;
+
+    --success: #12a76a;
+    --danger: #e04444;
+    --warning: #f4a623;
+
+    --white: #ffffff;
+    --black: #000000;
+
+    --font-primary: 'Inter', Arial, sans-serif;
+
+    --container-width: 1280px;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 22px;
+
+    --shadow-sm: 0 2px 8px rgba(16, 24, 40, 0.05);
+    --shadow-md: 0 6px 20px rgba(16, 24, 40, 0.08);
+    --shadow-lg: 0 12px 35px rgba(16, 24, 40, 0.12);
+
+    --transition: all 0.3s ease;
+}
+
+/* 2. GLOBAL RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    font-family: var(--font-primary);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background: var(--background);
+    overflow-x: hidden;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+ul,
+ol {
+    list-style: none;
+}
+
+/* 3. TYPOGRAPHY */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--text-primary);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+}
+
+h2 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+}
+
+h3 {
+    font-size: 1.25rem;
+}
+
+p {
+    color: var(--text-secondary);
+}
+
+/* 4. LAYOUT */
+
+.container {
+    width: min(100% - 40px, var(--container-width));
+    margin-inline: auto;
+}
+
+.section {
+    padding: 70px 0;
+}
+
+.section-light {
+    background: var(--background-light);
+}
+
+.section-heading {
+    margin-bottom: 30px;
+}
+
+.section-heading h2 {
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    max-width: 600px;
+}
+
+/* 5. BUTTONS */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.btn-accent {
+    background: var(--accent);
+    color: var(--white);
+}
+
+.btn-accent:hover {
+    background: var(--accent-hover);
+}
+
+.btn-outline {
+    background: transparent;
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-outline:hover {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.btn-block {
+    width: 100%;
+}
+
+/* 6. FORM ELEMENTS */
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    color: var(--text-primary);
+    outline: none;
+    transition: var(--transition);
+}
+
+.form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(18, 59, 112, 0.1);
+}
+
+/* 7. BADGES */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.badge-primary {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.badge-success {
+    background: #e8f8ef;
+    color: var(--success);
+}
+
+.badge-danger {
+    background: #fff0f0;
+    color: var(--danger);
+}
+
+/* 8. CARDS */
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* 9. UTILITIES */
+
+.text-primary {
+    color: var(--primary);
+}
+
+.text-secondary {
+    color: var(--text-secondary);
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.mt-1 {
+    margin-top: 10px;
+}
+
+.mt-2 {
+    margin-top: 20px;
+}
+
+.mt-3 {
+    margin-top: 30px;
+}
+
+.mb-1 {
+    margin-bottom: 10px;
+}
+
+.mb-2 {
+    margin-bottom: 20px;
+}
+
+.mb-3 {
+    margin-bottom: 30px;
+}
+
+.d-flex {
+    display: flex;
+}
+
+.align-center {
+    align-items: center;
+}
+
+.justify-between {
+    justify-content: space-between;
+}
+
+.gap-1 {
+    gap: 10px;
+}
+
+.gap-2 {
+    gap: 20px;
+}
+
+/* 10. ACCESSIBILITY */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 3px solid rgba(18, 59, 112, 0.35);
+    outline-offset: 3px;
+}
+
+::selection {
+    background: var(--primary);
+    color: var(--white);
+}
+
+/* =========================================================
+   EAGLE ARENA — HOMEPAGE DESIGN TOKENS (REFINEMENT)
+   Existing global utilities and component contracts retained.
+========================================================= */
+:root {
+    --ea-navy: #071a36;
+    --ea-blue: #1455a0;
+    --ea-gold: #e4b84c;
+    --ea-ink: #101d31;
+    --ea-muted: #66758a;
+    --ea-surface: #f5f7fa;
+    --ea-line: #e6ebf1;
+    --ea-radius: 18px;
+    --ea-shadow: 0 14px 40px rgba(7, 26, 54, .08);
+    --primary: var(--ea-blue);
+    --primary-dark: var(--ea-navy);
+    --primary-light: #edf3fa;
+    --accent: var(--ea-gold);
+    --accent-hover: #d2a332;
+    --text-primary: var(--ea-ink);
+    --text-secondary: var(--ea-muted);
+    --background-light: #f6f8fb;
+    --border: var(--ea-line);
+    --font-primary: 'DM Sans', Arial, sans-serif;
+    --container-width: 1320px;
+}
+
+body {
+    font-family: 'DM Sans', Arial, sans-serif;
+    color: var(--ea-ink);
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Manrope', 'DM Sans', Arial, sans-serif;
+    letter-spacing: -.035em;
+}
+
+::selection { background: rgba(228, 184, 76, .32); color: var(--ea-navy); }

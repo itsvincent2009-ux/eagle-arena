@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Checkout | Eagle Arena</title>
+
+    <meta name="description" content="Complete your Eagle Arena order securely.">
+    <meta name="theme-color" content="#071a36">
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- CHECKOUT STYLES -->
+    <link rel="stylesheet" href="../assets/css/checkout.css">
+
+</head>
+
+<body>
+
+    <!-- =========================================
+         CHECKOUT HEADER
+    ========================================== -->
+
+    <header class="checkout-header">
+
+        <a href="cart.html" class="back-button" aria-label="Back to cart">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+
+        <a href="index.html" class="checkout-logo">
+
+            <span class="logo-mark">EA</span>
+
+            <span class="logo-name">
+                EAGLE<span>ARENA</span>
+            </span>
+
+        </a>
+
+        <div class="secure-badge">
+            <i class="fa-solid fa-lock"></i>
+            <span>Secure Checkout</span>
+        </div>
+
+    </header>
+
+
+    <!-- =========================================
+         MAIN CHECKOUT
+    ========================================== -->
+
+    <main class="checkout-container">
+
+        <!-- PAGE HEADING -->
+
+        <section class="checkout-heading">
+
+            <div>
+                <span class="checkout-eyebrow">
+                    COMPLETE YOUR PURCHASE
+                </span>
+
+                <h1>Checkout</h1>
+
+                <p>
+                    Just a few more steps to complete your order.
+                </p>
+            </div>
+
+            <a href="cart.html" class="checkout-return-link">
+                <i class="fa-solid fa-arrow-left"></i>
+                Return to cart
+            </a>
+
+        </section>
+
+
+        <!-- =====================================
+             THREE-STEP PROGRESS
+        ====================================== -->
+
+        <section class="checkout-progress">
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+
+            <div class="progress-step active" data-step="1">
+
+                <div class="step-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <div class="step-information">
+                    <span class="step-number">STEP 01</span>
+                    <strong>Contact</strong>
+                </div>
+
+            </div>
+
+
+            <div class="progress-step" data-step="2">
+
+                <div class="step-icon">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+
+                <div class="step-information">
+                    <span class="step-number">STEP 02</span>
+                    <strong>Delivery</strong>
+                </div>
+
+            </div>
+
+
+            <div class="progress-step" data-step="3">
+
+                <div class="step-icon">
+                    <i class="fa-solid fa-credit-card"></i>
+                </div>
+
+                <div class="step-information">
+                    <span class="step-number">STEP 03</span>
+                    <strong>Payment</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <div class="step-description" id="stepDescription">
+            Step 1 of 3 · Contact information
+        </div>
+
+
+        <!-- =====================================
+             CHECKOUT CONTENT LAYOUT
+        ====================================== -->
+
+        <div class="checkout-layout">
+
+
+            <!-- =================================
+                 LEFT: CHECKOUT FORMS
+            ================================== -->
+
+            <div class="checkout-main">
+
+
+                <!-- =================================
+                     STEP 1: CONTACT INFORMATION
+                ================================== -->
+
+                <section class="checkout-panel active" id="step1">
+
+                    <div class="panel-heading">
+
+                        <div class="panel-heading-content">
+
+                            <span class="panel-number">01 / CONTACT</span>
+
+                            <h2>Contact information</h2>
+
+                            <p>
+                                Let's start with your details so we can
+                                keep you informed about your order.
+                            </p>
+
+                        </div>
+
+                        <div class="panel-heading-icon">
+                            <i class="fa-regular fa-user"></i>
+                        </div>
+
+                    </div>
+
+
+                    <form id="contactForm">
+
+                        <div class="form-section-heading">
+                            <h3>Personal details</h3>
+                            <span>All fields marked are required.</span>
+                        </div>
+
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="firstName">First name</label>
+
+                                <input
+                                    type="text"
+                                    id="firstName"
+                                    name="firstName"
+                                    placeholder="Enter your first name"
+                                    autocomplete="given-name"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="lastName">Last name</label>
+
+                                <input
+                                    type="text"
+                                    id="lastName"
+                                    name="lastName"
+                                    placeholder="Enter your last name"
+                                    autocomplete="family-name"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="email">Email address</label>
+
+                            <div class="input-icon">
+
+                                <i class="fa-regular fa-envelope"></i>
+
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    placeholder="example@email.com"
+                                    autocomplete="email"
+                                    required
+                                >
+
+                            </div>
+
+                            <small class="field-hint">
+                                Your order confirmation will be sent here.
+                            </small>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="phone">Phone number</label>
+
+                            <div class="input-icon">
+
+                                <i class="fa-solid fa-phone"></i>
+
+                                <input
+                                    type="tel"
+                                    id="phone"
+                                    name="phone"
+                                    placeholder="Enter your phone number"
+                                    autocomplete="tel"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <label class="checkbox-row">
+
+                            <input type="checkbox" id="updates">
+
+                            <span>
+                                Send me updates about my order.
+                            </span>
+
+                        </label>
+
+
+                        <div class="form-footer">
+
+                            <div class="form-security-note">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>Your information is protected.</span>
+                            </div>
+
+                            <button type="submit" class="primary-button">
+                                Continue to delivery
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+
+                <!-- =================================
+                     STEP 2: DELIVERY DETAILS
+                ================================== -->
+
+                <section class="checkout-panel" id="step2">
+
+                    <div class="panel-heading">
+
+                        <div class="panel-heading-content">
+
+                            <span class="panel-number">02 / DELIVERY</span>
+
+                            <h2>Delivery details</h2>
+
+                            <p>
+                                Tell us where your order should be delivered.
+                            </p>
+
+                        </div>
+
+                        <div class="panel-heading-icon">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+
+                    </div>
+
+
+                    <form id="deliveryForm">
+
+
+                        <div class="form-section-heading">
+
+                            <h3>Delivery address</h3>
+
+                            <span>Where should we send your order?</span>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="address">Street address</label>
+
+                            <input
+                                type="text"
+                                id="address"
+                                placeholder="House number and street name"
+                                autocomplete="street-address"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="city">City</label>
+
+                                <input
+                                    type="text"
+                                    id="city"
+                                    placeholder="Enter your city"
+                                    autocomplete="address-level2"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="state">State</label>
+
+                                <input
+                                    type="text"
+                                    id="state"
+                                    placeholder="Enter your state"
+                                    autocomplete="address-level1"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="postalCode">Postal code</label>
+
+                                <input
+                                    type="text"
+                                    id="postalCode"
+                                    placeholder="Postal code"
+                                    autocomplete="postal-code"
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="country">Country</label>
+
+                                <select id="country" required>
+
+                                    <option value="Nigeria" selected>
+                                        Nigeria
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- DELIVERY METHOD -->
+
+                        <div class="delivery-heading">
+
+                            <div>
+                                <h3>Delivery method</h3>
+
+                                <p>
+                                    Choose the delivery service that works
+                                    best for you.
+                                </p>
+                            </div>
+
+                            <i class="fa-solid fa-box"></i>
+
+                        </div>
+
+
+                        <label class="delivery-option selected">
+
+                            <input
+                                type="radio"
+                                name="deliveryMethod"
+                                value="standard"
+                                checked
+                            >
+
+                            <span class="radio-custom"></span>
+
+                            <span class="delivery-details">
+
+                                <strong>Standard delivery</strong>
+
+                                <small>
+                                    Regular delivery service
+                                </small>
+
+                            </span>
+
+                            <strong class="delivery-price">
+                                Free
+                            </strong>
+
+                        </label>
+
+
+                        <label class="delivery-option">
+
+                            <input
+                                type="radio"
+                                name="deliveryMethod"
+                                value="express"
+                            >
+
+                            <span class="radio-custom"></span>
+
+                            <span class="delivery-details">
+
+                                <strong>Express delivery</strong>
+
+                                <small>
+                                    Priority delivery service
+                                </small>
+
+                            </span>
+
+                            <strong class="delivery-price">
+                                ₦2,500
+                            </strong>
+
+                        </label>
+
+
+                        <!-- NAVIGATION -->
+
+                        <div class="button-group">
+
+                            <button
+                                type="button"
+                                class="secondary-button"
+                                data-back="1"
+                            >
+
+                                <i class="fa-solid fa-arrow-left"></i>
+                                Back
+
+                            </button>
+
+
+                            <button type="submit" class="primary-button">
+
+                                Continue to payment
+                                <i class="fa-solid fa-arrow-right"></i>
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+
+                <!-- =================================
+                     STEP 3: PAYMENT
+                ================================== -->
+
+                <section class="checkout-panel" id="step3">
+
+                    <div class="panel-heading">
+
+                        <div class="panel-heading-content">
+
+                            <span class="panel-number">03 / PAYMENT</span>
+
+                            <h2>Payment method</h2>
+
+                            <p>
+                                Choose how you would like to pay for your order.
+                            </p>
+
+                        </div>
+
+                        <div class="panel-heading-icon">
+                            <i class="fa-regular fa-credit-card"></i>
+                        </div>
+
+                    </div>
+
+
+                    <form id="paymentForm">
+
+
+                        <div class="form-section-heading">
+
+                            <h3>Choose payment method</h3>
+
+                            <span>Select your preferred option.</span>
+
+                        </div>
+
+
+                        <label class="payment-option selected">
+
+                            <input
+                                type="radio"
+                                name="paymentMethod"
+                                value="paystack"
+                                checked
+                            >
+
+                            <span class="radio-custom"></span>
+
+                            <span class="payment-details">
+
+                                <strong>Pay online</strong>
+
+                                <small>
+                                    Secure payment through Paystack
+                                </small>
+
+                            </span>
+
+                            <span class="payment-brand">
+                                <i class="fa-solid fa-credit-card"></i>
+                            </span>
+
+                        </label>
+
+
+                        <label class="payment-option">
+
+                            <input
+                                type="radio"
+                                name="paymentMethod"
+                                value="bank_transfer"
+                            >
+
+                            <span class="radio-custom"></span>
+
+                            <span class="payment-details">
+
+                                <strong>Bank transfer</strong>
+
+                                <small>
+                                    Payment instructions will be provided.
+                                </small>
+
+                            </span>
+
+                            <span class="payment-brand">
+                                <i class="fa-solid fa-building-columns"></i>
+                            </span>
+
+                        </label>
+
+
+                        <!-- PAYMENT SECURITY -->
+
+                        <div class="payment-security">
+
+                            <div class="security-icon">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+
+                            <div>
+
+                                <strong>Your payment is protected</strong>
+
+                                <p>
+                                    Your payment information will be handled
+                                    securely.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- NAVIGATION -->
+
+                        <div class="button-group">
+
+                            <button
+                                type="button"
+                                class="secondary-button"
+                                data-back="2"
+                            >
+
+                                <i class="fa-solid fa-arrow-left"></i>
+                                Back
+
+                            </button>
+
+
+                            <button
+                                type="submit"
+                                class="primary-button"
+                                id="placeOrderBtn"
+                            >
+
+                                Place order
+                                <i class="fa-solid fa-arrow-right"></i>
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+            </div>
+
+
+
+            <!-- =================================
+                 RIGHT: ORDER SUMMARY
+            ================================== -->
+
+            <aside class="order-summary">
+
+
+                <!-- SUMMARY HEADER -->
+
+                <div class="summary-heading">
+
+                    <div>
+
+                        <span class="summary-eyebrow">
+                            YOUR PURCHASE
+                        </span>
+
+                        <h2>Order summary</h2>
+
+                    </div>
+
+                    <div class="summary-heading-icon">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+
+                </div>
+
+
+                <!-- CART ITEMS -->
+
+                <div class="summary-items" id="checkoutItems">
+
+                    <div class="empty-cart-message">
+
+                        <i class="fa-solid fa-basket-shopping"></i>
+
+                        <p>Loading your cart...</p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="summary-divider"></div>
+
+
+                <!-- SUBTOTAL -->
+
+                <div class="summary-line">
+
+                    <span>Subtotal</span>
+
+                    <strong id="subtotal">₦0.00</strong>
+
+                </div>
+
+
+                <!-- DELIVERY -->
+
+                <div class="summary-line">
+
+                    <span>Delivery</span>
+
+                    <strong id="shippingCost">Free</strong>
+
+                </div>
+
+
+                <div class="summary-divider"></div>
+
+
+                <!-- TOTAL -->
+
+                <div class="summary-total">
+
+                    <span>Total</span>
+
+                    <strong id="grandTotal">₦0.00</strong>
+
+                </div>
+
+
+                <!-- BENEFITS -->
+
+                <div class="summary-benefits">
+
+                    <div>
+
+                        <i class="fa-solid fa-lock"></i>
+
+                        <span>Secure checkout</span>
+
+                    </div>
+
+
+                    <div>
+
+                        <i class="fa-solid fa-box"></i>
+
+                        <span>Reliable delivery</span>
+
+                    </div>
+
+
+                    <div>
+
+                        <i class="fa-solid fa-headset"></i>
+
+                        <span>Customer support</span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- EDIT CART -->
+
+                <a href="cart.html" class="edit-cart">
+
+                    <i class="fa-solid fa-pen"></i>
+
+                    Edit cart
+
+                </a>
+
+
+            </aside>
+
+
+        </div>
+
+    </main>
+
+
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="checkout-footer">
+
+        <p>
+            © 2026 Eagle Arena. All rights reserved.
+        </p>
+
+        <div>
+
+            <i class="fa-solid fa-lock"></i>
+
+            Secure shopping experience
+
+        </div>
+
+    </footer>
+
+
+
+    <!-- =========================================
+         JAVASCRIPT
+         EXISTING SCRIPTS PRESERVED
+    ========================================== -->
+
+    <script src="../assets/js/config.js"></script>
+
+    <script src="../assets/js/api.js"></script>
+
+    <script src="../assets/js/utils.js"></script>
+
+    <script src="../assets/js/cart.js"></script>
+
+    <script src="../assets/js/checkout.js"></script>
+
+    <script src="../assets/js/checkout-page.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shop All Products | Eagle Arena</title>
+    <meta name="description" content="Explore smartphones, laptops, accessories and electronics at Eagle Arena.">
+    <meta name="theme-color" content="#071a36">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/customer.css">
+    <link rel="stylesheet" href="../assets/css/shop.css">
+</head>
+
+<body>
+
+    <!-- =====================================
+         HEADER — MATCHES HOMEPAGE
+    ====================================== -->
+
+    <header class="main-header site-header" id="mainHeader">
+
+        <!-- MOBILE HEADER -->
+
+        <div class="mobile-header-top">
+
+          <button class="mobile-menu-btn ea-hamburger"
+    id="mobileMenuButton"
+    type="button"
+    aria-label="Open navigation menu"
+    aria-expanded="false"
+    aria-controls="mainNav">
+
+    <span class="ea-hamburger-bar bar1"></span>
+    <span class="ea-hamburger-bar bar2"></span>
+    <span class="ea-hamburger-bar bar3"></span>
+
+</button>
+            <a href="index.html" class="logo">
+                <span class="logo-icon">
+                    <i class="fa-solid fa-eagle"></i>
+                </span>
+
+                <span class="logo-text">
+                    <strong>EAGLE</strong>
+                    <small>ARENA</small>
+                </span>
+            </a>
+
+           <button
+    type="button"
+    class="mobile-cart-button"
+    id="openCart"
+    aria-label="Open shopping cart">
+
+    <span class="ea-cart-icon" aria-hidden="true">
+        <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+
+            <path d="M2.5 4H5L8 18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"/>
+
+            <path d="M7 8H24L21.5 18H8.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"/>
+
+            <path d="M10 11H23M10.5 14H22.2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"/>
+
+            <circle cx="11" cy="22" r="1.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"/>
+
+            <circle cx="20" cy="22" r="1.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"/>
+
+        </svg>
+    </span>
+
+    <span class="cart-count" id="cartCount">0</span>
+
+</button>
+        </div>
+
+
+        <!-- MOBILE SEARCH -->
+
+        <div class="mobile-search">
+
+            <form class="search-form" id="mobileSearchForm">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input type="search" id="mobileSearch"
+                    placeholder="Search products, brands and more..."
+                    autocomplete="off">
+
+                <button type="submit" aria-label="Search">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- DESKTOP HEADER -->
+
+        <div class="header-main container desktop-header-main">
+
+            <a href="index.html" class="logo">
+
+                <span class="logo-icon">
+                    <i class="fa-solid fa-eagle"></i>
+                </span>
+
+                <span class="logo-text">
+                    <strong>EAGLE</strong>
+                    <small>ARENA</small>
+                </span>
+
+            </a>
+
+
+            <nav class="main-nav" id="mainNav">
+
+                <a href="index.html" class="nav-link">Home</a>
+
+
+                <div class="nav-item has-dropdown">
+
+                    <div class="shop-nav-heading">
+
+                        <a href="products.html" class="nav-link active">Shop</a>
+
+                        <button type="button" class="shop-toggle-button"
+                            aria-label="Expand shop categories"
+                            aria-expanded="false">
+
+                            <i class="fa-solid fa-chevron-down"></i>
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="mega-menu">
+
+                        <div class="mega-menu-column">
+
+                            <h4>Explore Products</h4>
+
+                            <a href="products.html">All Products</a>
+                            <a href="products.html?category=phones">Smartphones</a>
+                            <a href="products.html?category=laptops">Laptops</a>
+                            <a href="products.html?category=tablets">Tablets</a>
+                            <a href="products.html?category=accessories">Accessories</a>
+
+                        </div>
+
+
+                        <div class="mega-menu-column">
+
+                            <h4>Popular Collections</h4>
+
+                            <a href="products.html?category=audio">Audio & Headphones</a>
+                            <a href="products.html?category=gaming">Gaming</a>
+                            <a href="products.html?category=wearables">Smart Watches</a>
+                            <a href="products.html?category=electronics">Electronics</a>
+
+                        </div>
+
+
+                        <div class="mega-menu-feature">
+
+                            <span>THE EAGLE COLLECTION</span>
+
+                            <h3>Find your next favourite device.</h3>
+
+                            <a href="products.html">
+                                Explore the store
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MOBILE-ONLY LINKS -->
+
+                <a href="account.html" class="nav-link mobile-extra-link">
+                    <i class="fa-regular fa-user" aria-hidden="true"></i>
+                    <span>My Account</span>
+                </a>
+
+                <a href="contact.html" class="nav-link mobile-extra-link">
+                    <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                    <span>Contact Us</span>
+                </a>
+
+
+                <a href="products.html?category=phones" class="nav-link">Phones</a>
+                <a href="products.html?category=laptops" class="nav-link">Laptops</a>
+                <a href="products.html?category=accessories" class="nav-link">Accessories</a>
+                <a href="products.html?sort=newest" class="nav-link">New Arrivals</a>
+
+            </nav>
+
+
+            <div class="header-actions">
+
+                <a href="login.html" class="header-action header-account"
+                    aria-label="My Account">
+
+                    <i class="fa-regular fa-user"></i>
+                    <span class="action-label">Account</span>
+
+                </a>
+
+
+                <button class="cart-button header-action" id="desktopOpenCart"
+                    type="button" aria-label="Open shopping cart">
+
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="action-label">Cart</span>
+                    <span class="cart-count" id="desktopCartCount">0</span>
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- DESKTOP SEARCH -->
+
+        <div class="header-search-container">
+
+            <div class="container">
+
+                <form class="header-search search-form" id="searchForm">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input type="search" id="headerSearch"
+                        placeholder="Search phones, laptops, accessories and more..."
+                        autocomplete="off">
+
+                    <button type="submit">Search</button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- MOBILE NAV OVERLAY -->
+
+    <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
+
+
+    <!-- =====================================
+         PRODUCT PAGE
+    ====================================== -->
+
+    <main class="shop-page">
+
+        <section class="shop-content">
+
+            <div class="container">
+
+                <!-- PAGE INTRODUCTION -->
+
+                <div class="shop-page-heading">
+
+                    <div>
+                        <span class="section-eyebrow">
+                            THE EAGLE ARENA COLLECTION
+                        </span>
+
+                        <h1>Explore our products.</h1>
+
+                        <p>
+                            Find smartphones, laptops, accessories and
+                            everyday technology essentials.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- PRODUCT TOOLBAR -->
+
+                <div class="shop-toolbar">
+
+                    <div class="shop-toolbar-info">
+                        <span>Our collection</span>
+                    </div>
+
+                    <button type="button" class="floating-filter-btn"
+                        id="filterToggle">
+
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Filters & Sort</span>
+
+                    </button>
+
+                </div>
+
+
+                <!-- PRODUCT GRID -->
+
+                <div class="product-grid" id="productGrid">
+
+                    <div class="products-loading">
+                        <div class="loading-spinner"></div>
+                        <p>Loading products...</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FILTER PANEL OVERLAY -->
+
+            <div class="filter-sort-overlay" id="filterSortOverlay"></div>
+
+
+            <!-- FILTER PANEL -->
+
+            <div class="filter-sort-panel" id="filterSortPanel">
+
+                <div class="filter-sort-header">
+
+                    <div>
+                        <span>REFINE YOUR SEARCH</span>
+                        <h3>Filters & Sort</h3>
+                    </div>
+
+                    <button type="button" id="closeFilterSort"
+                        aria-label="Close filters">
+
+                        <i class="fa-solid fa-xmark"></i>
+
+                    </button>
+
+                </div>
+
+
+                <!-- SORT -->
+
+                <div class="filter-sort-section">
+
+                    <h4>Sort By</h4>
+
+                    <select id="sortSelect">
+                        <option value="featured">Featured</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="name">Name: A to Z</option>
+                    </select>
+
+                </div>
+
+
+                <!-- CATEGORIES -->
+
+                <div class="filter-sort-section">
+
+                    <h4>Categories</h4>
+
+                    <label class="filter-option">
+                        <input type="checkbox" class="category-filter" value="Phones">
+                        <span>Phones</span>
+                    </label>
+
+                    <label class="filter-option">
+                        <input type="checkbox" class="category-filter" value="Laptops">
+                        <span>Laptops</span>
+                    </label>
+
+                    <label class="filter-option">
+                        <input type="checkbox" class="category-filter" value="Accessories">
+                        <span>Accessories</span>
+                    </label>
+
+                    <label class="filter-option">
+                        <input type="checkbox" class="category-filter" value="Audio">
+                        <span>Audio</span>
+                    </label>
+
+                    <label class="filter-option">
+                        <input type="checkbox" class="category-filter" value="Gaming">
+                        <span>Gaming</span>
+                    </label>
+
+                </div>
+
+
+                <!-- PRICE -->
+
+                <div class="filter-sort-section">
+
+                    <h4>Price Range</h4>
+
+                    <div class="price-inputs">
+
+                        <div>
+                            <label for="minPrice">Minimum</label>
+                            <input type="number" id="minPrice"
+                                placeholder="0" min="0">
+                        </div>
+
+                        <div>
+                            <label for="maxPrice">Maximum</label>
+                            <input type="number" id="maxPrice"
+                                placeholder="5000000" min="0">
+                        </div>
+
+                    </div>
+
+                    <button type="button" class="price-apply" id="applyPrice">
+                        Apply Price
+                    </button>
+
+                </div>
+
+
+                <!-- AVAILABILITY -->
+
+                <div class="filter-sort-section">
+
+                    <h4>Availability</h4>
+
+                    <label class="filter-option">
+                        <input type="checkbox" id="inStock">
+                        <span>In stock only</span>
+                    </label>
+
+                </div>
+
+
+                <!-- FILTER ACTIONS -->
+
+                <div class="filter-sort-actions">
+
+                    <button type="button" id="resetFilters">
+                        Reset All
+                    </button>
+
+                    <button type="button" id="applyFilters">
+                        Apply Filters
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         NEWSLETTER
+    ====================================== -->
+
+    <section class="newsletter">
+
+        <div class="newsletter-content">
+
+            <div>
+                <span>STAY CONNECTED</span>
+                <h2>Get the latest from Eagle Arena.</h2>
+                <p>Discover new arrivals, product updates and special offers.</p>
+            </div>
+
+            <form class="newsletter-form" id="newsletterForm">
+                <input type="email" placeholder="Enter your email address" required>
+                <button type="submit">Subscribe</button>
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer class="main-footer">
+
+        <div class="container">
+
+            <div class="footer-grid">
+
+                <div class="footer-brand">
+
+                    <a href="index.html" class="logo footer-logo">
+
+                        <span class="logo-icon">
+                            <i class="fa-solid fa-eagle"></i>
+                        </span>
+
+                        <span class="logo-text">
+                            <strong>EAGLE</strong>
+                            <small>ARENA</small>
+                        </span>
+
+                    </a>
+
+                    <p>
+                        Technology that moves you forward.
+                        Discover phones, laptops, gadgets and
+                        accessories at Eagle Arena.
+                    </p>
+
+                    <div class="footer-socials">
+
+                        <a href="#" aria-label="Facebook">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+
+                        <a href="#" aria-label="Instagram">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+
+                        <a href="#" aria-label="X">
+                            <i class="fa-brands fa-x-twitter"></i>
+                        </a>
+
+                        <a href="#" aria-label="TikTok">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <div class="footer-column">
+
+                    <h4>Shop</h4>
+
+                    <a href="products.html">All Products</a>
+                    <a href="products.html?category=phones">Phones</a>
+                    <a href="products.html?category=laptops">Laptops</a>
+                    <a href="products.html?category=accessories">Accessories</a>
+                    <a href="products.html?category=gaming">Gaming</a>
+
+                </div>
+
+
+                <div class="footer-column">
+
+                    <h4>Customer Service</h4>
+
+                    <a href="account.html">My Account</a>
+                    <a href="orders.html">Track Orders</a>
+                    <a href="cart.html">Shopping Cart</a>
+                    <a href="contact.html">Contact Us</a>
+                    <a href="faq.html">FAQs</a>
+
+                </div>
+
+
+                <div class="footer-column">
+
+                    <h4>Information</h4>
+
+                    <a href="about.html">About Eagle Arena</a>
+                    <a href="privacy.html">Privacy Policy</a>
+                    <a href="terms.html">Terms & Conditions</a>
+                    <a href="returns.html">Returns Policy</a>
+
+                </div>
+
+            </div>
+
+
+            <div class="footer-bottom">
+
+                <p>
+                    &copy; <span id="currentYear"></span> Eagle Arena.
+                    All rights reserved.
+                </p>
+
+                <div class="footer-payment-methods">
+                    <span>Secure shopping experience</span>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- =====================================
+         CART OVERLAY
+    ====================================== -->
+
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+
+    <!-- =====================================
+         CART DRAWER
+    ====================================== -->
+
+    <aside class="cart-drawer" id="cartDrawer">
+
+        <div class="cart-drawer-header">
+
+            <div>
+                <span class="cart-drawer-label">YOUR SELECTION</span>
+
+                <h3>
+                    Shopping Cart
+                    <span id="cartHeaderCount">(0)</span>
+                </h3>
+            </div>
+
+            <button class="cart-close" id="closeCart"
+                type="button" aria-label="Close shopping cart">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+
+        <div class="cart-drawer-body">
+
+            <div id="cartDrawerItems">
+
+                <div class="cart-empty">
+
+                    <i class="fa-solid fa-bag-shopping"></i>
+
+                    <h4>Your cart is empty.</h4>
+
+                    <p>
+                        Looks like you haven't added anything yet.
+                    </p>
+
+                    <button type="button" class="btn btn-primary"
+                        id="continueShopping">
+
+                        Start shopping
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="cart-drawer-footer">
+
+            <div class="cart-subtotal-row">
+                <span>Subtotal</span>
+                <strong id="cartSubtotal">₦0</strong>
+            </div>
+
+            <p class="cart-note">
+                Delivery and other charges, if applicable,
+                will be calculated during checkout.
+            </p>
+
+            <a href="checkout.html" class="btn btn-primary cart-checkout-btn">
+                Proceed to Checkout
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            <a href="cart.html" class="view-cart-link">
+                View full cart
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- JAVASCRIPT FILES -->
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/products.js"></script>
+<script src="../assets/js/cart.js"></script>
+
+<script src="../assets/js/shop.js"></script>
+<script src="../assets/js/shop-cart.js"></script>
+<script src="../assets/js/shop-navigation.js"></script>
+<script src="../assets/js/shop-header-scroll.js"></script>
+<script src="../assets/js/shop-filter-ui.js"></script>
+</body>
+</html>
