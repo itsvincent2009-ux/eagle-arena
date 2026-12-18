@@ -82,18 +82,17 @@ const Products = (() => {
        GET /api/v1/categories/{id}/products/
     ===================================== */
 
-    async function getByCategory(categoryId) {
+   async function getByCategory(categoryId) {
 
-        if (!categoryId) {
-            throw new Error("Category ID is required.");
-        }
-
-        return API.get(
-            `/categories/${encodeURIComponent(categoryId)}/products/`
-        );
-
+    if (!categoryId) {
+        throw new Error("Category ID is required.");
     }
 
+    return getAll({
+        category: categoryId
+    });
+
+}
     /* =====================================
        PUBLIC METHODS
     ===================================== */
