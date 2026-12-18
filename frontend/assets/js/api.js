@@ -91,7 +91,7 @@ const API = (() => {
         try {
 
             const response = await fetch(
-                `${BASE_URL}/auth/token/refresh/`,
+               `${BASE_URL}/token/refresh/`,
                 {
                     method: "POST",
                     headers: {
