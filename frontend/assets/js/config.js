@@ -10,7 +10,7 @@ window.EAGLE_ARENA_CONFIG = {
 
     CURRENCY_SYMBOL: "₦",
 
-    API_BASE_URL: "http://127.0.0.1:8000/api/v1",
+   API_BASE_URL: "https://eagle-arena-backend.onrender.com/api/v1",
 
     MEDIA_BASE_URL: "http://127.0.0.1:8000/media",
 
