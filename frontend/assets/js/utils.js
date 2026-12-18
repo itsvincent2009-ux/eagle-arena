@@ -71,24 +71,25 @@ const Utils = (() => {
 
     function getImageURL(image) {
 
-        if (!image) {
-            return "../assets/images/placeholder.png";
-        }
-
-        if (
-            image.startsWith("http://") ||
-            image.startsWith("https://") ||
-            image.startsWith("data:")
-        ) {
-            return image;
-        }
-
-        const mediaBase = window.EAGLE_ARENA_CONFIG.MEDIA_BASE_URL;
-
-        return `${mediaBase}/${image.replace(/^\/+/, "")}`;
-
+    if (!image) {
+        return "../assets/images/placeholder.png";
     }
 
+    image = String(image);
+
+    if (
+        image.startsWith("http://") ||
+        image.startsWith("https://") ||
+        image.startsWith("data:")
+    ) {
+        return image;
+    }
+
+    const mediaBase = window.EAGLE_ARENA_CONFIG.MEDIA_BASE_URL;
+
+    return `${mediaBase}/${image.replace(/^\/+/, "")}`;
+
+}
     /* =====================================
        DEBOUNCE
        Useful for product search.
