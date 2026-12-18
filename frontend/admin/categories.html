@@ -36,7 +36,10 @@
 </header>
 <main class="admin-content">
 
-<section class="admin-page-toolbar"><p>Organise products into clear shopping categories.</p><button class="admin-button admin-button-primary" type="button" id="showCategoryForm"><i class="fa-solid fa-plus"></i> Add category</button></section>
+<section class="admin-page-toolbar"><p>Organise products into clear shopping categories.</p><a href="add-category.html" class="admin-button admin-button-primary">
+    <i class="fa-solid fa-plus"></i>
+    Add category
+</a></section>
 <section class="admin-panel category-form-panel" id="categoryFormPanel" hidden><form id="categoryForm" class="admin-form"><div class="form-grid"><label>Category name<input id="categoryName" name="name" required placeholder="e.g. Smartphones"></label><label>Description<input id="categoryDescription" name="description" placeholder="Optional description"></label></div><div class="form-actions"><button class="admin-button admin-button-outline" type="button" id="cancelCategoryForm">Cancel</button><button class="admin-button admin-button-primary" type="submit">Save category</button></div><p id="categoryFeedback" class="form-feedback" role="status"></p></form></section>
 <section class="admin-panel"><div class="panel-heading"><div><span class="eyebrow">CATALOGUE</span><h3>All categories</h3></div></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Category</th><th>Description</th><th>Products</th><th>Actions</th></tr></thead><tbody id="adminCategoriesTable"><tr><td colspan="4" class="table-empty">Categories will appear here when loaded.</td></tr></tbody></table></div></section>
 </main>
