@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Details | Eagle Arena</title>
+
+    <meta name="description" content="View your Eagle Arena order information and status.">
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- EAGLE ARENA CSS -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/customer.css">
+
+    <style>
+        .order-details-page {
+            min-height: 75vh;
+            padding: 45px 0 85px;
+            background: #f7f9fc;
+        }
+
+        .details-container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .details-breadcrumb {
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .details-breadcrumb a {
+            color: #1455a0;
+            text-decoration: none;
+        }
+
+        .details-heading {
+            margin-bottom: 25px;
+        }
+
+        .details-heading h1 {
+            font-family: Manrope, sans-serif;
+            font-size: 29px;
+            font-weight: 800;
+            color: #071a36;
+        }
+
+        .details-heading p {
+            color: #718096;
+            margin-top: 8px;
+        }
+
+        .details-card {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 18px rgba(7, 26, 54, .04);
+        }
+
+        .details-card h2 {
+            font-family: Manrope, sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            color: #071a36;
+            margin-bottom: 22px;
+        }
+
+        .order-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .info-label {
+            color: #8290a3;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .info-value {
+            color: #071a36;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .order-status {
+            display: inline-flex;
+            padding: 7px 13px;
+            border-radius: 30px;
+            background: #fff7e5;
+            color: #a66a00;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .order-status.completed {
+            background: #e6f7ed;
+            color: #16834a;
+        }
+
+        .order-status.cancelled {
+            background: #fff0f0;
+            color: #c53030;
+        }
+
+        .order-status.pending {
+            background: #fff7e5;
+            color: #a66a00;
+        }
+
+        .order-items-placeholder {
+            text-align: center;
+            padding: 30px 15px;
+            color: #8290a3;
+        }
+
+        .order-items-placeholder i {
+            font-size: 30px;
+            margin-bottom: 12px;
+            color: #1455a0;
+        }
+
+        .order-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .order-total-final {
+            border-top: 1px solid #e9edf3;
+            margin-top: 8px;
+            padding-top: 18px;
+            font-size: 17px;
+            font-weight: 800;
+            color: #071a36;
+        }
+
+        .details-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .back-orders-btn {
+            display: inline-block;
+            padding: 11px 20px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            color: #1455a0;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .back-orders-btn:hover {
+            background: #edf3ff;
+        }
+
+        .details-loading,
+        .details-error {
+            text-align: center;
+            padding: 55px 20px;
+            color: #718096;
+        }
+
+        .details-error {
+            color: #c53030;
+        }
+
+        @media (max-width: 650px) {
+            .order-info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .details-heading h1 {
+                font-size: 24px;
+            }
+
+            .details-card {
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .order-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="main-header site-header">
+
+        <div class="container">
+
+            <div class="d-flex align-items-center justify-content-between py-3">
+
+                <a href="index.html" class="text-decoration-none">
+                    <span style="font-family:Manrope;font-size:22px;font-weight:800;color:#071a36;">
+                        EAGLE <span style="color:#1455a0;">ARENA</span>
+                    </span>
+                </a>
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <a href="index.html"
+                        class="text-decoration-none"
+                        style="color:#1455a0;font-weight:600;">
+                        <i class="fa-solid fa-house me-1"></i>
+                        <span class="d-none d-sm-inline">Home</span>
+                    </a>
+
+                    <a href="cart.html"
+                        class="text-decoration-none"
+                        style="color:#1455a0;font-weight:600;">
+                        <i class="fa-solid fa-cart-shopping me-1"></i>
+                        <span class="d-none d-sm-inline">Cart</span>
+                    </a>
+
+                    <button type="button"
+                        data-logout
+                        class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-right-from-bracket me-1"></i>
+                        Logout
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- ORDER DETAILS -->
+    <main class="order-details-page">
+
+        <div class="container details-container">
+
+            <!-- BREADCRUMB -->
+            <div class="details-breadcrumb">
+
+                <a href="index.html">Home</a>
+
+                <span class="mx-2">/</span>
+
+                <a href="account.html">My Account</a>
+
+                <span class="mx-2">/</span>
+
+                <a href="orders.html">My Orders</a>
+
+                <span class="mx-2">/</span>
+
+                <span>Order Details</span>
+
+            </div>
+
+
+            <!-- HEADING -->
+            <div class="details-heading">
+
+                <h1>Order Details</h1>
+
+                <p>
+                    Review your order information and purchase summary.
+                </p>
+
+            </div>
+
+
+            <!-- MAIN CONTENT -->
+            <div id="orderDetailsContainer">
+
+                <div class="details-card">
+
+                    <div class="details-loading">
+
+                        <i class="fa-solid fa-spinner fa-spin fa-2x mb-3"></i>
+
+                        <p>Preparing your order details...</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+            <div class="details-actions">
+
+                <a href="orders.html" class="back-orders-btn">
+                    <i class="fa-solid fa-arrow-left me-2"></i>
+                    Back to My Orders
+                </a>
+
+                <a href="products.html" class="back-orders-btn">
+                    Continue Shopping
+                    <i class="fa-solid fa-arrow-right ms-2"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer style="background:linear-gradient(120deg,#071a36,#1455a0);padding:25px 0;color:#fff;">
+
+        <div class="container text-center">
+
+            <p class="mb-0" style="font-size:13px;">
+                &copy; <span id="currentYear"></span> Eagle Arena.
+                All rights reserved.
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/orders.js"></script>
+    <script src="../assets/js/order-details.js"></script>
+
+    <script>
+        document.getElementById("currentYear").textContent =
+            new Date().getFullYear();
+    </script>
+
+</body>
+</html>
