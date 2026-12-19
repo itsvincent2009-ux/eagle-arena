@@ -161,20 +161,44 @@
         });
     }
 
-    async function adminAccess() {
-        if (!window.Admin || !window.Auth) return false;
-        if (!Auth.isLoggedIn()) {
-            window.location.href = "login.html";
-            return false;
-        }
-        const user = Auth.getUser();
-        if (!user || user.is_staff !== true) {
-            window.location.href = "../customer/index.html";
-            return false;
-        }
-        return true;
+   async function adminAccess() {
+
+    if (!window.Admin || !window.Auth) {
+        return false;
     }
 
+    if (!Auth.isLoggedIn()) {
+        window.location.href = "login.html";
+        return false;
+    }
+
+    try {
+
+        const user = await Auth.getCurrentUser();
+
+        if (user.is_staff !== true) {
+            Auth.logout();
+            return false;
+        }
+
+        const display = $("#adminDisplayName");
+
+        if (display) {
+            display.textContent =
+                user.username || user.email || "Administrator";
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Admin authentication failed:", error);
+
+        Auth.logout();
+
+        return false;
+    }
+}
     async function loadCategories() {
         try { return unwrap(await Admin.getCategories()); }
         catch (error) { console.warn("Could not load categories:", error.message); return []; }
