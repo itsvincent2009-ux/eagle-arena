@@ -26,9 +26,12 @@ const Admin = (() => {
         return true;
     }
 
+
     /* =====================================
        DASHBOARD STATISTICS
        GET /api/v1/admin/dashboard/
+
+       BACKEND ENDPOINT NOT YET CONFIRMED
     ===================================== */
 
     async function getDashboard() {
@@ -37,9 +40,12 @@ const Admin = (() => {
 
     }
 
+
     /* =====================================
        GET ALL PRODUCTS
        GET /api/v1/admin/products/
+
+       BACKEND ENDPOINT NOT YET CONFIRMED
     ===================================== */
 
     async function getProducts() {
@@ -48,9 +54,12 @@ const Admin = (() => {
 
     }
 
+
     /* =====================================
        ADD PRODUCT
        POST /api/v1/admin/products/
+
+       BACKEND ENDPOINT NOT YET CONFIRMED
     ===================================== */
 
     async function addProduct(productData) {
@@ -62,9 +71,12 @@ const Admin = (() => {
 
     }
 
+
     /* =====================================
        EDIT PRODUCT
        PATCH /api/v1/admin/products/{id}/
+
+       BACKEND ENDPOINT NOT YET CONFIRMED
     ===================================== */
 
     async function updateProduct(productId, productData) {
@@ -80,9 +92,12 @@ const Admin = (() => {
 
     }
 
+
     /* =====================================
        DELETE PRODUCT
        DELETE /api/v1/admin/products/{id}/
+
+       BACKEND ENDPOINT NOT YET CONFIRMED
     ===================================== */
 
     async function deleteProduct(productId) {
@@ -97,9 +112,12 @@ const Admin = (() => {
 
     }
 
+
     /* =====================================
        UPLOAD PRODUCT IMAGE
        POST /api/v1/admin/products/{id}/images/
+
+       BACKEND ENDPOINT NOT YET CONFIRMED
     ===================================== */
 
     async function uploadProductImage(productId, formData) {
@@ -119,9 +137,12 @@ const Admin = (() => {
 
     }
 
+
     /* =====================================
        GET CATEGORIES
        GET /api/v1/admin/categories/
+
+       BACKEND ENDPOINT NOT YET CONFIRMED
     ===================================== */
 
     async function getCategories() {
@@ -130,9 +151,12 @@ const Admin = (() => {
 
     }
 
+
     /* =====================================
        ADD CATEGORY
        POST /api/v1/admin/categories/
+
+       BACKEND ENDPOINT NOT YET CONFIRMED
     ===================================== */
 
     async function addCategory(categoryData) {
@@ -144,9 +168,12 @@ const Admin = (() => {
 
     }
 
+
     /* =====================================
        EDIT CATEGORY
        PATCH /api/v1/admin/categories/{id}/
+
+       BACKEND ENDPOINT NOT YET CONFIRMED
     ===================================== */
 
     async function updateCategory(categoryId, categoryData) {
@@ -162,32 +189,28 @@ const Admin = (() => {
 
     }
 
+
     /* =====================================
-       GET ALL ORDERS
-       GET /api/v1/admin/orders/
+       GET ALL ADMIN ORDERS
+       GET /api/v1/orders/admin/
+
+       CONFIRMED BY BACKEND
+       JWT + ADMIN PERMISSION REQUIRED
     ===================================== */
 
-  async function updateOrderStatus(orderId, status) {
+    async function getOrders() {
 
-    if (!orderId) {
-        throw new Error("Order ID is required.");
+        return API.get("/orders/admin/");
+
     }
 
-    if (!status) {
-        throw new Error("Order status is required.");
-    }
 
-    return API.patch(
-        `/orders/admin/${encodeURIComponent(orderId)}/`,
-        {
-            status: status
-        }
-    );
-
-}
     /* =====================================
        UPDATE ORDER STATUS
-       PATCH /api/v1/admin/orders/{id}/
+       PATCH /api/v1/orders/admin/{id}/
+
+       CONFIRMED BY BACKEND
+       JWT + ADMIN PERMISSION REQUIRED
     ===================================== */
 
     async function updateOrderStatus(orderId, status) {
@@ -200,8 +223,22 @@ const Admin = (() => {
             throw new Error("Order status is required.");
         }
 
+        const allowedStatuses = [
+            "pending",
+            "paid",
+            "processing",
+            "ready_for_pickup",
+            "shipped",
+            "delivered",
+            "cancelled"
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+            throw new Error("Invalid order status.");
+        }
+
         return API.patch(
-            `/admin/orders/${encodeURIComponent(orderId)}/`,
+            `/orders/admin/${encodeURIComponent(orderId)}/`,
             {
                 status: status
             }
@@ -209,9 +246,12 @@ const Admin = (() => {
 
     }
 
+
     /* =====================================
        GET CUSTOMERS
        GET /api/v1/admin/customers/
+
+       BACKEND ENDPOINT NOT YET CONFIRMED
     ===================================== */
 
     async function getCustomers() {
@@ -219,6 +259,7 @@ const Admin = (() => {
         return API.get("/admin/customers/");
 
     }
+
 
     /* =====================================
        PUBLIC METHODS
