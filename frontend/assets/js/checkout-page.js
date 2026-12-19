@@ -14,8 +14,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const shippingElement = document.getElementById("shippingCost");
     const totalElement = document.getElementById("grandTotal");
 
-    let currentStep = 1;
+    const checkoutItems = document.getElementById("checkoutItems");
 
+    let currentStep = 1;
     let cartSubtotal = 0;
     let deliveryFee = 0;
 
@@ -47,8 +48,11 @@ document.addEventListener("DOMContentLoaded", () => {
             panel.classList.remove("active");
         });
 
-        document.getElementById(`step${step}`).classList.add("active");
+        const activePanel = document.getElementById(`step${step}`);
 
+        if (activePanel) {
+            activePanel.classList.add("active");
+        }
 
         progressSteps.forEach((item, index) => {
 
@@ -64,17 +68,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
-
-        progressFill.style.width = `${((step - 1) / 2) * 100}%`;
-
+        if (progressFill) {
+            progressFill.style.width = `${((step - 1) / 2) * 100}%`;
+        }
 
         const descriptions = {
             1: "Step 1 of 3 · Contact information",
             2: "Step 2 of 3 · Delivery details",
-            3: "Step 3 of 3 · Payment"
+            3: "Step 3 of 3 · Pay on Delivery"
         };
 
-        stepDescription.textContent = descriptions[step];
+        if (stepDescription) {
+            stepDescription.textContent = descriptions[step];
+        }
 
         window.scrollTo({
             top: 0,
@@ -85,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       STEP 1
+       STEP 1 — CONTACT
     ===================================== */
 
     contactForm.addEventListener("submit", event => {
@@ -100,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       STEP 2
+       STEP 2 — DELIVERY
     ===================================== */
 
     deliveryForm.addEventListener("submit", event => {
@@ -147,6 +153,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const radio = option.querySelector("input");
 
+            if (!radio) return;
+
             radio.checked = true;
 
             deliveryFee = radio.value === "express" ? 2500 : 0;
@@ -159,24 +167,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       PAYMENT METHOD
+       PAYMENT — CASH ON DELIVERY ONLY
     ===================================== */
 
-    document.querySelectorAll(".payment-option").forEach(option => {
+    function initializePaymentMethod() {
 
-        option.addEventListener("click", () => {
+        const paymentOptions = document.querySelectorAll(".payment-option");
+        const paymentInputs = document.querySelectorAll(
+            'input[name="paymentMethod"]'
+        );
 
-            document.querySelectorAll(".payment-option").forEach(item => {
-                item.classList.remove("selected");
-            });
-
-            option.classList.add("selected");
-
-            option.querySelector("input").checked = true;
-
+        paymentInputs.forEach(input => {
+            input.checked = false;
         });
 
-    });
+        paymentOptions.forEach(option => {
+            option.classList.remove("selected");
+        });
+
+        const cashOnDeliveryInput = Array.from(paymentInputs).find(input => {
+            return input.value === "cash_on_delivery";
+        });
+
+        if (cashOnDeliveryInput) {
+
+            cashOnDeliveryInput.checked = true;
+
+            const selectedOption = cashOnDeliveryInput.closest(".payment-option");
+
+            if (selectedOption) {
+                selectedOption.classList.add("selected");
+            }
+
+        }
+
+    }
 
 
     /* =====================================
@@ -204,13 +229,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadCheckoutCart() {
 
-        const container = document.getElementById("checkoutItems");
-
         try {
 
             if (!window.Cart || typeof Cart.getCart !== "function") {
 
-                container.innerHTML = `
+                checkoutItems.innerHTML = `
                     <div class="empty-cart-message">
                         <i class="fas fa-shopping-basket"></i>
                         <p>Your cart will appear here once the cart service is connected.</p>
@@ -229,7 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (items.length === 0) {
 
-                container.innerHTML = `
+                checkoutItems.innerHTML = `
                     <div class="empty-cart-message">
                         <i class="fas fa-shopping-basket"></i>
                         <p>Your cart is currently empty.</p>
@@ -240,10 +263,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             }
 
-
             cartSubtotal = 0;
 
-            container.innerHTML = items.map(item => {
+            checkoutItems.innerHTML = items.map(item => {
 
                 const name = item.product_name || item.name || "Product";
 
@@ -280,14 +302,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
             }).join("");
 
-
             updateTotals();
 
         } catch (error) {
 
             console.error("Checkout cart error:", error);
 
-            container.innerHTML = `
+            checkoutItems.innerHTML = `
                 <div class="empty-cart-message">
                     <i class="fas fa-exclamation-circle"></i>
                     <p>Unable to load your cart. Please try again.</p>
@@ -309,8 +330,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!paymentForm.reportValidity()) return;
 
+        const paymentMethod = document.querySelector(
+            'input[name="paymentMethod"]:checked'
+        );
+
+        if (!paymentMethod || paymentMethod.value !== "cash_on_delivery") {
+
+            alert("Please select Pay on Delivery.");
+
+            return;
+
+        }
+
         alert(
-            "Your checkout details are ready. Payment processing will be connected when the Eagle Arena backend and Paystack integration are available."
+            "Your checkout details are ready. Your order will use Pay on Delivery. Order submission will be connected once the backend checkout payload is confirmed."
         );
 
     });
@@ -319,6 +352,8 @@ document.addEventListener("DOMContentLoaded", () => {
     /* =====================================
        INITIALIZE
     ===================================== */
+
+    initializePaymentMethod();
 
     showStep(1);
 
