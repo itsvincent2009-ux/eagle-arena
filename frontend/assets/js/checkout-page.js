@@ -299,24 +299,23 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (!window.Checkout || typeof Checkout.createOrder !== "function") {
+       if (typeof Checkout === "undefined" || typeof Checkout.createOrder !== "function") {
 
-            alert("Checkout service is unavailable. Please refresh the page.");
+    alert("Checkout service is unavailable. Please refresh the page.");
 
-            return;
+    return;
 
-        }
+}
 
-        if (!window.API || !API.isAuthenticated()) {
+if (typeof API === "undefined" || typeof API.isAuthenticated !== "function" || !API.isAuthenticated()) {
 
-            alert("Please log in before placing your order.");
+    alert("Please log in before placing your order.");
 
-            window.location.href = "login.html";
+    window.location.href = "login.html";
 
-            return;
+    return;
 
-        }
-
+}
         if (cartSubtotal <= 0) {
 
             alert("Your cart is empty. Please add products before checking out.");
