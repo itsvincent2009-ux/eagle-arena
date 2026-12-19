@@ -167,12 +167,24 @@ const Admin = (() => {
        GET /api/v1/admin/orders/
     ===================================== */
 
-    async function getOrders() {
+  async function updateOrderStatus(orderId, status) {
 
-        return API.get("/admin/orders/");
-
+    if (!orderId) {
+        throw new Error("Order ID is required.");
     }
 
+    if (!status) {
+        throw new Error("Order status is required.");
+    }
+
+    return API.patch(
+        `/orders/admin/${encodeURIComponent(orderId)}/`,
+        {
+            status: status
+        }
+    );
+
+}
     /* =====================================
        UPDATE ORDER STATUS
        PATCH /api/v1/admin/orders/{id}/
