@@ -4,223 +4,135 @@
 ========================================= */
 
 const Admin = (() => {
+    "use strict";
 
     /* =====================================
-       ADMIN ACCESS CHECK
+       ERROR HANDLING
     ===================================== */
 
-    function requireAdmin() {
-
-        if (!Auth.isLoggedIn()) {
-            window.location.href = "login.html";
-            return false;
-        }
-
-        const user = Auth.getUser();
-
-        if (!user || user.is_staff !== true) {
-            window.location.href = "../customer/index.html";
-            return false;
-        }
-
-        return true;
+    function unavailable(feature) {
+        throw new Error(
+            `${feature} API has not yet been confirmed by the backend.`
+        );
     }
 
 
     /* =====================================
-       DASHBOARD STATISTICS
-       GET /api/v1/admin/dashboard/
-
-       BACKEND ENDPOINT NOT YET CONFIRMED
+       DASHBOARD
+       Backend endpoint not yet confirmed.
     ===================================== */
 
     async function getDashboard() {
-
-        return API.get("/admin/dashboard/");
-
+        unavailable("Dashboard");
     }
 
 
     /* =====================================
-       GET ALL PRODUCTS
-       GET /api/v1/admin/products/
-
-       BACKEND ENDPOINT NOT YET CONFIRMED
+       PRODUCTS
+       Admin product endpoints not yet confirmed.
     ===================================== */
 
     async function getProducts() {
-
-        return API.get("/admin/products/");
-
+        unavailable("Admin products");
     }
 
-
-    /* =====================================
-       ADD PRODUCT
-       POST /api/v1/admin/products/
-
-       BACKEND ENDPOINT NOT YET CONFIRMED
-    ===================================== */
-
-    async function addProduct(productData) {
-
-        return API.post(
-            "/admin/products/",
-            productData
-        );
-
-    }
-
-
-    /* =====================================
-       EDIT PRODUCT
-       PATCH /api/v1/admin/products/{id}/
-
-       BACKEND ENDPOINT NOT YET CONFIRMED
-    ===================================== */
-
-    async function updateProduct(productId, productData) {
-
+    async function getProduct(productId) {
         if (!productId) {
             throw new Error("Product ID is required.");
         }
 
-        return API.patch(
-            `/admin/products/${encodeURIComponent(productId)}/`,
-            productData
-        );
-
+        unavailable("Product details");
     }
 
+    async function addProduct(payload) {
+        if (!payload || typeof payload !== "object") {
+            throw new Error("Valid product information is required.");
+        }
 
-    /* =====================================
-       DELETE PRODUCT
-       DELETE /api/v1/admin/products/{id}/
+        unavailable("Add product");
+    }
 
-       BACKEND ENDPOINT NOT YET CONFIRMED
-    ===================================== */
+    async function updateProduct(productId, payload) {
+        if (!productId) {
+            throw new Error("Product ID is required.");
+        }
+
+        if (!payload || typeof payload !== "object") {
+            throw new Error("Valid product information is required.");
+        }
+
+        unavailable("Update product");
+    }
 
     async function deleteProduct(productId) {
-
         if (!productId) {
             throw new Error("Product ID is required.");
         }
 
-        return API.delete(
-            `/admin/products/${encodeURIComponent(productId)}/`
-        );
-
+        unavailable("Delete product");
     }
 
-
-    /* =====================================
-       UPLOAD PRODUCT IMAGE
-       POST /api/v1/admin/products/{id}/images/
-
-       BACKEND ENDPOINT NOT YET CONFIRMED
-    ===================================== */
-
     async function uploadProductImage(productId, formData) {
-
         if (!productId) {
             throw new Error("Product ID is required.");
         }
 
         if (!(formData instanceof FormData)) {
-            throw new Error("A valid FormData object is required.");
+            throw new Error("Valid image data is required.");
         }
 
-        return API.upload(
-            `/admin/products/${encodeURIComponent(productId)}/images/`,
-            formData
-        );
-
+        unavailable("Product image upload");
     }
 
 
     /* =====================================
-       GET CATEGORIES
-       GET /api/v1/admin/categories/
-
-       BACKEND ENDPOINT NOT YET CONFIRMED
+       CATEGORIES
+       Admin category endpoints not confirmed.
     ===================================== */
 
     async function getCategories() {
-
-        return API.get("/admin/categories/");
-
+        unavailable("Admin categories");
     }
 
+    async function addCategory(payload) {
+        if (!payload?.name) {
+            throw new Error("Category name is required.");
+        }
 
-    /* =====================================
-       ADD CATEGORY
-       POST /api/v1/admin/categories/
-
-       BACKEND ENDPOINT NOT YET CONFIRMED
-    ===================================== */
-
-    async function addCategory(categoryData) {
-
-        return API.post(
-            "/admin/categories/",
-            categoryData
-        );
-
+        unavailable("Add category");
     }
 
-
-    /* =====================================
-       EDIT CATEGORY
-       PATCH /api/v1/admin/categories/{id}/
-
-       BACKEND ENDPOINT NOT YET CONFIRMED
-    ===================================== */
-
-    async function updateCategory(categoryId, categoryData) {
-
+    async function updateCategory(categoryId, payload) {
         if (!categoryId) {
             throw new Error("Category ID is required.");
         }
 
-        return API.patch(
-            `/admin/categories/${encodeURIComponent(categoryId)}/`,
-            categoryData
-        );
+        if (!payload?.name) {
+            throw new Error("Category name is required.");
+        }
 
+        unavailable("Update category");
     }
 
 
     /* =====================================
-       GET ALL ADMIN ORDERS
-       GET /api/v1/orders/admin/
+       ORDERS
+       CONFIRMED BACKEND ENDPOINTS
 
-       CONFIRMED BY BACKEND
-       JWT + ADMIN PERMISSION REQUIRED
+       GET:
+       /api/v1/orders/admin/
+
+       PATCH:
+       /api/v1/orders/admin/<id>/
     ===================================== */
 
     async function getOrders() {
-
         return API.get("/orders/admin/");
-
     }
 
-
-    /* =====================================
-       UPDATE ORDER STATUS
-       PATCH /api/v1/orders/admin/{id}/
-
-       CONFIRMED BY BACKEND
-       JWT + ADMIN PERMISSION REQUIRED
-    ===================================== */
-
     async function updateOrderStatus(orderId, status) {
-
         if (!orderId) {
             throw new Error("Order ID is required.");
-        }
-
-        if (!status) {
-            throw new Error("Order status is required.");
         }
 
         const allowedStatuses = [
@@ -243,47 +155,46 @@ const Admin = (() => {
                 status: status
             }
         );
-
     }
 
 
     /* =====================================
-       GET CUSTOMERS
-       GET /api/v1/admin/customers/
-
-       BACKEND ENDPOINT NOT YET CONFIRMED
+       CUSTOMERS
+       Backend endpoint not yet confirmed.
     ===================================== */
 
     async function getCustomers() {
-
-        return API.get("/admin/customers/");
-
+        unavailable("Admin customers");
     }
 
 
     /* =====================================
-       PUBLIC METHODS
+       PUBLIC SERVICE METHODS
     ===================================== */
 
     return {
 
-        requireAdmin,
-
+        // Dashboard
         getDashboard,
 
+        // Products
         getProducts,
+        getProduct,
         addProduct,
         updateProduct,
         deleteProduct,
         uploadProductImage,
 
+        // Categories
         getCategories,
         addCategory,
         updateCategory,
 
+        // Orders
         getOrders,
         updateOrderStatus,
 
+        // Customers
         getCustomers
 
     };
