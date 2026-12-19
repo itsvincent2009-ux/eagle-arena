@@ -1,6 +1,7 @@
 /* =========================================
    EAGLE ARENA — ADMIN SERVICE
    Django REST API Integration
+   JWT Authentication
 ========================================= */
 
 const Admin = (() => {
@@ -16,78 +17,124 @@ const Admin = (() => {
         );
     }
 
+    function validateId(id, label = "ID") {
+        if (
+            id === undefined ||
+            id === null ||
+            String(id).trim() === ""
+        ) {
+            throw new Error(`${label} is required.`);
+        }
+    }
+
+    function validatePayload(payload, label = "information") {
+        if (
+            !payload ||
+            typeof payload !== "object" ||
+            Array.isArray(payload) ||
+            payload instanceof FormData
+        ) {
+            throw new Error(`Valid ${label} is required.`);
+        }
+    }
 
     /* =====================================
        DASHBOARD
-       Backend endpoint not yet confirmed.
+       
+       GET /api/v1/admin/dashboard/
+       Admin JWT required.
     ===================================== */
 
     async function getDashboard() {
-        unavailable("Dashboard");
+        return API.get("/admin/dashboard/");
     }
 
 
     /* =====================================
        PRODUCTS
-       Admin product endpoints not yet confirmed.
+
+       GET    /api/v1/admin/products/
+       POST   /api/v1/admin/products/
+       GET    /api/v1/admin/products/<id>/
+       PATCH  /api/v1/admin/products/<id>/
+       DELETE /api/v1/admin/products/<id>/
+
+       Admin JWT required.
     ===================================== */
 
     async function getProducts() {
-        unavailable("Admin products");
+        return API.get("/admin/products/");
     }
 
     async function getProduct(productId) {
-        if (!productId) {
-            throw new Error("Product ID is required.");
-        }
+        validateId(productId, "Product ID");
 
-        unavailable("Product details");
+        return API.get(
+            `/admin/products/${encodeURIComponent(productId)}/`
+        );
     }
 
     async function addProduct(payload) {
-        if (!payload || typeof payload !== "object") {
-            throw new Error("Valid product information is required.");
-        }
+        validatePayload(payload, "product information");
 
-        unavailable("Add product");
+        return API.post("/admin/products/", payload);
     }
 
     async function updateProduct(productId, payload) {
-        if (!productId) {
-            throw new Error("Product ID is required.");
-        }
+        validateId(productId, "Product ID");
+        validatePayload(payload, "product information");
 
-        if (!payload || typeof payload !== "object") {
-            throw new Error("Valid product information is required.");
-        }
-
-        unavailable("Update product");
+        return API.patch(
+            `/admin/products/${encodeURIComponent(productId)}/`,
+            payload
+        );
     }
 
     async function deleteProduct(productId) {
-        if (!productId) {
-            throw new Error("Product ID is required.");
-        }
+        validateId(productId, "Product ID");
 
-        unavailable("Delete product");
+        return API.delete(
+            `/admin/products/${encodeURIComponent(productId)}/`
+        );
     }
 
+
+    /* =====================================
+       PRODUCT IMAGE UPLOAD
+
+       POST /api/v1/admin/products/<id>/images/
+
+       Content-Type: multipart/form-data
+       Admin JWT required.
+
+       FormData fields:
+       - image (required)
+       - is_primary (optional)
+    ===================================== */
+
     async function uploadProductImage(productId, formData) {
-        if (!productId) {
-            throw new Error("Product ID is required.");
-        }
+        validateId(productId, "Product ID");
 
         if (!(formData instanceof FormData)) {
             throw new Error("Valid image data is required.");
         }
 
-        unavailable("Product image upload");
+        if (!formData.has("image")) {
+            throw new Error("Please select an image to upload.");
+        }
+
+        return API.upload(
+            `/admin/products/${encodeURIComponent(productId)}/images/`,
+            formData
+        );
     }
 
 
     /* =====================================
        CATEGORIES
-       Admin category endpoints not confirmed.
+
+       Admin category CRUD endpoints have
+       not yet been confirmed by the backend.
     ===================================== */
 
     async function getCategories() {
@@ -103,9 +150,7 @@ const Admin = (() => {
     }
 
     async function updateCategory(categoryId, payload) {
-        if (!categoryId) {
-            throw new Error("Category ID is required.");
-        }
+        validateId(categoryId, "Category ID");
 
         if (!payload?.name) {
             throw new Error("Category name is required.");
@@ -117,35 +162,34 @@ const Admin = (() => {
 
     /* =====================================
        ORDERS
-       CONFIRMED BACKEND ENDPOINTS
 
        GET:
        /api/v1/orders/admin/
 
        PATCH:
        /api/v1/orders/admin/<id>/
+
+       Admin JWT required.
     ===================================== */
+
+    const ORDER_STATUSES = [
+        "pending",
+        "paid",
+        "processing",
+        "ready_for_pickup",
+        "shipped",
+        "delivered",
+        "cancelled"
+    ];
 
     async function getOrders() {
         return API.get("/orders/admin/");
     }
 
     async function updateOrderStatus(orderId, status) {
-        if (!orderId) {
-            throw new Error("Order ID is required.");
-        }
+        validateId(orderId, "Order ID");
 
-        const allowedStatuses = [
-            "pending",
-            "paid",
-            "processing",
-            "ready_for_pickup",
-            "shipped",
-            "delivered",
-            "cancelled"
-        ];
-
-        if (!allowedStatuses.includes(status)) {
+        if (!ORDER_STATUSES.includes(status)) {
             throw new Error("Invalid order status.");
         }
 
@@ -160,7 +204,9 @@ const Admin = (() => {
 
     /* =====================================
        CUSTOMERS
-       Backend endpoint not yet confirmed.
+
+       Admin customer endpoint has not yet
+       been confirmed by the backend.
     ===================================== */
 
     async function getCustomers() {
@@ -193,6 +239,9 @@ const Admin = (() => {
         // Orders
         getOrders,
         updateOrderStatus,
+
+        // Order status constants
+        ORDER_STATUSES,
 
         // Customers
         getCustomers
