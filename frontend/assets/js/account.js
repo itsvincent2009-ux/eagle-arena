@@ -5,6 +5,8 @@
 
 const Account = (() => {
 
+    "use strict";
+
     let currentUser = null;
     let originalProfile = {};
     let initialized = false;
@@ -28,16 +30,19 @@ const Account = (() => {
 
     function showProfileMessage(message, type = "info") {
 
-        const profileMessage = document.getElementById("profileMessage");
+        const element = document.getElementById("profileMessage");
 
-        if (!profileMessage) {
+        if (!element) {
             showMessage(message, type);
             return;
         }
 
-        profileMessage.textContent = message;
-        profileMessage.className = "form-message";
-        profileMessage.classList.add(type);
+        element.textContent = message;
+        element.className = "form-message";
+
+        if (message) {
+            element.classList.add(type);
+        }
 
     }
 
@@ -63,7 +68,11 @@ const Account = (() => {
 
     function formatCurrency(amount) {
 
-        const value = Number(amount || 0);
+        const value = Number(amount ?? 0);
+
+        if (!Number.isFinite(value)) {
+            return "₦0";
+        }
 
         return new Intl.NumberFormat("en-NG", {
             style: "currency",
@@ -79,7 +88,9 @@ const Account = (() => {
 
     function formatDate(dateValue) {
 
-        if (!dateValue) return "Date unavailable";
+        if (!dateValue) {
+            return "Date unavailable";
+        }
 
         const date = new Date(dateValue);
 
@@ -116,23 +127,25 @@ const Account = (() => {
         const value = String(status || "pending").toLowerCase();
 
         if (
-            value.includes("delivered") ||
-            value.includes("completed")
+            value === "delivered" ||
+            value === "completed"
         ) {
             return "delivered";
         }
 
         if (
-            value.includes("cancelled") ||
-            value.includes("canceled") ||
-            value.includes("failed")
+            value === "cancelled" ||
+            value === "canceled" ||
+            value === "failed"
         ) {
             return "cancelled";
         }
 
         if (
-            value.includes("processing") ||
-            value.includes("shipped")
+            value === "paid" ||
+            value === "processing" ||
+            value === "ready_for_pickup" ||
+            value === "shipped"
         ) {
             return "processing";
         }
@@ -169,7 +182,9 @@ const Account = (() => {
         const overviewEmail = document.getElementById("overviewEmail");
         const overviewPhone = document.getElementById("overviewPhone");
 
-        if (overviewName) overviewName.textContent = name;
+        if (overviewName) {
+            overviewName.textContent = name;
+        }
 
         if (overviewEmail) {
             overviewEmail.textContent = email || "Not provided";
@@ -184,9 +199,17 @@ const Account = (() => {
         const emailInput = document.getElementById("profileEmail");
         const phoneInput = document.getElementById("profilePhone");
 
-        if (fullNameInput) fullNameInput.value = name;
-        if (emailInput) emailInput.value = email;
-        if (phoneInput) phoneInput.value = phone;
+        if (fullNameInput) {
+            fullNameInput.value = name;
+        }
+
+        if (emailInput) {
+            emailInput.value = email;
+        }
+
+        if (phoneInput) {
+            phoneInput.value = phone;
+        }
 
         saveOriginalProfile();
 
@@ -199,39 +222,66 @@ const Account = (() => {
     function saveOriginalProfile() {
 
         originalProfile = {
-
             fullName: document.getElementById("fullName")?.value || "",
             email: document.getElementById("profileEmail")?.value || "",
             phone: document.getElementById("profilePhone")?.value || ""
-
         };
 
     }
 
     /* =====================================
        LOAD CUSTOMER INFORMATION
+       GET /accounts/me/
     ===================================== */
 
     async function loadProfile() {
 
-        if (!Auth.requireLogin()) return null;
+        if (!Auth.requireLogin()) {
+            return null;
+        }
 
-        const user = Auth.getUser();
+        try {
 
-        if (!user) {
+            let user;
+
+            // Retrieve the latest authenticated user.
+            if (typeof Auth.getCurrentUser === "function") {
+
+                user = await Auth.getCurrentUser();
+
+            } else {
+
+                user = Auth.getUser();
+
+            }
+
+            if (!user) {
+
+                showMessage(
+                    "Unable to retrieve your account information.",
+                    "error"
+                );
+
+                return null;
+
+            }
+
+            displayProfile(user);
+
+            return user;
+
+        } catch (error) {
+
+            console.error("Account profile error:", error);
 
             showMessage(
-                "Unable to retrieve your account information. Please log in again.",
+                "Unable to load your account information. Please try again.",
                 "error"
             );
 
             return null;
 
         }
-
-        displayProfile(user);
-
-        return user;
 
     }
 
@@ -453,7 +503,7 @@ const Account = (() => {
 
                 <p>
                     We couldn't retrieve your orders right now.
-                    Please try again later.
+                    Please try again.
                 </p>
 
                 <button
@@ -493,17 +543,22 @@ const Account = (() => {
 
         }
 
-        // Sort newest orders first.
+        // Newest orders first.
         const sortedOrders = [...orders].sort((a, b) => {
 
-            const dateA = new Date(a.created_at || a.created || 0).getTime();
-            const dateB = new Date(b.created_at || b.created || 0).getTime();
+            const dateA = new Date(
+                a.created_at || a.created || 0
+            ).getTime();
+
+            const dateB = new Date(
+                b.created_at || b.created || 0
+            ).getTime();
 
             return dateB - dateA;
 
         });
 
-        // Display only the three most recent orders.
+        // Show only the three most recent orders.
         const recentOrders = sortedOrders.slice(0, 3);
 
         container.innerHTML = recentOrders.map(order => {
@@ -640,7 +695,9 @@ const Account = (() => {
 
         logoutButtons.forEach(button => {
 
-            if (button.dataset.logoutInitialized === "true") return;
+            if (button.dataset.logoutInitialized === "true") {
+                return;
+            }
 
             button.dataset.logoutInitialized = "true";
 
