@@ -1,16 +1,16 @@
 /* =========================================
    EAGLE ARENA — LOGIN PAGE
-   Frontend Validation
+   Django Authentication Integration
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
     const loginForm = document.getElementById("loginForm");
 
-    const emailInput = document.getElementById("email");
+    const usernameInput = document.getElementById("username");
     const passwordInput = document.getElementById("password");
 
-    const emailError = document.getElementById("emailError");
+    const usernameError = document.getElementById("usernameError");
     const passwordError = document.getElementById("passwordError");
 
     const togglePassword = document.getElementById("togglePassword");
@@ -27,9 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function showMessage(message, type) {
 
         formMessage.textContent = message;
-
         formMessage.className = `form-message ${type}`;
-
         formMessage.hidden = false;
 
     }
@@ -41,10 +39,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function clearMessages() {
 
-        emailError.textContent = "";
+        usernameError.textContent = "";
         passwordError.textContent = "";
 
-        emailInput.closest(".input-wrapper").classList.remove("invalid");
+        usernameInput.closest(".input-wrapper").classList.remove("invalid");
 
         passwordInput.closest(".input-wrapper").classList.remove("invalid");
 
@@ -54,37 +52,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       VALIDATE EMAIL
+       VALIDATE USERNAME
     ===================================== */
 
-    function validateEmail() {
+    function validateUsername() {
 
-        const email = emailInput.value.trim();
+        if (!usernameInput.value.trim()) {
 
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            usernameError.textContent = "Username is required.";
 
-        if (!email) {
-
-            emailError.textContent = "Email address is required.";
-
-            emailInput.closest(".input-wrapper").classList.add("invalid");
+            usernameInput.closest(".input-wrapper").classList.add("invalid");
 
             return false;
-
-        }
-
-        if (!emailPattern.test(email)) {
-
-            emailError.textContent = "Enter a valid email address.";
-
-            emailInput.closest(".input-wrapper").classList.add("invalid");
-
-            return false;
-
         }
 
         return true;
-
     }
 
 
@@ -94,25 +76,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function validatePassword() {
 
-        const password = passwordInput.value;
-
-        if (!password) {
+        if (!passwordInput.value) {
 
             passwordError.textContent = "Password is required.";
 
             passwordInput.closest(".input-wrapper").classList.add("invalid");
 
             return false;
-
         }
 
         return true;
-
     }
 
 
     /* =====================================
-       TOGGLE PASSWORD VISIBILITY
+       PASSWORD VISIBILITY
     ===================================== */
 
     togglePassword.addEventListener("click", () => {
@@ -134,14 +112,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       CLEAR FIELD ERRORS
+       CLEAR ERRORS WHEN TYPING
     ===================================== */
 
-    emailInput.addEventListener("input", () => {
+    usernameInput.addEventListener("input", () => {
 
-        emailError.textContent = "";
+        usernameError.textContent = "";
 
-        emailInput.closest(".input-wrapper").classList.remove("invalid");
+        usernameInput.closest(".input-wrapper").classList.remove("invalid");
 
     });
 
@@ -156,21 +134,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       LOGIN FORM SUBMISSION
+       LOGIN SUBMISSION
     ===================================== */
 
-    loginForm.addEventListener("submit", event => {
+    loginForm.addEventListener("submit", async event => {
 
         event.preventDefault();
 
         clearMessages();
 
-        const emailValid = validateEmail();
-
+        const usernameValid = validateUsername();
         const passwordValid = validatePassword();
 
-
-        if (!emailValid || !passwordValid) {
+        if (!usernameValid || !passwordValid) {
 
             showMessage(
                 "Please correct the highlighted fields.",
@@ -178,24 +154,56 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             return;
-
         }
 
+        loginButton.disabled = true;
 
-        /*
-           BACKEND NOT READY
+        const originalHTML = loginButton.innerHTML;
 
-           This page currently validates the form.
-           It does not authenticate users yet.
+        loginButton.innerHTML = `
+            <span>Signing in...</span>
+            <i class="fas fa-spinner fa-spin"></i>
+        `;
 
-           We will connect this form to Victor's
-           Django login endpoint when available.
-        */
+        try {
 
-        showMessage(
-            "Your details are valid. Account authentication will be available when the backend is connected.",
-            "success"
-        );
+            const result = await Auth.login(
+                usernameInput.value.trim(),
+                passwordInput.value
+            );
+
+            if (!result.success) {
+
+                showMessage(
+                    result.message || "Unable to sign in. Check your details.",
+                    "error"
+                );
+
+                return;
+            }
+
+            showMessage(
+                "Login successful. Redirecting...",
+                "success"
+            );
+
+            setTimeout(() => {
+                window.location.href = "account.html";
+            }, 700);
+
+        } catch (error) {
+
+            showMessage(
+                "Something went wrong. Please try again.",
+                "error"
+            );
+
+        } finally {
+
+            loginButton.disabled = false;
+            loginButton.innerHTML = originalHTML;
+
+        }
 
     });
 

@@ -91,7 +91,7 @@ const API = (() => {
         try {
 
             const response = await fetch(
-                `${BASE_URL}/auth/token/refresh/`,
+               `${BASE_URL}/token/refresh/`,
                 {
                     method: "POST",
                     headers: {
@@ -154,8 +154,8 @@ const API = (() => {
         } catch (error) {
 
             throw new Error(
-                "Unable to connect to Eagle Arena's server. Check that the Django backend is running."
-            );
+    "Unable to connect to Eagle Arena's server. Please check your internet connection and try again."
+);
 
         }
 

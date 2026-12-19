@@ -18,6 +18,122 @@
 
     <!-- ACCOUNT CSS -->
     <link rel="stylesheet" href="../assets/css/account.css">
+    <style>
+    /* RECENT ORDERS */
+
+    .recent-order-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 18px 0;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .recent-order-item:last-child {
+        border-bottom: none;
+    }
+
+    .recent-order-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    .recent-order-icon {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #edf4fc;
+        color: #1455a0;
+        font-size: 17px;
+    }
+
+    .recent-order-details h4 {
+        margin: 0 0 5px;
+        color: #071a36;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .recent-order-details p {
+        margin: 0;
+        color: #7b8493;
+        font-size: 12px;
+    }
+
+    .recent-order-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 7px;
+        flex-shrink: 0;
+    }
+
+    .recent-order-meta strong {
+        color: #071a36;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .recent-order-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .recent-order-status.pending {
+        background: #fff5df;
+        color: #a66a00;
+    }
+
+    .recent-order-status.processing {
+        background: #eaf3ff;
+        color: #1455a0;
+    }
+
+    .recent-order-status.delivered {
+        background: #e8f8ef;
+        color: #16834a;
+    }
+
+    .recent-order-status.cancelled {
+        background: #fff0f0;
+        color: #c03939;
+    }
+
+    @media (max-width: 480px) {
+        .recent-order-item {
+            gap: 10px;
+        }
+
+        .recent-order-info {
+            gap: 9px;
+        }
+
+        .recent-order-icon {
+            width: 38px;
+            height: 38px;
+            font-size: 14px;
+        }
+
+        .recent-order-details h4 {
+            font-size: 12px;
+        }
+
+        .recent-order-meta strong {
+            font-size: 12px;
+        }
+    }
+</style>
 </head>
 
 <body>
@@ -301,48 +417,33 @@
                     </div>
 
 
-                    <!-- RECENT ORDERS -->
-                    <div class="account-panel">
+                   <!-- RECENT ORDERS -->
+<div class="account-panel">
 
-                        <div class="panel-heading">
+    <div class="panel-heading">
 
-                            <div>
-                                <h3>Recent Orders</h3>
-                                <p>Keep track of your purchases.</p>
-                            </div>
+        <div>
+            <h3>Recent Orders</h3>
+            <p>Keep track of your purchases.</p>
+        </div>
 
-                            <a href="orders.html" class="text-button">
-                                View All
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
+        <a href="orders.html" class="text-button">
+            View All
+            <i class="fas fa-arrow-right"></i>
+        </a>
 
-                        </div>
+    </div>
 
+    <!-- ORDERS WILL BE LOADED HERE -->
+    <div id="recentOrdersContainer">
 
-                        <div class="empty-orders">
+        <div class="empty-orders">
+            <p>Loading your recent orders...</p>
+        </div>
 
-                            <div class="empty-orders-icon">
-                                <i class="fas fa-shopping-bag"></i>
-                            </div>
+    </div>
 
-                            <h3>Your orders will appear here</h3>
-
-                            <p>
-                                Once you place an order, you can track
-                                its progress from this section.
-                            </p>
-
-                            <a href="products.html" class="shop-button">
-                                Start Shopping
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+</div>
 
                 <!-- =====================================
                      PROFILE SECTION
@@ -1899,6 +2000,7 @@
 
     <!-- Authentication service -->
     <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/orders.js"></script>
 
     <!-- Account functionality -->
     <script src="../assets/js/account.js"></script>

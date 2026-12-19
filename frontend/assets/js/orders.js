@@ -7,18 +7,18 @@ const Orders = (() => {
 
     /* =====================================
        GET CUSTOMER ORDERS
-       GET /api/v1/orders/
+       GET /api/v1/orders/my-orders/
     ===================================== */
 
     async function getAll() {
 
-        return API.get("/orders/");
+        return API.get("/orders/my-orders/");
 
     }
 
     /* =====================================
        GET ONE ORDER
-       GET /api/v1/orders/{id}/
+       Endpoint requires backend confirmation.
     ===================================== */
 
     async function getById(orderId) {
@@ -27,8 +27,8 @@ const Orders = (() => {
             throw new Error("Order ID is required.");
         }
 
-        return API.get(
-            `/orders/${encodeURIComponent(orderId)}/`
+        throw new Error(
+            "Individual order details are not yet confirmed by the backend."
         );
 
     }
@@ -54,11 +54,9 @@ const Orders = (() => {
     ===================================== */
 
     return {
-
         getAll,
         getById,
         getCurrentOrder
-
     };
 
 })();

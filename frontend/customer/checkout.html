@@ -450,58 +450,24 @@
 
                         <label class="delivery-option selected">
 
-                            <input
-                                type="radio"
-                                name="deliveryMethod"
-                                value="standard"
-                                checked
-                            >
+    <input
+        type="radio"
+        name="deliveryMethod"
+        value="standard"
+        checked
+        required
+    >
 
-                            <span class="radio-custom"></span>
+    <span class="radio-custom"></span>
 
-                            <span class="delivery-details">
+    <span class="delivery-details">
+        <strong>Standard delivery</strong>
+        <small>Regular delivery service</small>
+    </span>
 
-                                <strong>Standard delivery</strong>
+    <strong class="delivery-price">Free</strong>
 
-                                <small>
-                                    Regular delivery service
-                                </small>
-
-                            </span>
-
-                            <strong class="delivery-price">
-                                Free
-                            </strong>
-
-                        </label>
-
-
-                        <label class="delivery-option">
-
-                            <input
-                                type="radio"
-                                name="deliveryMethod"
-                                value="express"
-                            >
-
-                            <span class="radio-custom"></span>
-
-                            <span class="delivery-details">
-
-                                <strong>Express delivery</strong>
-
-                                <small>
-                                    Priority delivery service
-                                </small>
-
-                            </span>
-
-                            <strong class="delivery-price">
-                                ₦2,500
-                            </strong>
-
-                        </label>
-
+</label>
 
                         <!-- NAVIGATION -->
 
@@ -575,80 +541,37 @@
 
                         <label class="payment-option selected">
 
-                            <input
-                                type="radio"
-                                name="paymentMethod"
-                                value="paystack"
-                                checked
-                            >
+    <input
+        type="radio"
+        name="paymentMethod"
+        value="cash_on_delivery"
+        checked
+        required
+    >
 
-                            <span class="radio-custom"></span>
+    <div>
+        <h4>Pay on Delivery</h4>
+        <p>Pay for your order when it arrives at your delivery address.</p>
+    </div>
 
-                            <span class="payment-details">
-
-                                <strong>Pay online</strong>
-
-                                <small>
-                                    Secure payment through Paystack
-                                </small>
-
-                            </span>
-
-                            <span class="payment-brand">
-                                <i class="fa-solid fa-credit-card"></i>
-                            </span>
-
-                        </label>
-
-
-                        <label class="payment-option">
-
-                            <input
-                                type="radio"
-                                name="paymentMethod"
-                                value="bank_transfer"
-                            >
-
-                            <span class="radio-custom"></span>
-
-                            <span class="payment-details">
-
-                                <strong>Bank transfer</strong>
-
-                                <small>
-                                    Payment instructions will be provided.
-                                </small>
-
-                            </span>
-
-                            <span class="payment-brand">
-                                <i class="fa-solid fa-building-columns"></i>
-                            </span>
-
-                        </label>
-
-
+</label>
                         <!-- PAYMENT SECURITY -->
 
                         <div class="payment-security">
 
-                            <div class="security-icon">
-                                <i class="fa-solid fa-shield-halved"></i>
-                            </div>
+    <div class="security-icon">
+        <i class="fa-solid fa-truck-fast"></i>
+    </div>
 
-                            <div>
+    <div>
+        <strong>Pay when your order arrives</strong>
 
-                                <strong>Your payment is protected</strong>
+        <p>
+            No online payment is required. Pay for your order upon delivery.
+        </p>
+    </div>
 
-                                <p>
-                                    Your payment information will be handled
-                                    securely.
-                                </p>
-
-                            </div>
-
-                        </div>
-
+</div>
 
                         <!-- NAVIGATION -->
 

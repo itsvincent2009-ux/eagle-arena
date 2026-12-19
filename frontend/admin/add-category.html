@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Category | Eagle Arena Admin</title>
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --ea-navy: #071a36;
+            --ea-blue: #1455a0;
+            --ea-gold: #e4b84c;
+            --ea-bg: #f5f7fb;
+            --ea-text: #263449;
+            --ea-muted: #7c8798;
+            --ea-border: #e4e9f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ea-bg);
+            color: var(--ea-text);
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        .page-container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 35px 25px;
+        }
+
+        /* PAGE HEADER */
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            text-decoration: none;
+            color: var(--ea-blue);
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .page-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--ea-navy);
+        }
+
+        .page-subtitle {
+            color: var(--ea-muted);
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .header-icon {
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            background: #e7f0fc;
+            color: var(--ea-blue);
+            border-radius: 15px;
+            font-size: 22px;
+        }
+
+        /* FORM LAYOUT */
+
+        .form-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .form-card {
+            background: #fff;
+            border: 1px solid var(--ea-border);
+            border-radius: 13px;
+            padding: 26px;
+            margin-bottom: 22px;
+        }
+
+        .card-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--ea-navy);
+            margin-bottom: 6px;
+        }
+
+        .card-description {
+            color: var(--ea-muted);
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        /* FORM FIELDS */
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+            color: var(--ea-text);
+        }
+
+        .required {
+            color: #e14c4c;
+        }
+
+        .form-control {
+            width: 100%;
+            border: 1px solid var(--ea-border);
+            border-radius: 8px;
+            padding: 13px 14px;
+            background: #fff;
+            outline: none;
+            font-size: 14px;
+            color: var(--ea-text);
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--ea-blue);
+            box-shadow: 0 0 0 3px rgba(20, 85, 160, .09);
+        }
+
+        textarea.form-control {
+            min-height: 125px;
+            resize: vertical;
+        }
+
+        .field-hint {
+            display: block;
+            color: var(--ea-muted);
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        /* IMAGE UPLOAD */
+
+        .image-upload {
+            border: 2px dashed #cbd7e6;
+            border-radius: 10px;
+            padding: 25px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: .2s;
+            background: #fafcff;
+        }
+
+        .image-upload:hover {
+            border-color: var(--ea-blue);
+            background: #f2f7ff;
+        }
+
+        .upload-icon {
+            font-size: 30px;
+            color: var(--ea-blue);
+            margin-bottom: 12px;
+        }
+
+        .upload-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--ea-navy);
+        }
+
+        .upload-description {
+            font-size: 12px;
+            color: var(--ea-muted);
+            margin-top: 7px;
+        }
+
+        #categoryImage {
+            display: none;
+        }
+
+        .image-preview {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .image-preview img {
+            width: 100%;
+            max-height: 190px;
+            object-fit: contain;
+            border-radius: 9px;
+            border: 1px solid var(--ea-border);
+            background: #f7f9fc;
+        }
+
+        .remove-image {
+            margin-top: 9px;
+            border: none;
+            background: none;
+            color: #d04444;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* STATUS */
+
+        .status-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid var(--ea-border);
+            border-radius: 9px;
+        }
+
+        .status-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ea-navy);
+        }
+
+        .status-description {
+            font-size: 12px;
+            color: var(--ea-muted);
+            margin-top: 5px;
+        }
+
+        .status-select {
+            width: 125px;
+            padding: 9px;
+            border: 1px solid var(--ea-border);
+            border-radius: 7px;
+            outline: none;
+            background: #fff;
+            font-size: 13px;
+        }
+
+        /* BUTTONS */
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .admin-button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            padding: 12px 19px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .admin-button-primary {
+            background: var(--ea-navy);
+            color: #fff;
+        }
+
+        .admin-button-primary:hover {
+            background: var(--ea-blue);
+        }
+
+        .admin-button-secondary {
+            background: #fff;
+            color: var(--ea-text);
+            border: 1px solid var(--ea-border);
+        }
+
+        .admin-button-secondary:hover {
+            background: #f4f6fa;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 850px) {
+            .form-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .page-container {
+                padding: 25px 15px;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .form-card {
+                padding: 19px;
+            }
+
+            .header-icon {
+                width: 45px;
+                height: 45px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions .admin-button {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <main class="page-container">
+
+        <!-- PAGE HEADER -->
+
+        <header class="page-header">
+
+            <div>
+
+                <a href="categories.html" class="back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to categories
+                </a>
+
+                <h1 class="page-title">Add New Category</h1>
+
+                <p class="page-subtitle">
+                    Create a new product category for Eagle Arena.
+                </p>
+
+            </div>
+
+            <div class="header-icon">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+
+        </header>
+
+
+        <form id="categoryForm">
+
+            <div class="form-layout">
+
+                <!-- LEFT COLUMN -->
+
+                <div>
+
+                    <section class="form-card">
+
+                        <h2 class="card-title">Category Information</h2>
+
+                        <p class="card-description">
+                            Enter the basic information for this category.
+                        </p>
+
+
+                        <div class="form-group">
+
+                            <label class="form-label" for="categoryName">
+                                Category Name <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="categoryName"
+                                name="name"
+                                class="form-control"
+                                placeholder="e.g. Smartphones"
+                                required
+                                maxlength="100">
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label class="form-label" for="categoryDescription">
+                                Description
+                            </label>
+
+                            <textarea
+                                id="categoryDescription"
+                                name="description"
+                                class="form-control"
+                                placeholder="Describe the products in this category..."
+                                maxlength="500"></textarea>
+
+                            <span class="field-hint">
+                                Briefly explain what customers will find in this category.
+                            </span>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- CATEGORY IMAGE -->
+
+                    <section class="form-card">
+
+                        <h2 class="card-title">Category Image</h2>
+
+                        <p class="card-description">
+                            Upload an image to represent this category.
+                        </p>
+
+
+                        <label class="image-upload" for="categoryImage">
+
+                            <div class="upload-icon">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+
+                            <p class="upload-title">
+                                Click to upload an image
+                            </p>
+
+                            <p class="upload-description">
+                                PNG, JPG or WEBP (maximum 5MB)
+                            </p>
+
+                        </label>
+
+                        <input
+                            type="file"
+                            id="categoryImage"
+                            name="image"
+                            accept="image/png,image/jpeg,image/webp">
+
+
+                        <div class="image-preview" id="imagePreview">
+
+                            <img id="previewImage" src="" alt="Category preview">
+
+                            <button type="button" class="remove-image" id="removeImage">
+                                <i class="fa-solid fa-trash"></i>
+                                Remove image
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- RIGHT COLUMN -->
+
+                <div>
+
+                    <section class="form-card">
+
+                        <h2 class="card-title">Category Settings</h2>
+
+                        <p class="card-description">
+                            Control the visibility of this category.
+                        </p>
+
+
+                        <div class="form-group">
+
+                            <label class="form-label">
+                                Category Status
+                            </label>
+
+                            <div class="status-box">
+
+                                <div>
+
+                                    <p class="status-title">Visibility</p>
+
+                                    <p class="status-description">
+                                        Choose whether this category is active.
+                                    </p>
+
+                                </div>
+
+                                <select
+                                    name="status"
+                                    id="categoryStatus"
+                                    class="status-select">
+
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- ACTIONS -->
+
+                    <section class="form-card">
+
+                        <h2 class="card-title">Publish Category</h2>
+
+                        <p class="card-description">
+                            Review your information before submitting.
+                        </p>
+
+                        <div class="form-actions"
+                            style="flex-direction: column;">
+
+                            <button
+                                type="submit"
+                                class="admin-button admin-button-primary">
+
+                                <i class="fa-solid fa-plus"></i>
+                                Save Category
+
+                            </button>
+
+                            <a href="categories.html"
+                                class="admin-button admin-button-secondary">
+
+                                <i class="fa-solid fa-xmark"></i>
+                                Cancel
+
+                            </a>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </main>
+
+
+    <script>
+
+        const categoryImage = document.getElementById("categoryImage");
+        const imagePreview = document.getElementById("imagePreview");
+        const previewImage = document.getElementById("previewImage");
+        const removeImage = document.getElementById("removeImage");
+
+        let selectedImageURL = null;
+
+
+        // IMAGE PREVIEW
+
+        categoryImage.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            if (!file) return;
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+
+                alert("Please select a PNG, JPG or WEBP image.");
+
+                this.value = "";
+                return;
+
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+
+                alert("Image size must not exceed 5MB.");
+
+                this.value = "";
+                return;
+
+            }
+
+            if (selectedImageURL) {
+                URL.revokeObjectURL(selectedImageURL);
+            }
+
+            selectedImageURL = URL.createObjectURL(file);
+
+            previewImage.src = selectedImageURL;
+            imagePreview.style.display = "block";
+
+        });
+
+
+        // REMOVE IMAGE
+
+        removeImage.addEventListener("click", function () {
+
+            categoryImage.value = "";
+
+            previewImage.src = "";
+
+            imagePreview.style.display = "none";
+
+            if (selectedImageURL) {
+                URL.revokeObjectURL(selectedImageURL);
+                selectedImageURL = null;
+            }
+
+        });
+
+
+        // FORM SUBMISSION
+
+        document.getElementById("categoryForm").addEventListener("submit", function (e) {
+
+            e.preventDefault();
+
+            const categoryName = document.getElementById("categoryName").value.trim();
+
+            if (!categoryName) {
+
+                alert("Please enter a category name.");
+                return;
+
+            }
+
+            /*
+             * API INTEGRATION PENDING
+             *
+             * This form currently handles the frontend only.
+             * We will connect it to Victor's Django Categories API
+             * after confirming the endpoint and request format.
+             */
+
+            alert(
+                "The category form is ready. Database integration is pending."
+            );
+
+        });
+
+    </script>
+
+</body>
+
+</html>

@@ -81,32 +81,32 @@
                     <!-- LOGIN FORM -->
                     <form id="loginForm" novalidate>
 
-                        <!-- EMAIL -->
-                        <div class="form-group">
+                        <!-- USERNAME -->
 
-                            <label for="email">
-                                Email address
-                            </label>
+<div class="form-group">
 
-                            <div class="input-wrapper">
+    <label for="username">
+        Username
+    </label>
 
-                                <i class="far fa-envelope"></i>
+    <div class="input-wrapper">
 
-                                <input
-                                    type="email"
-                                    id="email"
-                                    name="email"
-                                    placeholder="Enter your email address"
-                                    autocomplete="email"
-                                    required
-                                >
+        <i class="far fa-user"></i>
 
-                            </div>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter your username"
+            autocomplete="username"
+            required
+        >
 
-                            <small class="field-error" id="emailError"></small>
+    </div>
 
-                        </div>
+    <small class="field-error" id="usernameError"></small>
 
+</div>
 
                         <!-- PASSWORD -->
                         <div class="form-group">
@@ -235,9 +235,10 @@
 
     <!-- JAVASCRIPT -->
     <script src="../assets/js/config.js"></script>
-    <script src="../assets/js/api.js"></script>
-    <script src="../assets/js/utils.js"></script>
-    <script src="../assets/js/login.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/login.js"></script>
 
 </body>
 
