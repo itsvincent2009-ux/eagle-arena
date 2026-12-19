@@ -1,9 +1,11 @@
 /* =========================================
    EAGLE ARENA — SHOP PAGE CONTROLLER
+   Django REST API Integration
    Product Rendering, Search, Filters & Sorting
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
 
     /* =====================================
        1. ELEMENTS
@@ -32,7 +34,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!productGrid) return;
 
-
     /* =====================================
        2. STATE
     ===================================== */
@@ -47,13 +48,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stockOnly = false;
 
-
     /* =====================================
        3. HELPERS
     ===================================== */
 
     function escapeHTML(value) {
-
         if (typeof Utils !== "undefined") {
             return Utils.escapeHTML(value);
         }
@@ -65,23 +64,17 @@ document.addEventListener("DOMContentLoaded", () => {
             '"': "&quot;",
             "'": "&#039;"
         })[character]);
-
     }
 
-
     function formatPrice(amount) {
-
         if (typeof Utils !== "undefined") {
             return Utils.formatPrice(amount);
         }
 
         return "₦" + Number(amount || 0).toLocaleString("en-NG");
-
     }
 
-
     function extractProducts(response) {
-
         if (Array.isArray(response)) {
             return response;
         }
@@ -95,29 +88,33 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         return [];
-
     }
 
-
-    function getProductCategory(product) {
-
-        const category = product.category;
-
-        if (typeof category === "string") {
-            return category;
+    function getProductCategoryName(product) {
+        if (product.category_name) {
+            return String(product.category_name);
         }
 
-        if (category && typeof category === "object") {
-            return category.name || "";
+        if (typeof product.category === "object" && product.category) {
+            return String(
+                product.category.name ||
+                product.category.title ||
+                ""
+            );
         }
 
         return "";
-
     }
 
+    function getProductCategoryId(product) {
+        if (product.category && typeof product.category === "object") {
+            return String(product.category.id ?? "");
+        }
+
+        return String(product.category ?? "");
+    }
 
     function getProductImage(product) {
-
         const placeholder = "../assets/images/placeholder.png";
 
         let images = product.images || product.image || [];
@@ -126,72 +123,91 @@ document.addEventListener("DOMContentLoaded", () => {
             images = [images];
         }
 
-        if (!images.length) {
+        const validImages = images.filter(image => {
+            if (typeof image === "string") {
+                return Boolean(image);
+            }
+
+            return Boolean(
+                image?.image ||
+                image?.url ||
+                image?.image_url
+            );
+        });
+
+        validImages.sort((a, b) => {
+            return Number(Boolean(b?.is_primary)) -
+                Number(Boolean(a?.is_primary));
+        });
+
+        if (!validImages.length) {
             return placeholder;
         }
 
-        const firstImage = images[0];
+        const firstImage = validImages[0];
 
         const imageURL = typeof firstImage === "string"
             ? firstImage
-            : firstImage?.url ||
-              firstImage?.image ||
-              firstImage?.image_url ||
-              "";
-
-        if (!imageURL) {
-            return placeholder;
-        }
+            : firstImage.image ||
+              firstImage.url ||
+              firstImage.image_url;
 
         if (typeof Utils !== "undefined") {
             return Utils.getImageURL(imageURL);
         }
 
         return imageURL;
-
     }
-
 
     function getProductPrice(product) {
-
         return Number(product.price) || 0;
-
     }
-
 
     function isProductAvailable(product) {
-
-        if (product.availability === false) {
-            return false;
-        }
-
-        if (product.availability === true) {
-            return true;
-        }
-
-        return Number(product.stock) > 0;
-
+        return product.is_available !== false &&
+            Number(product.stock) > 0;
     }
 
-
     function getProductDate(product) {
-
         const date = product.created_at ||
             product.date_created ||
             product.created ||
             "";
 
         return date ? new Date(date).getTime() || 0 : 0;
-
     }
 
+    /* =====================================
+       4. WISHLIST STORAGE
+    ===================================== */
+
+    function getWishlist() {
+        try {
+            const wishlist = JSON.parse(
+                localStorage.getItem("eagle_wishlist") || "[]"
+            );
+
+            return Array.isArray(wishlist)
+                ? wishlist.map(String)
+                : [];
+
+        } catch {
+            return [];
+        }
+    }
+
+    function saveWishlist(wishlist) {
+        localStorage.setItem(
+            "eagle_wishlist",
+            JSON.stringify(wishlist)
+        );
+    }
 
     /* =====================================
-       4. PRODUCT CARD
+       5. PRODUCT CARD
     ===================================== */
 
     function createProductCard(product) {
-
         const productId = escapeHTML(product.id);
 
         const name = escapeHTML(
@@ -218,7 +234,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const isWishlisted = wishlist.includes(String(product.id));
 
         return `
-
             <article class="product-card">
 
                 <div class="product-card-image-wrapper">
@@ -247,7 +262,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 </div>
 
-
                 <div class="product-info">
 
                     <span class="product-brand">
@@ -255,29 +269,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     </span>
 
                     <h3 class="product-name">
-
                         <a href="${productURL}">
                             ${name}
                         </a>
-
                     </h3>
 
-
                     <div class="product-price">
-
-                        <strong>
-                            ${formatPrice(price)}
-                        </strong>
-
+                        <strong>${formatPrice(price)}</strong>
                     </div>
 
-
                     <span class="product-availability ${available ? "in-stock" : "out-of-stock"}">
-
                         ${available ? "In Stock" : "Out of Stock"}
-
                     </span>
-
 
                     <button
                         type="button"
@@ -295,315 +298,205 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
 
             </article>
-
         `;
-
     }
-
-
-    /* =====================================
-       5. WISHLIST STORAGE
-    ===================================== */
-
-    function getWishlist() {
-
-        try {
-
-            const wishlist = JSON.parse(
-                localStorage.getItem("eagle_wishlist") || "[]"
-            );
-
-            return Array.isArray(wishlist)
-                ? wishlist.map(String)
-                : [];
-
-        } catch {
-
-            return [];
-
-        }
-
-    }
-
-
-    function saveWishlist(wishlist) {
-
-        localStorage.setItem(
-            "eagle_wishlist",
-            JSON.stringify(wishlist)
-        );
-
-    }
-
 
     /* =====================================
        6. DISPLAY PRODUCTS
     ===================================== */
 
     function renderProducts(products) {
-
         if (!products.length) {
-
             productGrid.innerHTML = `
-
                 <div class="products-empty-state">
-
                     <i class="fa-solid fa-box-open"></i>
-
                     <p>No products match your search.</p>
-
                 </div>
-
             `;
 
             return;
-
         }
 
         productGrid.innerHTML = products
-            .map(product => createProductCard(product))
+            .map(createProductCard)
             .join("");
-
     }
-
 
     /* =====================================
        7. SEARCH
     ===================================== */
 
     function applySearch() {
-
         let filtered = [...allProducts];
 
-        if (currentSearch) {
-
-            const term = currentSearch.toLowerCase();
-
-            filtered = filtered.filter(product => {
-
-                const name = String(product.name || "").toLowerCase();
-
-                const brand = String(product.brand || "").toLowerCase();
-
-                const category = getProductCategory(product).toLowerCase();
-
-                const description = String(
-                    product.description || ""
-                ).toLowerCase();
-
-                return (
-                    name.includes(term) ||
-                    brand.includes(term) ||
-                    category.includes(term) ||
-                    description.includes(term)
-                );
-
-            });
-
+        if (!currentSearch) {
+            return filtered;
         }
 
-        return filtered;
+        const term = currentSearch.toLowerCase();
 
+        return filtered.filter(product => {
+            const name = String(product.name || "").toLowerCase();
+            const brand = String(product.brand || "").toLowerCase();
+            const category = getProductCategoryName(product).toLowerCase();
+            const description = String(
+                product.description || ""
+            ).toLowerCase();
+
+            return (
+                name.includes(term) ||
+                brand.includes(term) ||
+                category.includes(term) ||
+                description.includes(term)
+            );
+        });
     }
 
-
     /* =====================================
-       8. FILTER PRODUCTS
+       8. CATEGORY AND PRICE FILTERS
     ===================================== */
 
     function applyProductFilters() {
-
         let filtered = applySearch();
 
         if (selectedCategories.length) {
-
             filtered = filtered.filter(product => {
+                const categoryName =
+                    getProductCategoryName(product).toLowerCase();
 
-                const category = getProductCategory(product).toLowerCase();
+                const categoryId =
+                    getProductCategoryId(product).toLowerCase();
 
-                return selectedCategories.some(selected =>
-                    category === selected.toLowerCase()
-                );
+                return selectedCategories.some(selected => {
+                    const value = selected.toLowerCase();
 
+                    return (
+                        categoryName === value ||
+                        categoryId === value
+                    );
+                });
             });
-
         }
 
-
         if (minimumPrice !== "") {
-
             filtered = filtered.filter(product =>
                 getProductPrice(product) >= Number(minimumPrice)
             );
-
         }
 
-
         if (maximumPrice !== "") {
-
             filtered = filtered.filter(product =>
                 getProductPrice(product) <= Number(maximumPrice)
             );
-
         }
 
-
         if (stockOnly) {
-
             filtered = filtered.filter(isProductAvailable);
-
         }
 
         return filtered;
-
     }
-
 
     /* =====================================
        9. SORT PRODUCTS
     ===================================== */
 
     function sortProducts(products) {
-
         const sorted = [...products];
 
         const sortValue = sortSelect?.value || "featured";
 
         switch (sortValue) {
-
             case "price-low":
-
                 sorted.sort((a, b) =>
                     getProductPrice(a) - getProductPrice(b)
                 );
-
                 break;
 
-
             case "price-high":
-
                 sorted.sort((a, b) =>
                     getProductPrice(b) - getProductPrice(a)
                 );
-
                 break;
 
-
             case "name":
-
                 sorted.sort((a, b) =>
                     String(a.name || "").localeCompare(
                         String(b.name || "")
                     )
                 );
-
                 break;
 
-
             case "newest":
-
                 sorted.sort((a, b) =>
                     getProductDate(b) - getProductDate(a)
                 );
-
                 break;
-
         }
 
         return sorted;
-
     }
-
 
     /* =====================================
        10. UPDATE SHOP
     ===================================== */
 
     function updateShop() {
-
         const filtered = applyProductFilters();
-
         const sorted = sortProducts(filtered);
 
         renderProducts(sorted);
-
     }
 
-
     /* =====================================
-       11. LOAD PRODUCTS FROM API
+       11. LOAD PRODUCTS
     ===================================== */
 
     async function loadProducts() {
-
         try {
-
             productGrid.innerHTML = `
-
                 <div class="products-loading">
-
                     <div class="loading-spinner"></div>
-
                     <p>Loading products...</p>
-
                 </div>
-
             `;
 
-
-            const response = await Products.getAll();
+            const response = await Products.getAll({
+                page_size: 50
+            });
 
             allProducts = extractProducts(response);
 
-
             if (!allProducts.length) {
-
                 productGrid.innerHTML = `
-
                     <div class="products-empty-state">
-
                         <i class="fa-solid fa-box-open"></i>
-
                         <p>No products are available at the moment.</p>
-
                     </div>
-
                 `;
 
                 return;
-
             }
-
 
             updateShop();
 
         } catch (error) {
-
             console.error("Shop product loading error:", error);
 
             productGrid.innerHTML = `
-
                 <div class="products-empty-state">
-
                     <i class="fa-solid fa-triangle-exclamation"></i>
-
                     <p>Unable to load products. Please try again later.</p>
-
                 </div>
-
             `;
-
         }
-
     }
 
-
     /* =====================================
-       12. SEARCH FORM EVENTS
+       12. SEARCH EVENTS
     ===================================== */
 
     function handleSearch(event) {
-
         event.preventDefault();
 
         const input = event.currentTarget.querySelector(
@@ -621,161 +514,112 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         updateShop();
-
     }
 
-
-    if (searchForm) {
-        searchForm.addEventListener("submit", handleSearch);
-    }
-
-    if (mobileSearchForm) {
-        mobileSearchForm.addEventListener("submit", handleSearch);
-    }
-
+    searchForm?.addEventListener("submit", handleSearch);
+    mobileSearchForm?.addEventListener("submit", handleSearch);
 
     /* =====================================
-       13. SORT EVENT
+       13. SORT EVENTS
     ===================================== */
 
-    if (sortSelect) {
-
-        sortSelect.addEventListener("change", updateShop);
-
-    }
-
+    sortSelect?.addEventListener("change", updateShop);
 
     /* =====================================
        14. CATEGORY FILTER EVENTS
     ===================================== */
 
     categoryFilters.forEach(filter => {
-
         filter.addEventListener("change", () => {
-
             selectedCategories = Array.from(categoryFilters)
                 .filter(input => input.checked)
                 .map(input => input.value);
 
             updateShop();
-
         });
-
     });
 
-
     /* =====================================
-       15. PRICE FILTER
+       15. PRICE FILTER EVENTS
     ===================================== */
 
-    if (applyPriceButton) {
+    applyPriceButton?.addEventListener("click", () => {
+        minimumPrice = minPriceInput?.value.trim() || "";
+        maximumPrice = maxPriceInput?.value.trim() || "";
 
-        applyPriceButton.addEventListener("click", () => {
-
-            minimumPrice = minPriceInput?.value.trim() || "";
-
-            maximumPrice = maxPriceInput?.value.trim() || "";
-
-            updateShop();
-
-        });
-
-    }
-
+        updateShop();
+    });
 
     /* =====================================
-       16. AVAILABILITY FILTER
+       16. STOCK FILTER EVENTS
     ===================================== */
 
-    if (inStockFilter) {
-
-        inStockFilter.addEventListener("change", () => {
-
-            stockOnly = inStockFilter.checked;
-
-            updateShop();
-
-        });
-
-    }
-
+    inStockFilter?.addEventListener("change", () => {
+        stockOnly = inStockFilter.checked;
+        updateShop();
+    });
 
     /* =====================================
-       17. APPLY FILTERS BUTTON
+       17. APPLY FILTERS
     ===================================== */
 
-    if (applyFiltersButton) {
+    applyFiltersButton?.addEventListener("click", () => {
+        selectedCategories = Array.from(categoryFilters)
+            .filter(input => input.checked)
+            .map(input => input.value);
 
-        applyFiltersButton.addEventListener("click", () => {
+        minimumPrice = minPriceInput?.value.trim() || "";
+        maximumPrice = maxPriceInput?.value.trim() || "";
 
-            selectedCategories = Array.from(categoryFilters)
-                .filter(input => input.checked)
-                .map(input => input.value);
+        stockOnly = inStockFilter?.checked || false;
 
-            minimumPrice = minPriceInput?.value.trim() || "";
-
-            maximumPrice = maxPriceInput?.value.trim() || "";
-
-            stockOnly = inStockFilter?.checked || false;
-
-            updateShop();
-
-        });
-
-    }
-
+        updateShop();
+    });
 
     /* =====================================
        18. RESET FILTERS
     ===================================== */
 
-    if (resetFiltersButton) {
-
-        resetFiltersButton.addEventListener("click", () => {
-
-            categoryFilters.forEach(filter => {
-                filter.checked = false;
-            });
-
-            if (sortSelect) {
-                sortSelect.value = "featured";
-            }
-
-            if (minPriceInput) {
-                minPriceInput.value = "";
-            }
-
-            if (maxPriceInput) {
-                maxPriceInput.value = "";
-            }
-
-            if (inStockFilter) {
-                inStockFilter.checked = false;
-            }
-
-            minimumPrice = "";
-            maximumPrice = "";
-            selectedCategories = [];
-            stockOnly = false;
-            currentSearch = "";
-
-            if (headerSearch) {
-                headerSearch.value = "";
-            }
-
-            if (mobileSearch) {
-                mobileSearch.value = "";
-            }
-
-            updateShop();
-
+    resetFiltersButton?.addEventListener("click", () => {
+        categoryFilters.forEach(filter => {
+            filter.checked = false;
         });
 
-    }
+        if (sortSelect) {
+            sortSelect.value = "featured";
+        }
 
+        if (minPriceInput) {
+            minPriceInput.value = "";
+        }
+
+        if (maxPriceInput) {
+            maxPriceInput.value = "";
+        }
+
+        if (inStockFilter) {
+            inStockFilter.checked = false;
+        }
+
+        minimumPrice = "";
+        maximumPrice = "";
+        selectedCategories = [];
+        stockOnly = false;
+        currentSearch = "";
+
+        if (headerSearch) {
+            headerSearch.value = "";
+        }
+
+        if (mobileSearch) {
+            mobileSearch.value = "";
+        }
+
+        updateShop();
+    });
 
     /* =====================================
-       19. PRODUCT CARD BUTTON EVENTS
+       19. PRODUCT CARD EVENTS
     ===================================== */
 
     productGrid.addEventListener("click", async event => {
@@ -783,10 +627,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const addButton = event.target.closest("[data-add-to-cart]");
 
         if (addButton) {
-
             const productId = addButton.dataset.productId;
 
-            if (!productId || addButton.disabled) return;
+            if (!productId || addButton.disabled) {
+                return;
+            }
 
             const originalContent = addButton.innerHTML;
 
@@ -794,7 +639,6 @@ document.addEventListener("DOMContentLoaded", () => {
             addButton.innerHTML = "Adding...";
 
             try {
-
                 await Cart.addItem(productId, 1);
 
                 addButton.innerHTML = "Added";
@@ -808,36 +652,34 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
             } catch (error) {
-
                 console.error("Add to cart error:", error);
 
                 addButton.innerHTML = "Try Again";
 
-                alert(error.message || "Unable to add this product to your cart.");
-
+                alert(
+                    error.message ||
+                    "Unable to add this product to your cart."
+                );
             }
 
             setTimeout(() => {
-
                 addButton.innerHTML = originalContent;
 
-                addButton.disabled = !isProductAvailable(
-                    allProducts.find(product =>
-                        String(product.id) === String(productId)
-                    ) || {}
+                const product = allProducts.find(item =>
+                    String(item.id) === String(productId)
                 );
+
+                addButton.disabled = !product ||
+                    !isProductAvailable(product);
 
             }, 1800);
 
             return;
-
         }
-
 
         const wishlistButton = event.target.closest("[data-wishlist]");
 
         if (wishlistButton) {
-
             const productId = String(
                 wishlistButton.dataset.wishlist
             );
@@ -845,13 +687,9 @@ document.addEventListener("DOMContentLoaded", () => {
             let wishlist = getWishlist();
 
             if (wishlist.includes(productId)) {
-
                 wishlist = wishlist.filter(id => id !== productId);
-
             } else {
-
                 wishlist.push(productId);
-
             }
 
             saveWishlist(wishlist);
@@ -860,274 +698,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
             wishlistButton.classList.toggle("active", active);
 
-            wishlistButton.setAttribute("aria-pressed", String(active));
+            wishlistButton.setAttribute(
+                "aria-pressed",
+                String(active)
+            );
 
             const icon = wishlistButton.querySelector("i");
 
             if (icon) {
-
                 icon.className = active
                     ? "fa-solid fa-heart"
                     : "fa-regular fa-heart";
-
             }
-
         }
-
     });
-    /* =====================================
-   20. CART DRAWER ELEMENTS
-===================================== */
-
-const cartDrawer = document.getElementById("cartDrawer");
-const cartOverlay = document.getElementById("cartOverlay");
-
-const openCartButton = document.getElementById("openCart");
-const closeCartButton = document.getElementById("closeCart");
-
-const cartCount = document.getElementById("cartCount");
-const cartHeaderCount = document.getElementById("cartHeaderCount");
-
-const cartItemsContainer = document.getElementById("cartDrawerItems");
-const cartSubtotal = document.getElementById("cartSubtotal");
-
-
-/* =====================================
-   21. CART DRAWER OPEN
-===================================== */
-
-function openCart() {
-
-    if (!cartDrawer || !cartOverlay) return;
-
-    cartDrawer.classList.add("active");
-    cartOverlay.classList.add("active");
-
-    document.body.classList.add("cart-open");
-
-    loadCart();
-
-}
-
-
-/* =====================================
-   22. CART DRAWER CLOSE
-===================================== */
-
-function closeCart() {
-
-    cartDrawer?.classList.remove("active");
-    cartOverlay?.classList.remove("active");
-
-    document.body.classList.remove("cart-open");
-
-}
-
-
-/* =====================================
-   23. UPDATE CART COUNTS
-===================================== */
-
-function updateCartCounts(total) {
-
-    const count = Number(total) || 0;
-
-    if (cartCount) {
-        cartCount.textContent = count;
-    }
-
-    if (cartHeaderCount) {
-        cartHeaderCount.textContent = `(${count})`;
-    }
-
-}
-
-
-/* =====================================
-   24. LOAD CART
-===================================== */
-
-async function loadCart() {
-
-    if (!cartItemsContainer) return;
-
-    try {
-
-        const response = await Cart.getCart();
-
-        const items = Array.isArray(response?.items)
-            ? response.items
-            : [];
-
-        renderCart(items);
-
-        updateCartCounts(response?.total_items ?? 0);
-
-        if (cartSubtotal) {
-            cartSubtotal.textContent =
-                formatPrice(response?.total_price ?? 0);
-        }
-
-    } catch (error) {
-
-        console.error("Cart loading error:", error);
-
-        cartItemsContainer.innerHTML = `
-            <div class="cart-empty">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-                <h4>Unable to load your cart.</h4>
-                <p>Please try again.</p>
-                <button
-                    class="btn btn-primary"
-                    type="button"
-                    id="retryCart">
-                    Retry
-                </button>
-            </div>
-        `;
-
-    }
-
-}
-
-
-/* =====================================
-   25. RENDER CART ITEMS
-===================================== */
-
-function renderCart(items) {
-
-    if (!cartItemsContainer) return;
-
-    if (!items.length) {
-
-        cartItemsContainer.innerHTML = `
-            <div class="cart-empty">
-                <i class="fa-solid fa-bag-shopping"></i>
-                <h4>Your cart is empty.</h4>
-                <p>Looks like you haven't added anything yet.</p>
-                <button
-                    type="button"
-                    class="btn btn-primary"
-                    id="continueShopping">
-                    Start shopping
-                </button>
-            </div>
-        `;
-
-        return;
-
-    }
-
-    cartItemsContainer.innerHTML = items.map(item => {
-
-        const name = escapeHTML(item.product_name || "Product");
-
-        const subtotal = formatPrice(item.subtotal ?? 0);
-
-        const quantity = Number(item.quantity) || 0;
-
-        return `
-            <div class="cart-item">
-
-                <div class="cart-item-info">
-                    <h4>${name}</h4>
-                    <p>Quantity: ${quantity}</p>
-                    <strong>${subtotal}</strong>
-                </div>
-
-                <button
-                    type="button"
-                    class="remove-cart-item"
-                    data-remove-cart-item="${escapeHTML(item.id)}"
-                    aria-label="Remove ${name}">
-
-                    <i class="fa-solid fa-trash"></i>
-
-                </button>
-
-            </div>
-        `;
-
-    }).join("");
-
-}
-
-
-/* =====================================
-   26. REMOVE CART ITEM
-===================================== */
-
-async function handleRemoveCartItem(itemId) {
-
-    try {
-
-        await Cart.removeItem(itemId);
-
-        await loadCart();
-
-    } catch (error) {
-
-        console.error("Remove cart item error:", error);
-
-        alert(error.message || "Unable to remove product.");
-
-    }
-
-}
-
-
-/* =====================================
-   27. CART EVENT LISTENERS
-===================================== */
-
-openCartButton?.addEventListener("click", openCart);
-
-closeCartButton?.addEventListener("click", closeCart);
-
-cartOverlay?.addEventListener("click", closeCart);
-
-
-document.addEventListener("keydown", event => {
-
-    if (event.key === "Escape") {
-        closeCart();
-    }
-
-});
-
-
-document.addEventListener("click", event => {
-
-    const removeButton = event.target.closest("[data-remove-cart-item]");
-
-    if (removeButton) {
-        handleRemoveCartItem(removeButton.dataset.removeCartItem);
-        return;
-    }
-
-    if (
-        event.target.closest("#continueShopping") ||
-        event.target.closest("#retryCart")
-    ) {
-
-        if (event.target.closest("#retryCart")) {
-            loadCart();
-        } else {
-            closeCart();
-        }
-
-    }
-
-});
-
-
-/* =====================================
-   28. INITIAL CART LOAD
-===================================== */
-
-loadCart();
-
 
     /* =====================================
        20. INITIAL LOAD
