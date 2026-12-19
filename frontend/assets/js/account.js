@@ -42,6 +42,106 @@ const Account = (() => {
     }
 
     /* =====================================
+       HTML ESCAPING
+    ===================================== */
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+
+    }
+
+    /* =====================================
+       CURRENCY FORMATTING
+    ===================================== */
+
+    function formatCurrency(amount) {
+
+        const value = Number(amount || 0);
+
+        return new Intl.NumberFormat("en-NG", {
+            style: "currency",
+            currency: "NGN",
+            maximumFractionDigits: 0
+        }).format(value);
+
+    }
+
+    /* =====================================
+       DATE FORMATTING
+    ===================================== */
+
+    function formatDate(dateValue) {
+
+        if (!dateValue) return "Date unavailable";
+
+        const date = new Date(dateValue);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Date unavailable";
+        }
+
+        return date.toLocaleDateString("en-NG", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+
+    }
+
+    /* =====================================
+       STATUS FORMATTING
+    ===================================== */
+
+    function formatStatus(status) {
+
+        const value = String(status || "pending")
+            .toLowerCase()
+            .replace(/[_-]/g, " ");
+
+        return value.replace(/\b\w/g, character => {
+            return character.toUpperCase();
+        });
+
+    }
+
+    function getStatusClass(status) {
+
+        const value = String(status || "pending").toLowerCase();
+
+        if (
+            value.includes("delivered") ||
+            value.includes("completed")
+        ) {
+            return "delivered";
+        }
+
+        if (
+            value.includes("cancelled") ||
+            value.includes("canceled") ||
+            value.includes("failed")
+        ) {
+            return "cancelled";
+        }
+
+        if (
+            value.includes("processing") ||
+            value.includes("shipped")
+        ) {
+            return "processing";
+        }
+
+        return "pending";
+
+    }
+
+    /* =====================================
        DISPLAY CUSTOMER INFORMATION
     ===================================== */
 
@@ -110,8 +210,6 @@ const Account = (() => {
 
     /* =====================================
        LOAD CUSTOMER INFORMATION
-       Uses Auth.getUser()
-       No profile endpoint exists yet.
     ===================================== */
 
     async function loadProfile() {
@@ -228,7 +326,6 @@ const Account = (() => {
             phoneInput
         ];
 
-        // Keep profile fields read-only until backend support exists.
         inputs.forEach(input => {
             input.disabled = true;
         });
@@ -299,6 +396,241 @@ const Account = (() => {
     }
 
     /* =====================================
+       RECENT ORDERS — EMPTY STATE
+    ===================================== */
+
+    function renderEmptyOrders() {
+
+        const container = document.getElementById("recentOrdersContainer");
+
+        if (!container) return;
+
+        container.innerHTML = `
+
+            <div class="empty-orders">
+
+                <div class="empty-orders-icon">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+
+                <h3>Your orders will appear here</h3>
+
+                <p>
+                    Once you place an order, you can track
+                    its progress from this section.
+                </p>
+
+                <a href="products.html" class="shop-button">
+                    Start Shopping
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+        `;
+
+    }
+
+    /* =====================================
+       RECENT ORDERS — ERROR STATE
+    ===================================== */
+
+    function renderOrdersError() {
+
+        const container = document.getElementById("recentOrdersContainer");
+
+        if (!container) return;
+
+        container.innerHTML = `
+
+            <div class="empty-orders">
+
+                <div class="empty-orders-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+
+                <h3>Unable to load recent orders</h3>
+
+                <p>
+                    We couldn't retrieve your orders right now.
+                    Please try again later.
+                </p>
+
+                <button
+                    type="button"
+                    class="shop-button"
+                    id="retryRecentOrders"
+                >
+                    Try Again
+                    <i class="fas fa-rotate-right"></i>
+                </button>
+
+            </div>
+
+        `;
+
+        document
+            .getElementById("retryRecentOrders")
+            ?.addEventListener("click", loadRecentOrders);
+
+    }
+
+    /* =====================================
+       RECENT ORDERS — RENDER
+    ===================================== */
+
+    function renderRecentOrders(orders) {
+
+        const container = document.getElementById("recentOrdersContainer");
+
+        if (!container) return;
+
+        if (!Array.isArray(orders) || orders.length === 0) {
+
+            renderEmptyOrders();
+
+            return;
+
+        }
+
+        // Sort newest orders first.
+        const sortedOrders = [...orders].sort((a, b) => {
+
+            const dateA = new Date(a.created_at || a.created || 0).getTime();
+            const dateB = new Date(b.created_at || b.created || 0).getTime();
+
+            return dateB - dateA;
+
+        });
+
+        // Display only the three most recent orders.
+        const recentOrders = sortedOrders.slice(0, 3);
+
+        container.innerHTML = recentOrders.map(order => {
+
+            const orderId = order.id || order.order_id || "N/A";
+
+            const status = order.status || "pending";
+
+            const total =
+                order.total_amount ??
+                order.total_price ??
+                order.total ??
+                0;
+
+            const date = formatDate(
+                order.created_at || order.created || order.date
+            );
+
+            const statusClass = getStatusClass(status);
+
+            return `
+
+                <div class="recent-order-item">
+
+                    <div class="recent-order-info">
+
+                        <div class="recent-order-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+
+                        <div class="recent-order-details">
+
+                            <h4>
+                                Order #${escapeHTML(orderId)}
+                            </h4>
+
+                            <p>
+                                ${escapeHTML(date)}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="recent-order-meta">
+
+                        <strong>
+                            ${escapeHTML(formatCurrency(total))}
+                        </strong>
+
+                        <span class="recent-order-status ${statusClass}">
+                            ${escapeHTML(formatStatus(status))}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }).join("");
+
+    }
+
+    /* =====================================
+       LOAD RECENT ORDERS
+       GET /orders/my-orders/
+    ===================================== */
+
+    async function loadRecentOrders() {
+
+        const container = document.getElementById("recentOrdersContainer");
+
+        if (!container) return;
+
+        if (
+            typeof Orders === "undefined" ||
+            typeof Orders.getAll !== "function"
+        ) {
+
+            renderOrdersError();
+
+            return;
+
+        }
+
+        container.innerHTML = `
+
+            <div class="empty-orders">
+                <p>Loading your recent orders...</p>
+            </div>
+
+        `;
+
+        try {
+
+            const response = await Orders.getAll();
+
+            let orders = [];
+
+            if (Array.isArray(response)) {
+
+                orders = response;
+
+            } else if (Array.isArray(response?.results)) {
+
+                orders = response.results;
+
+            } else if (Array.isArray(response?.orders)) {
+
+                orders = response.orders;
+
+            }
+
+            renderRecentOrders(orders);
+
+        } catch (error) {
+
+            console.error("Recent orders error:", error);
+
+            renderOrdersError();
+
+        }
+
+    }
+
+    /* =====================================
        LOGOUT
     ===================================== */
 
@@ -356,6 +688,8 @@ const Account = (() => {
 
         await loadProfile();
 
+        await loadRecentOrders();
+
     }
 
     /* =====================================
@@ -366,6 +700,7 @@ const Account = (() => {
 
         displayProfile,
         loadProfile,
+        loadRecentOrders,
         initializeNavigation,
         initializeProfileEditing,
         initializeLogoutButtons,
