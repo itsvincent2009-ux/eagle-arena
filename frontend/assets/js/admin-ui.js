@@ -6,8 +6,11 @@
 (() => {
     "use strict";
 
-    const $ = (selector, root = document) => root.querySelector(selector);
-    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const $ = (selector, root = document) =>
+        root.querySelector(selector);
+
+    const $$ = (selector, root = document) =>
+        Array.from(root.querySelectorAll(selector));
 
     const ORDER_STATUSES = [
         "pending",
@@ -19,34 +22,45 @@
         "cancelled"
     ];
 
+    /* =====================================
+       HELPERS
+    ===================================== */
+
     const money = value => new Intl.NumberFormat("en-NG", {
         style: "currency",
         currency: "NGN",
         maximumFractionDigits: 2
     }).format(Number(value) || 0);
 
-    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    }[char]));
+    const escapeHTML = value =>
+        String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char]));
+
+    const first = (...values) => values.find(value =>
+        value !== undefined &&
+        value !== null &&
+        value !== ""
+    );
+
+    const getId = item =>
+        first(item?.id, item?.pk, item?.uuid);
 
     const unwrap = response => {
         if (Array.isArray(response)) return response;
         if (Array.isArray(response?.results)) return response.results;
         if (Array.isArray(response?.data)) return response.data;
-        if (Array.isArray(response?.data?.results)) return response.data.results;
+        if (Array.isArray(response?.data?.results)) {
+            return response.data.results;
+        }
         if (Array.isArray(response?.orders)) return response.orders;
+
         return [];
     };
-
-    const first = (...values) => values.find(value =>
-        value !== undefined && value !== null && value !== ""
-    );
-
-    const getId = item => first(item?.id, item?.pk, item?.uuid);
 
     const dateText = value => {
         if (!value) return "—";
@@ -62,66 +76,44 @@
             });
     };
 
-    const statusClass = status => {
-        const s = String(status || "").toLowerCase();
+    const productName = product =>
+        first(product?.name, product?.title, "Unnamed product");
 
-        if (["paid", "delivered", "completed", "active", "in_stock"].includes(s)) {
-            return "status-success";
-        }
+    const stockValue = product =>
+        Number(first(product?.stock, product?.quantity, 0)) || 0;
 
-        if (["pending", "processing", "ready_for_pickup", "low_stock"].includes(s)) {
-            return "status-warning";
-        }
+    const productCategory = product =>
+        typeof product?.category === "object"
+            ? first(
+                product.category.name,
+                product.category.title,
+                "Uncategorised"
+            )
+            : first(
+                product?.category_name,
+                product?.category,
+                "Uncategorised"
+            );
 
-        if (["cancelled", "failed", "out_of_stock"].includes(s)) {
-            return "status-danger";
-        }
+    function imageURL(product) {
+        const images = Array.isArray(product?.images)
+            ? product.images
+            : [];
 
-        return "status-neutral";
-    };
-
-    const badge = status =>
-        `<span class="status-badge ${statusClass(status)}">${escapeHTML(
-            String(status || "Unknown").replaceAll("_", " ")
-        )}</span>`;
-
-    const setFeedback = (element, message, type = "") => {
-        if (!element) return;
-
-        element.textContent = message || "";
-        element.className = `form-feedback ${type}`.trim();
-    };
-
-    const setBusy = (button, busy, busyText = "Please wait...") => {
-        if (!button) return;
-
-        if (busy) {
-            button.dataset.originalText = button.innerHTML;
-            button.innerHTML = busyText;
-            button.disabled = true;
-        } else {
-            button.innerHTML = button.dataset.originalText || button.innerHTML;
-            button.disabled = false;
-        }
-    };
-
-    const productName = p => first(p?.name, p?.title, "Unnamed product");
-    const stockValue = p => Number(first(p?.stock, p?.quantity, 0)) || 0;
-
-    const productCategory = p =>
-        typeof p?.category === "object"
-            ? first(p.category.name, p.category.title, "Uncategorised")
-            : first(p?.category_name, p?.category, "Uncategorised");
-
-    const imageURL = product => {
         const image = first(
-            product?.images?.[0],
+            images.find(item => item?.is_primary),
+            images[0],
             product?.image,
             product?.image_url
         );
 
-        if (!image) return "../assets/images/product-placeholder.png";
-        if (typeof image === "string") return image;
+        if (!image) {
+            return "../assets/images/product-placeholder.png";
+        }
+
+        if (typeof image === "string") {
+            return image;
+        }
 
         return first(
             image.url,
@@ -129,12 +121,75 @@
             image.image,
             "../assets/images/product-placeholder.png"
         );
+    }
+
+    const statusClass = status => {
+        const value = String(status || "").toLowerCase();
+
+        if ([
+            "paid",
+            "delivered",
+            "completed",
+            "active",
+            "in_stock"
+        ].includes(value)) {
+            return "status-success";
+        }
+
+        if ([
+            "pending",
+            "processing",
+            "ready_for_pickup",
+            "low_stock"
+        ].includes(value)) {
+            return "status-warning";
+        }
+
+        if ([
+            "cancelled",
+            "failed",
+            "out_of_stock"
+        ].includes(value)) {
+            return "status-danger";
+        }
+
+        return "status-neutral";
     };
 
+    const badge = status => `
+        <span class="status-badge ${statusClass(status)}">
+            ${escapeHTML(
+                String(status || "Unknown").replaceAll("_", " ")
+            )}
+        </span>
+    `;
 
-    /* =========================================
+    function setFeedback(element, message, type = "") {
+        if (!element) return;
+
+        element.textContent = message || "";
+        element.className = `form-feedback ${type}`.trim();
+    }
+
+    function setBusy(button, busy, busyText = "Please wait...") {
+        if (!button) return;
+
+        if (busy) {
+            button.dataset.originalText = button.innerHTML;
+            button.innerHTML = busyText;
+            button.disabled = true;
+        } else {
+            button.innerHTML =
+                button.dataset.originalText || button.innerHTML;
+
+            button.disabled = false;
+        }
+    }
+
+
+    /* =====================================
        SIDEBAR
-    ========================================= */
+    ===================================== */
 
     function initSidebar() {
         const app = $("#adminApp");
@@ -156,24 +211,41 @@
         }
 
         toggle?.addEventListener("click", () => {
-            const collapsed = app.classList.toggle("sidebar-collapsed");
+            const collapsed =
+                app.classList.toggle("sidebar-collapsed");
 
-            localStorage.setItem(storageKey, String(collapsed));
+            localStorage.setItem(
+                storageKey,
+                String(collapsed)
+            );
 
-            toggle.setAttribute("aria-expanded", String(!collapsed));
+            toggle.setAttribute(
+                "aria-expanded",
+                String(!collapsed)
+            );
         });
 
         const closeMobile = () => {
             sidebar.classList.remove("mobile-open");
             backdrop?.classList.remove("visible");
-            mobileToggle?.setAttribute("aria-expanded", "false");
+
+            mobileToggle?.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+
             document.body.classList.remove("admin-menu-open");
         };
 
         const openMobile = () => {
             sidebar.classList.add("mobile-open");
             backdrop?.classList.add("visible");
-            mobileToggle?.setAttribute("aria-expanded", "true");
+
+            mobileToggle?.setAttribute(
+                "aria-expanded",
+                "true"
+            );
+
             document.body.classList.add("admin-menu-open");
         };
 
@@ -199,9 +271,9 @@
     }
 
 
-    /* =========================================
+    /* =====================================
        SHARED ADMIN UI
-    ========================================= */
+    ===================================== */
 
     function initSharedUI() {
         const year = $("[data-current-year]");
@@ -228,7 +300,7 @@
             if (window.Auth?.logout) {
                 window.Auth.logout();
             } else {
-                window.API?.clearTokens?.();
+                API.clearTokens();
                 localStorage.removeItem("eagle_user");
                 window.location.href = "login.html";
             }
@@ -236,10 +308,12 @@
     }
 
 
-    /* =========================================
+    /* =====================================
        ADMIN LOGIN
-       GET /accounts/me/
-========================================= */
+
+       POST /token/
+       GET  /accounts/me/
+    ===================================== */
 
     function initLogin() {
         const form = $("#adminLoginForm");
@@ -249,21 +323,24 @@
         const feedback = $("#adminLoginFeedback");
         const password = $("#adminPassword");
 
-        $("#toggleAdminPassword")?.addEventListener("click", event => {
-            const button = event.currentTarget;
-            const visible = password.type === "text";
+        $("#toggleAdminPassword")?.addEventListener(
+            "click",
+            event => {
+                const button = event.currentTarget;
+                const visible = password.type === "text";
 
-            password.type = visible ? "password" : "text";
+                password.type = visible ? "password" : "text";
 
-            button.setAttribute(
-                "aria-label",
-                visible ? "Show password" : "Hide password"
-            );
+                button.setAttribute(
+                    "aria-label",
+                    visible ? "Show password" : "Hide password"
+                );
 
-            button.innerHTML = visible
-                ? '<i class="fa-regular fa-eye"></i>'
-                : '<i class="fa-regular fa-eye-slash"></i>';
-        });
+                button.innerHTML = visible
+                    ? '<i class="fa-regular fa-eye"></i>'
+                    : '<i class="fa-regular fa-eye-slash"></i>';
+            }
+        );
 
         form.addEventListener("submit", async event => {
             event.preventDefault();
@@ -275,7 +352,9 @@
 
             try {
                 if (!window.Auth) {
-                    throw new Error("Authentication service is unavailable.");
+                    throw new Error(
+                        "Authentication service is unavailable."
+                    );
                 }
 
                 const result = await Auth.login(
@@ -283,11 +362,17 @@
                     password.value
                 );
 
-                if (!result.success) {
-                    throw new Error(result.message || "Unable to sign in.");
+                if (!result?.success) {
+                    throw new Error(
+                        result?.message || "Unable to sign in."
+                    );
                 }
 
-                if (result.user?.is_staff !== true) {
+                // Auth.login() initially stores only the username.
+                // Fetch the real backend profile before granting access.
+                const user = await Auth.getCurrentUser();
+
+                if (user?.is_staff !== true) {
                     API.clearTokens();
                     localStorage.removeItem("eagle_user");
 
@@ -311,56 +396,96 @@
     }
 
 
-    /* =========================================
-       ADMIN ACCESS
+    /* =====================================
+       ADMIN ACCESS VERIFICATION
+
        GET /accounts/me/
        CHECK is_staff
-    ========================================= */
+    ===================================== */
 
     async function adminAccess() {
-        if (!window.Auth) {
-            window.location.href = "login.html";
-            return false;
-        }
-
-        if (!Auth.isLoggedIn()) {
+        if (!window.Auth || !API.isAuthenticated()) {
             window.location.href = "login.html";
             return false;
         }
 
         try {
-            return await Auth.requireAdmin();
+            const user = await Auth.getCurrentUser();
+
+            if (user?.is_staff !== true) {
+                throw new Error(
+                    "This account does not have administrator access."
+                );
+            }
+
+            const display = $("#adminDisplayName");
+
+            if (display) {
+                display.textContent = first(
+                    user.username,
+                    user.email,
+                    "Administrator"
+                );
+            }
+
+            return true;
 
         } catch (error) {
-            console.error("Admin access verification failed:", error);
+            console.error(
+                "Admin access verification failed:",
+                error
+            );
+
+            API.clearTokens();
+            localStorage.removeItem("eagle_user");
+
+            window.location.href = "login.html";
+
             return false;
         }
     }
 
 
-    /* =========================================
-       CATEGORIES SERVICE
-    ========================================= */
+    /* =====================================
+       CATEGORIES
+
+       Public category listing:
+       GET /categories/
+
+       Category CRUD remains unconfirmed.
+    ===================================== */
 
     async function loadCategories() {
         try {
-            return unwrap(await Admin.getCategories());
+            return unwrap(await API.get("/categories/"));
         } catch (error) {
-            console.warn("Could not load categories:", error.message);
+            console.warn(
+                "Could not load categories:",
+                error.message
+            );
+
             return [];
         }
     }
 
-    function fillCategorySelect(select, categories, selected = "") {
+    function fillCategorySelect(
+        select,
+        categories,
+        selected = ""
+    ) {
         if (!select) return;
 
         const keepFirst = select.options[0]?.value === ""
             ? select.options[0].outerHTML
             : '<option value="">Select category</option>';
 
-        select.innerHTML = keepFirst + categories.map(c => {
-            const id = getId(c);
-            const label = first(c.name, c.title, "Category");
+        select.innerHTML = keepFirst + categories.map(category => {
+            const id = getId(category);
+            const label = first(
+                category.name,
+                category.title,
+                "Category"
+            );
 
             return `
                 <option value="${escapeHTML(id)}"
@@ -372,55 +497,70 @@
     }
 
 
-    /* =========================================
+    /* =====================================
        DASHBOARD
-    ========================================= */
+
+       GET /admin/dashboard/
+    ===================================== */
 
     async function loadDashboard() {
         try {
             const data = await Admin.getDashboard();
 
-            const stats = data?.data || data?.results || data || {};
+            const stats = data?.data || data || {};
 
             const values = {
-                revenue: first(stats.total_revenue, stats.revenue, stats.sales_total),
-                orders: first(stats.total_orders, stats.orders_count, stats.orders),
-                products: first(stats.total_products, stats.products_count, stats.products),
-                customers: first(stats.total_customers, stats.customers_count, stats.customers)
+                revenue: first(
+                    stats.total_sales,
+                    stats.total_revenue,
+                    stats.revenue,
+                    stats.sales_total
+                ),
+
+                orders: first(
+                    stats.total_orders,
+                    stats.orders_count
+                ),
+
+                products: first(
+                    stats.total_products,
+                    stats.products_count
+                ),
+
+                customers: first(
+                    stats.total_customers,
+                    stats.customers_count
+                )
             };
 
             Object.entries(values).forEach(([key, value]) => {
-                const el = $(`[data-stat="${key}"]`);
+                const element = $(`[data-stat="${key}"]`);
 
-                if (el && (typeof value === "number" || typeof value === "string")) {
-                    el.textContent = key === "revenue"
+                if (
+                    element &&
+                    value !== undefined &&
+                    value !== null
+                ) {
+                    element.textContent = key === "revenue"
                         ? money(value)
                         : Number(value).toLocaleString("en-NG");
                 }
             });
 
-            const recent = first(stats.recent_orders, stats.latest_orders);
+            const recent = first(
+                stats.recent_orders,
+                stats.latest_orders
+            );
 
             if (Array.isArray(recent)) {
                 renderRecentOrders(recent);
             }
 
-            const inventory = stats.inventory || stats.stock_summary || {};
-
-            [
-                ["in-stock", inventory.in_stock],
-                ["low-stock", inventory.low_stock],
-                ["out-of-stock", inventory.out_of_stock]
-            ].forEach(([key, value]) => {
-                const el = $(`[data-inventory="${key}"]`);
-
-                if (el && value !== undefined) {
-                    el.textContent = Number(value).toLocaleString("en-NG");
-                }
-            });
-
         } catch (error) {
-            console.warn("Dashboard data unavailable:", error.message);
+            console.warn(
+                "Dashboard data unavailable:",
+                error.message
+            );
         }
     }
 
@@ -432,15 +572,21 @@
         if (!orders.length) {
             host.innerHTML =
                 '<div class="admin-empty-state">No recent orders yet.</div>';
+
             return;
         }
 
         host.innerHTML = orders.slice(0, 5).map(order => `
             <a class="compact-order"
-                href="order-details.html?id=${encodeURIComponent(getId(order) || "")}">
+                href="order-details.html?id=${encodeURIComponent(
+                    getId(order) || ""
+                )}">
 
                 <span>
-                    <strong>Order #${escapeHTML(getId(order) || "—")}</strong>
+                    <strong>
+                        Order #${escapeHTML(getId(order) || "—")}
+                    </strong>
+
                     <small>
                         ${escapeHTML(first(
                             order.full_name,
@@ -452,17 +598,27 @@
                 </span>
 
                 <span>
-                    <strong>${money(first(order.total_amount, order.total, order.total_price, 0))}</strong>
-                    <small>${escapeHTML(first(order.status, "Pending"))}</small>
+                    <strong>
+                        ${money(first(
+                            order.total_amount,
+                            order.total,
+                            order.total_price,
+                            0
+                        ))}
+                    </strong>
+
+                    <small>
+                        ${escapeHTML(first(order.status, "Pending"))}
+                    </small>
                 </span>
             </a>
         `).join("");
     }
 
 
-    /* =========================================
+    /* =====================================
        PRODUCTS
-    ========================================= */
+    ===================================== */
 
     let allProducts = [];
 
@@ -471,23 +627,33 @@
 
         if (!body) return;
 
-        body.innerHTML =
-            '<tr><td colspan="6" class="table-empty">Loading products...</td></tr>';
+        body.innerHTML = `
+            <tr>
+                <td colspan="6" class="table-empty">
+                    Loading products...
+                </td>
+            </tr>
+        `;
 
         try {
             allProducts = unwrap(await Admin.getProducts());
 
             const categories = await loadCategories();
 
-            fillCategorySelect($("#productCategoryFilter"), categories);
+            fillCategorySelect(
+                $("#productCategoryFilter"),
+                categories
+            );
 
             renderProducts();
 
         } catch (error) {
             body.innerHTML = `
-                <tr><td colspan="6" class="table-empty">
-                    ${escapeHTML(error.message)}
-                </td></tr>
+                <tr>
+                    <td colspan="6" class="table-empty">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
             `;
         }
     }
@@ -497,43 +663,74 @@
 
         if (!body) return;
 
-        const query = ($("#productSearch")?.value || "").trim().toLowerCase();
-        const category = $("#productCategoryFilter")?.value || "";
-        const stockFilter = $("#productStockFilter")?.value || "";
+        const query = (
+            $("#productSearch")?.value || ""
+        ).trim().toLowerCase();
 
-        const rows = allProducts.filter(p => {
-            const text = `${productName(p)} ${p.brand || ""} ${productCategory(p)}`.toLowerCase();
-            const stock = stockValue(p);
+        const category =
+            $("#productCategoryFilter")?.value || "";
 
-            const categoryId = typeof p.category === "object"
-                ? getId(p.category)
-                : p.category;
+        const stockFilter =
+            $("#productStockFilter")?.value || "";
+
+        const rows = allProducts.filter(product => {
+            const text = `
+                ${productName(product)}
+                ${product.brand || ""}
+                ${productCategory(product)}
+            `.toLowerCase();
+
+            const stock = stockValue(product);
+
+            const categoryId =
+                typeof product.category === "object"
+                    ? getId(product.category)
+                    : product.category;
 
             return (
                 (!query || text.includes(query)) &&
-                (!category || String(categoryId) === category || productCategory(p) === category) &&
-                (!stockFilter ||
-                    (stockFilter === "in" ? stock > 5 :
-                        stockFilter === "low" ? stock > 0 && stock <= 5 :
-                            stock <= 0))
+
+                (
+                    !category ||
+                    String(categoryId) === category ||
+                    productCategory(product) === category
+                ) &&
+
+                (
+                    !stockFilter ||
+                    (
+                        stockFilter === "in"
+                            ? stock > 5
+                            : stockFilter === "low"
+                                ? stock > 0 && stock <= 5
+                                : stock <= 0
+                    )
+                )
             );
         });
 
         const count = $("#productsCount");
 
         if (count) {
-            count.textContent = `${rows.length} product${rows.length === 1 ? "" : "s"}`;
+            count.textContent =
+                `${rows.length} product${rows.length === 1 ? "" : "s"}`;
         }
 
         if (!rows.length) {
-            body.innerHTML =
-                '<tr><td colspan="6" class="table-empty">No products match this search.</td></tr>';
+            body.innerHTML = `
+                <tr>
+                    <td colspan="6" class="table-empty">
+                        No products match this search.
+                    </td>
+                </tr>
+            `;
+
             return;
         }
 
-        body.innerHTML = rows.map(p => {
-            const id = getId(p);
-            const stock = stockValue(p);
+        body.innerHTML = rows.map(product => {
+            const id = getId(product);
+            const stock = stockValue(product);
 
             const status = stock <= 0
                 ? "Out of stock"
@@ -545,20 +742,29 @@
                 <tr>
                     <td>
                         <div class="product-cell">
-                            <img src="${escapeHTML(imageURL(p))}"
-                                alt=""
+                            <img
+                                src="${escapeHTML(imageURL(product))}"
+                                alt="${escapeHTML(productName(product))}"
                                 onerror="this.style.visibility='hidden'">
 
                             <span>
-                                <strong>${escapeHTML(productName(p))}</strong>
-                                <small>${escapeHTML(first(p.brand, "—"))}</small>
+                                <strong>
+                                    ${escapeHTML(productName(product))}
+                                </strong>
+
+                                <small>
+                                    ${escapeHTML(first(product.brand, "—"))}
+                                </small>
                             </span>
                         </div>
                     </td>
 
-                    <td>${escapeHTML(productCategory(p))}</td>
-                    <td>${money(p.price)}</td>
+                    <td>${escapeHTML(productCategory(product))}</td>
+
+                    <td>${money(product.price)}</td>
+
                     <td>${stock.toLocaleString("en-NG")}</td>
+
                     <td>${badge(status)}</td>
 
                     <td>
@@ -568,7 +774,8 @@
                             <i class="fa-solid fa-pen"></i>
                         </a>
 
-                        <button class="table-action danger"
+                        <button
+                            class="table-action danger"
                             type="button"
                             data-delete-product="${escapeHTML(id)}"
                             aria-label="Delete product">
@@ -581,16 +788,26 @@
     }
 
 
-    /* =========================================
+    /* =====================================
        ADD PRODUCT
-    ========================================= */
+
+       POST /admin/products/
+
+       Image upload:
+       POST /admin/products/<id>/images/
+    ===================================== */
 
     async function initAddProduct() {
         const form = $("#addProductForm");
 
         if (!form) return;
 
-        fillCategorySelect($("#productCategory"), await loadCategories());
+        const categories = await loadCategories();
+
+        fillCategorySelect(
+            $("#productCategory"),
+            categories
+        );
 
         form.addEventListener("submit", async event => {
             event.preventDefault();
@@ -601,14 +818,36 @@
             const payload = {
                 name: $("#productName").value.trim(),
                 brand: $("#productBrand").value.trim(),
-                category: $("#productCategory").value,
+                category: Number($("#productCategory").value),
                 price: Number($("#productPrice").value),
                 stock: Number($("#productStock").value),
-                description: $("#productDescription").value.trim()
+                description: $("#productDescription").value.trim(),
+                is_available: true
             };
 
             if (!payload.category) {
-                setFeedback(feedback, "Select a product category.", "error");
+                setFeedback(
+                    feedback,
+                    "Select a product category.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (
+                !payload.name ||
+                !Number.isFinite(payload.price) ||
+                payload.price < 0 ||
+                !Number.isInteger(payload.stock) ||
+                payload.stock < 0
+            ) {
+                setFeedback(
+                    feedback,
+                    "Enter valid product information.",
+                    "error"
+                );
+
                 return;
             }
 
@@ -616,24 +855,48 @@
 
             try {
                 const created = await Admin.addProduct(payload);
+
                 const product = created?.data || created;
                 const id = getId(product);
 
-                const files = $("#productImages")?.files || [];
-
-                if (files.length && id) {
-                    for (const file of files) {
-                        const fd = new FormData();
-                        fd.append("image", file);
-                        await Admin.uploadProductImage(id, fd);
-                    }
+                if (!id) {
+                    throw new Error(
+                        "Product was created, but the server did not return its ID."
+                    );
                 }
 
-                setFeedback(feedback, "Product saved successfully.", "success");
+                const files = $("#productImages")?.files || [];
+
+                for (let index = 0; index < files.length; index++) {
+                    const file = files[index];
+
+                    const formData = new FormData();
+
+                    formData.append("image", file);
+                    formData.append(
+                        "is_primary",
+                        index === 0 ? "true" : "false"
+                    );
+
+                    await Admin.uploadProductImage(id, formData);
+                }
+
+                setFeedback(
+                    feedback,
+                    files.length
+                        ? "Product and images saved successfully."
+                        : "Product saved successfully.",
+                    "success"
+                );
+
                 form.reset();
 
             } catch (error) {
-                setFeedback(feedback, error.message || "Could not save product.", "error");
+                setFeedback(
+                    feedback,
+                    error.message || "Could not save product.",
+                    "error"
+                );
             } finally {
                 setBusy(button, false);
             }
@@ -641,9 +904,12 @@
     }
 
 
-    /* =========================================
+    /* =====================================
        EDIT PRODUCT
-    ========================================= */
+
+       GET    /admin/products/<id>/
+       PATCH  /admin/products/<id>/
+    ===================================== */
 
     async function initEditProduct() {
         const form = $("#editProductForm");
@@ -654,36 +920,53 @@
         const feedback = $("#editProductFeedback");
 
         if (!id) {
-            setFeedback(feedback, "No product ID was provided.", "error");
+            setFeedback(
+                feedback,
+                "No product ID was provided.",
+                "error"
+            );
+
             return;
         }
 
-        fillCategorySelect($("#editProductCategory"), await loadCategories());
+        const categories = await loadCategories();
+
+        fillCategorySelect(
+            $("#editProductCategory"),
+            categories
+        );
+
+        let product;
 
         try {
-            const products = unwrap(await Admin.getProducts());
+            product = await Admin.getProduct(id);
 
-            const product = products.find(
-                p => String(getId(p)) === String(id)
-            );
-
-            if (!product) throw new Error("Product was not found.");
+            product = product?.data || product;
 
             $("#editProductId").value = id;
             $("#editProductName").value = product.name || "";
             $("#editProductBrand").value = product.brand || "";
             $("#editProductPrice").value = product.price ?? "";
             $("#editProductStock").value = stockValue(product);
-            $("#editProductDescription").value = product.description || "";
 
-            const catId = typeof product.category === "object"
-                ? getId(product.category)
-                : product.category;
+            $("#editProductDescription").value =
+                product.description || "";
 
-            $("#editProductCategory").value = catId || "";
+            const categoryId =
+                typeof product.category === "object"
+                    ? getId(product.category)
+                    : product.category;
+
+            $("#editProductCategory").value = categoryId || "";
 
         } catch (error) {
-            setFeedback(feedback, error.message, "error");
+            setFeedback(
+                feedback,
+                error.message || "Could not load product.",
+                "error"
+            );
+
+            return;
         }
 
         form.addEventListener("submit", async event => {
@@ -694,20 +977,47 @@
             const payload = {
                 name: $("#editProductName").value.trim(),
                 brand: $("#editProductBrand").value.trim(),
-                category: $("#editProductCategory").value,
+                category: Number($("#editProductCategory").value),
                 price: Number($("#editProductPrice").value),
                 stock: Number($("#editProductStock").value),
-                description: $("#editProductDescription").value.trim()
+                description: $("#editProductDescription").value.trim(),
+                is_available: product.is_available !== false
             };
+
+            if (
+                !payload.category ||
+                !payload.name ||
+                !Number.isFinite(payload.price) ||
+                payload.price < 0 ||
+                !Number.isInteger(payload.stock) ||
+                payload.stock < 0
+            ) {
+                setFeedback(
+                    feedback,
+                    "Enter valid product information.",
+                    "error"
+                );
+
+                return;
+            }
 
             setBusy(button, true, "Saving...");
 
             try {
                 await Admin.updateProduct(id, payload);
-                setFeedback(feedback, "Product updated successfully.", "success");
+
+                setFeedback(
+                    feedback,
+                    "Product updated successfully.",
+                    "success"
+                );
 
             } catch (error) {
-                setFeedback(feedback, error.message || "Could not update product.", "error");
+                setFeedback(
+                    feedback,
+                    error.message || "Could not update product.",
+                    "error"
+                );
             } finally {
                 setBusy(button, false);
             }
@@ -715,9 +1025,11 @@
     }
 
 
-    /* =========================================
+    /* =====================================
        CATEGORIES TABLE
-    ========================================= */
+
+       Category management API unconfirmed.
+    ===================================== */
 
     async function loadCategoriesTable() {
         const body = $("#adminCategoriesTable");
@@ -728,50 +1040,83 @@
             const list = unwrap(await Admin.getCategories());
 
             body.innerHTML = list.length
-                ? list.map(c => `
+                ? list.map(category => `
                     <tr>
-                        <td><strong>${escapeHTML(first(c.name, c.title, "Category"))}</strong></td>
-                        <td>${escapeHTML(first(c.description, "—"))}</td>
-                        <td>${escapeHTML(first(c.products_count, c.product_count, "—"))}</td>
                         <td>
-                            <button class="table-action"
+                            <strong>
+                                ${escapeHTML(first(
+                                    category.name,
+                                    category.title,
+                                    "Category"
+                                ))}
+                            </strong>
+                        </td>
+
+                        <td>
+                            ${escapeHTML(first(
+                                category.description,
+                                "—"
+                            ))}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(first(
+                                category.products_count,
+                                category.product_count,
+                                "—"
+                            ))}
+                        </td>
+
+                        <td>
+                            <button
+                                class="table-action"
                                 type="button"
-                                data-edit-category="${escapeHTML(getId(c))}"
+                                data-edit-category="${escapeHTML(
+                                    getId(category)
+                                )}"
                                 aria-label="Edit category">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                         </td>
                     </tr>
                 `).join("")
-                : '<tr><td colspan="4" class="table-empty">No categories found.</td></tr>';
+                : `
+                    <tr>
+                        <td colspan="4" class="table-empty">
+                            No categories found.
+                        </td>
+                    </tr>
+                `;
 
             window._adminCategories = list;
 
         } catch (error) {
             body.innerHTML = `
-                <tr><td colspan="4" class="table-empty">
-                    ${escapeHTML(error.message)}
-                </td></tr>
+                <tr>
+                    <td colspan="4" class="table-empty">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
             `;
         }
     }
 
 
-    /* =========================================
+    /* =====================================
        ADD CATEGORY
-    ========================================= */
+    ===================================== */
 
     function initCategoryForm() {
         const panel = $("#categoryFormPanel");
         const form = $("#categoryForm");
 
         $("#showCategoryForm")?.addEventListener("click", () => {
-            panel.hidden = false;
+            if (panel) panel.hidden = false;
             $("#categoryName")?.focus();
         });
 
         $("#cancelCategoryForm")?.addEventListener("click", () => {
-            panel.hidden = true;
+            if (panel) panel.hidden = true;
             form?.reset();
         });
 
@@ -790,12 +1135,17 @@
                 });
 
                 form.reset();
-                panel.hidden = true;
+
+                if (panel) panel.hidden = true;
 
                 await loadCategoriesTable();
 
             } catch (error) {
-                setFeedback(feedback, error.message || "Could not save category.", "error");
+                setFeedback(
+                    feedback,
+                    error.message || "Could not save category.",
+                    "error"
+                );
             } finally {
                 setBusy(button, false);
             }
@@ -803,9 +1153,11 @@
     }
 
 
-    /* =========================================
+    /* =====================================
        CUSTOMERS
-    ========================================= */
+
+       Admin customer endpoint unconfirmed.
+    ===================================== */
 
     async function loadCustomers() {
         const body = $("#adminCustomersTable");
@@ -816,56 +1168,95 @@
             const list = unwrap(await Admin.getCustomers());
 
             const render = () => {
-                const q = ($("#customerSearch")?.value || "").toLowerCase();
+                const query = (
+                    $("#customerSearch")?.value || ""
+                ).toLowerCase();
 
-                const rows = list.filter(c =>
-                    `${c.name || ""} ${c.email || ""}`.toLowerCase().includes(q)
+                const rows = list.filter(customer =>
+                    `${customer.name || ""} ${customer.email || ""}`
+                        .toLowerCase()
+                        .includes(query)
                 );
 
                 const count = $("#customersCount");
 
                 if (count) {
-                    count.textContent = `${rows.length} customer${rows.length === 1 ? "" : "s"}`;
+                    count.textContent =
+                        `${rows.length} customer${rows.length === 1 ? "" : "s"}`;
                 }
 
                 body.innerHTML = rows.length
-                    ? rows.map(c => `
+                    ? rows.map(customer => `
                         <tr>
                             <td>
-                                <strong>${escapeHTML(first(
-                                    c.name,
-                                    `${c.first_name || ""} ${c.last_name || ""}`.trim(),
-                                    "Customer"
-                                ))}</strong>
+                                <strong>
+                                    ${escapeHTML(first(
+                                        customer.name,
+                                        `${customer.first_name || ""} ${customer.last_name || ""}`.trim(),
+                                        "Customer"
+                                    ))}
+                                </strong>
                             </td>
-                            <td>${escapeHTML(first(c.email, "—"))}</td>
-                            <td>${escapeHTML(first(c.orders_count, c.total_orders, "—"))}</td>
-                            <td>${dateText(first(c.date_joined, c.created_at))}</td>
-                            <td>${badge(c.is_active === false ? "Inactive" : "Active")}</td>
+
+                            <td>
+                                ${escapeHTML(first(customer.email, "—"))}
+                            </td>
+
+                            <td>
+                                ${escapeHTML(first(
+                                    customer.orders_count,
+                                    customer.total_orders,
+                                    "—"
+                                ))}
+                            </td>
+
+                            <td>
+                                ${dateText(first(
+                                    customer.date_joined,
+                                    customer.created_at
+                                ))}
+                            </td>
+
+                            <td>
+                                ${badge(
+                                    customer.is_active === false
+                                        ? "Inactive"
+                                        : "Active"
+                                )}
+                            </td>
                         </tr>
                     `).join("")
-                    : '<tr><td colspan="5" class="table-empty">No customers found.</td></tr>';
+                    : `
+                        <tr>
+                            <td colspan="5" class="table-empty">
+                                No customers found.
+                            </td>
+                        </tr>
+                    `;
             };
 
             $("#customerSearch")?.addEventListener("input", render);
+
             render();
 
         } catch (error) {
             body.innerHTML = `
-                <tr><td colspan="5" class="table-empty">
-                    ${escapeHTML(error.message)}
-                </td></tr>
+                <tr>
+                    <td colspan="5" class="table-empty">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
             `;
         }
     }
 
 
-    /* =========================================
+    /* =====================================
        ORDERS
-       CONFIRMED:
-       GET /orders/admin/
+
+       GET   /orders/admin/
        PATCH /orders/admin/<id>/
-    ========================================= */
+    ===================================== */
 
     let ordersCache = [];
 
@@ -923,7 +1314,9 @@
             body.innerHTML = `
                 <tr>
                     <td colspan="7" class="table-empty">
-                        ${escapeHTML(error.message || "Unable to load orders.")}
+                        ${escapeHTML(
+                            error.message || "Unable to load orders."
+                        )}
                     </td>
                 </tr>
             `;
@@ -935,8 +1328,13 @@
 
         if (!body) return;
 
-        const query = ($("#orderSearch")?.value || "").trim().toLowerCase();
-        const status = ($("#orderStatusFilter")?.value || "").toLowerCase();
+        const query = (
+            $("#orderSearch")?.value || ""
+        ).trim().toLowerCase();
+
+        const status = (
+            $("#orderStatusFilter")?.value || ""
+        ).toLowerCase();
 
         const rows = ordersCache.filter(order => {
             const text = `
@@ -948,7 +1346,10 @@
 
             return (
                 (!query || text.includes(query)) &&
-                (!status || String(order.status || "").toLowerCase() === status)
+                (
+                    !status ||
+                    String(order.status || "").toLowerCase() === status
+                )
             );
         });
 
@@ -967,6 +1368,7 @@
                     </td>
                 </tr>
             `;
+
             return;
         }
 
@@ -977,13 +1379,23 @@
                 <tr>
                     <td>
                         <strong>
-                            #${escapeHTML(first(order.order_number, id, "—"))}
+                            #${escapeHTML(first(
+                                order.order_number,
+                                id,
+                                "—"
+                            ))}
                         </strong>
                     </td>
 
                     <td>
-                        <strong>${escapeHTML(orderCustomer(order))}</strong>
-                        ${order.phone ? `<small>${escapeHTML(order.phone)}</small>` : ""}
+                        <strong>
+                            ${escapeHTML(orderCustomer(order))}
+                        </strong>
+
+                        ${order.phone
+                            ? `<small>${escapeHTML(order.phone)}</small>`
+                            : ""
+                        }
                     </td>
 
                     <td>${dateText(orderDate(order))}</td>
@@ -1007,9 +1419,12 @@
     }
 
 
-    /* =========================================
+    /* =====================================
        ORDER DETAILS
-    ========================================= */
+
+       Uses the confirmed admin orders list.
+       No separate detail endpoint assumed.
+    ===================================== */
 
     async function loadOrderDetails() {
         const host = $("#adminOrderDetails");
@@ -1062,17 +1477,23 @@
 
                         <div class="summary-line">
                             <span>Customer</span>
-                            <strong>${escapeHTML(orderCustomer(order))}</strong>
+                            <strong>
+                                ${escapeHTML(orderCustomer(order))}
+                            </strong>
                         </div>
 
                         <div class="summary-line">
                             <span>Phone</span>
-                            <strong>${escapeHTML(first(order.phone, "—"))}</strong>
+                            <strong>
+                                ${escapeHTML(first(order.phone, "—"))}
+                            </strong>
                         </div>
 
                         <div class="summary-line">
                             <span>Delivery address</span>
-                            <strong>${escapeHTML(first(order.address, "—"))}</strong>
+                            <strong>
+                                ${escapeHTML(first(order.address, "—"))}
+                            </strong>
                         </div>
 
                         <div class="summary-line">
@@ -1107,28 +1528,42 @@
                             </thead>
 
                             <tbody>
-                                ${Array.isArray(items) && items.length
-                                    ? items.map(item => `
-                                        <tr>
-                                            <td>
-                                                ${escapeHTML(first(
-                                                    item.product_name,
-                                                    item.product?.name,
-                                                    item.name,
-                                                    "Product"
-                                                ))}
-                                            </td>
-                                            <td>${escapeHTML(first(item.quantity, 1))}</td>
-                                            <td>${money(first(item.price, item.unit_price, 0))}</td>
-                                        </tr>
-                                    `).join("")
-                                    : `
-                                        <tr>
-                                            <td colspan="3" class="table-empty">
-                                                No item details were provided.
-                                            </td>
-                                        </tr>
-                                    `
+                                ${
+                                    Array.isArray(items) && items.length
+                                        ? items.map(item => `
+                                            <tr>
+                                                <td>
+                                                    ${escapeHTML(first(
+                                                        item.product_name,
+                                                        item.product?.name,
+                                                        item.name,
+                                                        "Product"
+                                                    ))}
+                                                </td>
+
+                                                <td>
+                                                    ${escapeHTML(first(
+                                                        item.quantity,
+                                                        1
+                                                    ))}
+                                                </td>
+
+                                                <td>
+                                                    ${money(first(
+                                                        item.price,
+                                                        item.unit_price,
+                                                        0
+                                                    ))}
+                                                </td>
+                                            </tr>
+                                        `).join("")
+                                        : `
+                                            <tr>
+                                                <td colspan="3" class="table-empty">
+                                                    No item details were provided.
+                                                </td>
+                                            </tr>
+                                        `
                                 }
                             </tbody>
                         </table>
@@ -1157,7 +1592,8 @@
 
                     </div>
 
-                    <p id="orderStatusFeedback"
+                    <p
+                        id="orderStatusFeedback"
                         class="form-feedback"
                         role="status">
                     </p>
@@ -1166,54 +1602,61 @@
             `;
 
             $("#orderStatusUpdate").value =
-                ORDER_STATUSES.includes(String(order.status).toLowerCase())
+                ORDER_STATUSES.includes(
+                    String(order.status).toLowerCase()
+                )
                     ? String(order.status).toLowerCase()
                     : "pending";
 
-            $("#saveOrderStatus").addEventListener("click", async event => {
-                const button = event.currentTarget;
-                const newStatus = $("#orderStatusUpdate").value;
+            $("#saveOrderStatus").addEventListener(
+                "click",
+                async event => {
+                    const button = event.currentTarget;
+                    const newStatus = $("#orderStatusUpdate").value;
 
-                if (!ORDER_STATUSES.includes(newStatus)) {
-                    setFeedback(
-                        $("#orderStatusFeedback"),
-                        "Select a valid order status.",
-                        "error"
-                    );
-                    return;
-                }
+                    if (!ORDER_STATUSES.includes(newStatus)) {
+                        setFeedback(
+                            $("#orderStatusFeedback"),
+                            "Select a valid order status.",
+                            "error"
+                        );
 
-                setBusy(button, true, "Updating...");
-
-                try {
-                    const updated = await Admin.updateOrderStatus(id, newStatus);
-
-                    order.status = updated?.status || newStatus;
-
-                    const cached = ordersCache.find(
-                        item => String(getId(item)) === String(id)
-                    );
-
-                    if (cached) {
-                        cached.status = order.status;
+                        return;
                     }
 
-                    setFeedback(
-                        $("#orderStatusFeedback"),
-                        "Order status updated successfully.",
-                        "success"
-                    );
+                    setBusy(button, true, "Updating...");
 
-                } catch (error) {
-                    setFeedback(
-                        $("#orderStatusFeedback"),
-                        error.message || "Could not update order.",
-                        "error"
-                    );
-                } finally {
-                    setBusy(button, false);
+                    try {
+                        const updated =
+                            await Admin.updateOrderStatus(id, newStatus);
+
+                        order.status = updated?.status || newStatus;
+
+                        const cached = ordersCache.find(
+                            item => String(getId(item)) === String(id)
+                        );
+
+                        if (cached) {
+                            cached.status = order.status;
+                        }
+
+                        setFeedback(
+                            $("#orderStatusFeedback"),
+                            "Order status updated successfully.",
+                            "success"
+                        );
+
+                    } catch (error) {
+                        setFeedback(
+                            $("#orderStatusFeedback"),
+                            error.message || "Could not update order.",
+                            "error"
+                        );
+                    } finally {
+                        setBusy(button, false);
+                    }
                 }
-            });
+            );
 
         } catch (error) {
             host.innerHTML = `
@@ -1227,9 +1670,11 @@
     }
 
 
-    /* =========================================
+    /* =====================================
        INVENTORY
-    ========================================= */
+
+       Uses confirmed admin product listing.
+    ===================================== */
 
     async function loadInventory() {
         const body = $("#adminInventoryTable");
@@ -1245,7 +1690,9 @@
             );
 
             const low = products.filter(
-                product => stockValue(product) > 0 && stockValue(product) <= 5
+                product =>
+                    stockValue(product) > 0 &&
+                    stockValue(product) <= 5
             ).length;
 
             const out = products.filter(
@@ -1258,16 +1705,22 @@
                 ["low", low],
                 ["out", out]
             ].forEach(([key, value]) => {
-                const el = $(`[data-inventory-stat="${key}"]`);
+                const element =
+                    $(`[data-inventory-stat="${key}"]`);
 
-                if (el) {
-                    el.textContent = Number(value).toLocaleString("en-NG");
+                if (element) {
+                    element.textContent =
+                        Number(value).toLocaleString("en-NG");
                 }
             });
 
             const render = () => {
-                const query = ($("#inventorySearch")?.value || "").toLowerCase();
-                const filter = $("#inventoryStatusFilter")?.value || "";
+                const query = (
+                    $("#inventorySearch")?.value || ""
+                ).toLowerCase();
+
+                const filter =
+                    $("#inventoryStatusFilter")?.value || "";
 
                 const rows = products.filter(product => {
                     const stock = stockValue(product);
@@ -1280,7 +1733,8 @@
 
                     return (
                         `${productName(product)} ${getId(product)}`
-                            .toLowerCase().includes(query) &&
+                            .toLowerCase()
+                            .includes(query) &&
                         (!filter || status === filter)
                     );
                 });
@@ -1297,77 +1751,120 @@
 
                         return `
                             <tr>
-                                <td><strong>${escapeHTML(productName(product))}</strong></td>
-                                <td>${escapeHTML(getId(product) || "—")}</td>
+                                <td>
+                                    <strong>
+                                        ${escapeHTML(productName(product))}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    ${escapeHTML(getId(product) || "—")}
+                                </td>
+
                                 <td>${stock}</td>
+
                                 <td>${badge(status)}</td>
+
                                 <td>
                                     <a class="table-action"
-                                        href="edit-product.html?id=${encodeURIComponent(getId(product))}">
+                                        href="edit-product.html?id=${encodeURIComponent(
+                                            getId(product)
+                                        )}">
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
                                 </td>
                             </tr>
                         `;
                     }).join("")
-                    : '<tr><td colspan="5" class="table-empty">No inventory items found.</td></tr>';
+                    : `
+                        <tr>
+                            <td colspan="5" class="table-empty">
+                                No inventory items found.
+                            </td>
+                        </tr>
+                    `;
             };
 
             $("#inventorySearch")?.addEventListener("input", render);
-            $("#inventoryStatusFilter")?.addEventListener("change", render);
+
+            $("#inventoryStatusFilter")?.addEventListener(
+                "change",
+                render
+            );
 
             render();
 
         } catch (error) {
             body.innerHTML = `
-                <tr><td colspan="5" class="table-empty">
-                    ${escapeHTML(error.message)}
-                </td></tr>
+                <tr>
+                    <td colspan="5" class="table-empty">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
             `;
         }
     }
 
 
-    /* =========================================
+    /* =====================================
        SALES
-    ========================================= */
+
+       Dashboard provides total_sales and
+       total_orders only.
+    ===================================== */
 
     async function loadSales() {
         if (!$("#salesChart")) return;
 
         try {
             const data = await Admin.getDashboard();
+
             const stats = data?.data || data || {};
-            const sales = stats.sales || stats;
 
             const values = [
-                ["gross", first(sales.total_revenue, sales.revenue, sales.sales_total)],
-                ["orders", first(sales.completed_orders, sales.total_orders)],
-                ["average", first(sales.average_order_value, sales.average_order)],
-                ["items", first(sales.items_sold, sales.total_items_sold)]
+                [
+                    "gross",
+                    first(
+                        stats.total_sales,
+                        stats.total_revenue,
+                        stats.revenue,
+                        stats.sales_total
+                    )
+                ],
+                [
+                    "orders",
+                    stats.total_orders
+                ]
             ];
 
             values.forEach(([key, value]) => {
-                const el = $(`[data-sales="${key}"]`);
+                const element = $(`[data-sales="${key}"]`);
 
-                if (el && value !== undefined) {
-                    el.textContent =
-                        key === "gross" || key === "average"
+                if (
+                    element &&
+                    value !== undefined &&
+                    value !== null
+                ) {
+                    element.textContent =
+                        key === "gross"
                             ? money(value)
                             : Number(value).toLocaleString("en-NG");
                 }
             });
 
         } catch (error) {
-            console.warn("Sales summary unavailable:", error.message);
+            console.warn(
+                "Sales summary unavailable:",
+                error.message
+            );
         }
 
         $("#exportSales")?.addEventListener("click", () => {
             const rows = [
                 ["Metric", "Value"],
-                ...$$("[data-sales]").map(el => [
-                    el.dataset.sales,
-                    el.textContent
+                ...$$("[data-sales]").map(element => [
+                    element.dataset.sales,
+                    element.textContent
                 ])
             ];
 
@@ -1378,130 +1875,213 @@
             ).join("\n");
 
             const url = URL.createObjectURL(
-                new Blob([csv], { type: "text/csv;charset=utf-8;" })
+                new Blob(
+                    [csv],
+                    { type: "text/csv;charset=utf-8;" }
+                )
             );
 
-            const a = document.createElement("a");
+            const link = document.createElement("a");
 
-            a.href = url;
-            a.download = "eagle-arena-sales-summary.csv";
-            a.click();
+            link.href = url;
+            link.download = "eagle-arena-sales-summary.csv";
+            link.click();
 
             URL.revokeObjectURL(url);
         });
     }
 
 
-    /* =========================================
+    /* =====================================
        PAGE EVENTS
-    ========================================= */
+    ===================================== */
 
     function initPageEvents() {
-        $("#productSearch")?.addEventListener("input", renderProducts);
-        $("#productCategoryFilter")?.addEventListener("change", renderProducts);
-        $("#productStockFilter")?.addEventListener("change", renderProducts);
+        $("#productSearch")?.addEventListener(
+            "input",
+            renderProducts
+        );
 
-        $("#orderSearch")?.addEventListener("input", renderOrders);
-        $("#orderStatusFilter")?.addEventListener("change", renderOrders);
+        $("#productCategoryFilter")?.addEventListener(
+            "change",
+            renderProducts
+        );
 
-        $("#adminProductsTable")?.addEventListener("click", async event => {
-            const button = event.target.closest("[data-delete-product]");
+        $("#productStockFilter")?.addEventListener(
+            "change",
+            renderProducts
+        );
 
-            if (!button) return;
+        $("#orderSearch")?.addEventListener(
+            "input",
+            renderOrders
+        );
 
-            const id = button.dataset.deleteProduct;
+        $("#orderStatusFilter")?.addEventListener(
+            "change",
+            renderOrders
+        );
 
-            if (!window.confirm("Delete this product? This action cannot be undone.")) {
-                return;
-            }
 
-            button.disabled = true;
+        /* DELETE PRODUCT */
 
-            try {
-                await Admin.deleteProduct(id);
-
-                allProducts = allProducts.filter(
-                    product => String(getId(product)) !== String(id)
+        $("#adminProductsTable")?.addEventListener(
+            "click",
+            async event => {
+                const button = event.target.closest(
+                    "[data-delete-product]"
                 );
 
-                renderProducts();
+                if (!button) return;
 
-            } catch (error) {
-                window.alert(error.message || "Could not delete product.");
-                button.disabled = false;
+                const id = button.dataset.deleteProduct;
+
+                if (!window.confirm(
+                    "Delete this product? This action cannot be undone."
+                )) {
+                    return;
+                }
+
+                button.disabled = true;
+
+                try {
+                    await Admin.deleteProduct(id);
+
+                    allProducts = allProducts.filter(
+                        product =>
+                            String(getId(product)) !== String(id)
+                    );
+
+                    renderProducts();
+
+                } catch (error) {
+                    window.alert(
+                        error.message || "Could not delete product."
+                    );
+
+                    button.disabled = false;
+                }
             }
-        });
+        );
 
-        $("#adminCategoriesTable")?.addEventListener("click", async event => {
-            const button = event.target.closest("[data-edit-category]");
 
-            if (!button) return;
+        /* EDIT CATEGORY */
 
-            const category = (window._adminCategories || []).find(
-                item => String(getId(item)) === String(button.dataset.editCategory)
-            );
+        $("#adminCategoriesTable")?.addEventListener(
+            "click",
+            async event => {
+                const button = event.target.closest(
+                    "[data-edit-category]"
+                );
 
-            if (!category) return;
+                if (!button) return;
 
-            const name = window.prompt("Category name:", category.name || "");
+                const category = (
+                    window._adminCategories || []
+                ).find(
+                    item =>
+                        String(getId(item)) ===
+                        String(button.dataset.editCategory)
+                );
 
-            if (name === null || !name.trim()) return;
+                if (!category) return;
 
-            const description = window.prompt(
-                "Category description:",
-                category.description || ""
-            );
+                const name = window.prompt(
+                    "Category name:",
+                    category.name || ""
+                );
 
-            if (description === null) return;
+                if (name === null || !name.trim()) return;
 
-            try {
-                await Admin.updateCategory(getId(category), {
-                    name: name.trim(),
-                    description: description.trim()
-                });
+                const description = window.prompt(
+                    "Category description:",
+                    category.description || ""
+                );
 
-                await loadCategoriesTable();
+                if (description === null) return;
 
-            } catch (error) {
-                window.alert(error.message || "Could not update category.");
+                try {
+                    await Admin.updateCategory(
+                        getId(category),
+                        {
+                            name: name.trim(),
+                            description: description.trim()
+                        }
+                    );
+
+                    await loadCategoriesTable();
+
+                } catch (error) {
+                    window.alert(
+                        error.message || "Could not update category."
+                    );
+                }
             }
-        });
+        );
     }
 
 
-    /* =========================================
+    /* =====================================
        INITIALIZE ADMIN PAGES
-    ========================================= */
+    ===================================== */
 
-    document.addEventListener("DOMContentLoaded", async () => {
-        initSidebar();
-        initSharedUI();
-        initLogin();
+    document.addEventListener(
+        "DOMContentLoaded",
+        async () => {
+            initSidebar();
+            initSharedUI();
+            initLogin();
 
-        if ($("#adminLoginForm")) return;
+            // The login page does not need admin-page access checks.
+            if ($("#adminLoginForm")) return;
 
-        if (!await adminAccess()) return;
+            if (!await adminAccess()) return;
 
-        initPageEvents();
+            initPageEvents();
 
-        const page = document.body.dataset.adminPage;
+            const page = document.body.dataset.adminPage;
 
-        if (page === "dashboard") await loadDashboard();
-        if (page === "products") await loadProducts();
+            if (page === "dashboard") {
+                await loadDashboard();
+            }
 
-        if (page === "categories") {
-            initCategoryForm();
-            await loadCategoriesTable();
+            if (page === "products") {
+                await loadProducts();
+            }
+
+            if (page === "categories") {
+                initCategoryForm();
+                await loadCategoriesTable();
+            }
+
+            if (page === "customers") {
+                await loadCustomers();
+            }
+
+            if (page === "orders") {
+                await loadOrders();
+            }
+
+            if (page === "order-details") {
+                await loadOrderDetails();
+            }
+
+            if (page === "inventory") {
+                await loadInventory();
+            }
+
+            if (page === "sales") {
+                await loadSales();
+            }
+
+            if (page === "add-product") {
+                await initAddProduct();
+            }
+
+            if (page === "edit-product") {
+                await initEditProduct();
+            }
         }
-
-        if (page === "customers") await loadCustomers();
-        if (page === "orders") await loadOrders();
-        if (page === "order-details") await loadOrderDetails();
-        if (page === "inventory") await loadInventory();
-        if (page === "sales") await loadSales();
-
-        if (page === "add-product") await initAddProduct();
-        if (page === "edit-product") await initEditProduct();
-    });
+    );
 
 })();
