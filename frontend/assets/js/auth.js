@@ -4,6 +4,7 @@
 ========================================= */
 
 const Auth = (() => {
+    "use strict";
 
     const USER_KEY = "eagle_user";
 
@@ -16,7 +17,6 @@ const Auth = (() => {
     }
 
     function getUser() {
-
         const user = localStorage.getItem(USER_KEY);
 
         if (!user) return null;
@@ -39,7 +39,6 @@ const Auth = (() => {
     ===================================== */
 
     async function getCurrentUser() {
-
         if (!API.isAuthenticated()) {
             throw new Error("Please log in first.");
         }
@@ -49,6 +48,8 @@ const Auth = (() => {
         if (
             !user ||
             typeof user.id === "undefined" ||
+            typeof user.username !== "string" ||
+            typeof user.email !== "string" ||
             typeof user.is_staff !== "boolean"
         ) {
             throw new Error("Invalid user profile response.");
@@ -65,9 +66,7 @@ const Auth = (() => {
     ===================================== */
 
     async function register(customerData) {
-
         try {
-
             const response = await API.post(
                 "/accounts/register/",
                 {
@@ -84,25 +83,22 @@ const Auth = (() => {
             };
 
         } catch (error) {
-
             return {
                 success: false,
                 message: error.message,
                 errors: error.data || null
             };
-
         }
     }
 
     /* =====================================
        LOGIN
        POST /token/
+       GET /accounts/me/
     ===================================== */
 
     async function login(username, password) {
-
         try {
-
             const response = await API.post(
                 "/token/",
                 {
@@ -120,9 +116,7 @@ const Auth = (() => {
                 response.refresh
             );
 
-            const user = { username };
-
-            saveUser(user);
+            const user = await getCurrentUser();
 
             return {
                 success: true,
@@ -131,13 +125,14 @@ const Auth = (() => {
             };
 
         } catch (error) {
+            API.clearTokens();
+            clearUser();
 
             return {
                 success: false,
                 message: error.message,
                 errors: error.data || null
             };
-
         }
     }
 
@@ -146,7 +141,6 @@ const Auth = (() => {
     ===================================== */
 
     function logout() {
-
         API.clearTokens();
         clearUser();
 
@@ -166,15 +160,41 @@ const Auth = (() => {
     ===================================== */
 
     function requireLogin() {
-
         if (!isLoggedIn()) {
-
             window.location.href = "login.html";
-
             return false;
         }
 
         return true;
+    }
+
+    /* =====================================
+       REQUIRE ADMIN ACCESS
+       GET /accounts/me/
+       CHECK is_staff
+    ===================================== */
+
+    async function requireAdmin() {
+        if (!isLoggedIn()) {
+            window.location.href = "login.html";
+            return false;
+        }
+
+        try {
+            const user = await getCurrentUser();
+
+            if (user.is_staff !== true) {
+                window.location.href = "../customer/index.html";
+                return false;
+            }
+
+            return true;
+
+        } catch (error) {
+            console.error("Admin verification failed:", error);
+
+            return false;
+        }
     }
 
     /* =====================================
@@ -184,12 +204,10 @@ const Auth = (() => {
     window.addEventListener(
         "eagle:session-expired",
         () => {
-
             API.clearTokens();
             clearUser();
 
             window.location.href = "login.html";
-
         }
     );
 
@@ -198,7 +216,6 @@ const Auth = (() => {
     ===================================== */
 
     return {
-
         register,
         login,
         logout,
@@ -207,8 +224,8 @@ const Auth = (() => {
         getCurrentUser,
 
         isLoggedIn,
-        requireLogin
-
+        requireLogin,
+        requireAdmin
     };
 
 })();
