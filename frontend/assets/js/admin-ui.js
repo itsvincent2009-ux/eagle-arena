@@ -111,9 +111,7 @@
             return "../assets/images/product-placeholder.png";
         }
 
-        if (typeof image === "string") {
-            return image;
-        }
+        if (typeof image === "string") return image;
 
         return first(
             image.url,
@@ -175,13 +173,17 @@
         if (!button) return;
 
         if (busy) {
-            button.dataset.originalText = button.innerHTML;
+            if (!button.dataset.originalText) {
+                button.dataset.originalText = button.innerHTML;
+            }
+
             button.innerHTML = busyText;
             button.disabled = true;
         } else {
             button.innerHTML =
                 button.dataset.originalText || button.innerHTML;
 
+            delete button.dataset.originalText;
             button.disabled = false;
         }
     }
@@ -282,18 +284,10 @@
             year.textContent = new Date().getFullYear();
         }
 
-        const user = window.Auth?.getUser?.();
-
         const display = $("#adminDisplayName");
 
         if (display) {
-            display.textContent = first(
-                user?.name,
-                user?.username,
-                user?.first_name,
-                user?.email,
-                "Administrator"
-            );
+            display.textContent = "Administrator";
         }
 
         $("#adminLogout")?.addEventListener("click", () => {
@@ -357,8 +351,10 @@
                     );
                 }
 
+                const username = $("#adminEmail").value.trim();
+
                 const result = await Auth.login(
-                    $("#adminEmail").value.trim(),
+                    username,
                     password.value
                 );
 
@@ -368,8 +364,6 @@
                     );
                 }
 
-                // Auth.login() initially stores only the username.
-                // Fetch the real backend profile before granting access.
                 const user = await Auth.getCurrentUser();
 
                 if (user?.is_staff !== true) {
@@ -449,10 +443,10 @@
     /* =====================================
        CATEGORIES
 
-       Public category listing:
+       Confirmed public endpoint:
        GET /categories/
 
-       Category CRUD remains unconfirmed.
+       Category CRUD is not confirmed.
     ===================================== */
 
     async function loadCategories() {
@@ -481,6 +475,7 @@
 
         select.innerHTML = keepFirst + categories.map(category => {
             const id = getId(category);
+
             const label = first(
                 category.name,
                 category.title,
@@ -510,27 +505,10 @@
             const stats = data?.data || data || {};
 
             const values = {
-                revenue: first(
-                    stats.total_sales,
-                    stats.total_revenue,
-                    stats.revenue,
-                    stats.sales_total
-                ),
-
-                orders: first(
-                    stats.total_orders,
-                    stats.orders_count
-                ),
-
-                products: first(
-                    stats.total_products,
-                    stats.products_count
-                ),
-
-                customers: first(
-                    stats.total_customers,
-                    stats.customers_count
-                )
+                revenue: stats.total_sales,
+                orders: stats.total_orders,
+                products: stats.total_products,
+                customers: stats.total_customers
             };
 
             Object.entries(values).forEach(([key, value]) => {
@@ -547,13 +525,8 @@
                 }
             });
 
-            const recent = first(
-                stats.recent_orders,
-                stats.latest_orders
-            );
-
-            if (Array.isArray(recent)) {
-                renderRecentOrders(recent);
+            if (Array.isArray(stats.recent_orders)) {
+                renderRecentOrders(stats.recent_orders);
             }
 
         } catch (error) {
@@ -599,12 +572,7 @@
 
                 <span>
                     <strong>
-                        ${money(first(
-                            order.total_amount,
-                            order.total,
-                            order.total_price,
-                            0
-                        ))}
+                        ${money(order.total_amount)}
                     </strong>
 
                     <small>
@@ -618,6 +586,10 @@
 
     /* =====================================
        PRODUCTS
+
+       GET    /admin/products/
+       PATCH  /admin/products/<id>/
+       DELETE /admin/products/<id>/
     ===================================== */
 
     let allProducts = [];
@@ -868,11 +840,9 @@
                 const files = $("#productImages")?.files || [];
 
                 for (let index = 0; index < files.length; index++) {
-                    const file = files[index];
-
                     const formData = new FormData();
 
-                    formData.append("image", file);
+                    formData.append("image", files[index]);
                     formData.append(
                         "is_primary",
                         index === 0 ? "true" : "false"
@@ -907,8 +877,8 @@
     /* =====================================
        EDIT PRODUCT
 
-       GET    /admin/products/<id>/
-       PATCH  /admin/products/<id>/
+       GET   /admin/products/<id>/
+       PATCH /admin/products/<id>/
     ===================================== */
 
     async function initEditProduct() {
@@ -1028,7 +998,9 @@
     /* =====================================
        CATEGORIES TABLE
 
-       Category management API unconfirmed.
+       GET /categories/
+
+       Category CRUD is not confirmed.
     ===================================== */
 
     async function loadCategoriesTable() {
@@ -1037,7 +1009,7 @@
         if (!body) return;
 
         try {
-            const list = unwrap(await Admin.getCategories());
+            const list = await loadCategories();
 
             body.innerHTML = list.length
                 ? list.map(category => `
@@ -1066,90 +1038,25 @@
                                 "—"
                             ))}
                         </td>
-
-                        <td>
-                            <button
-                                class="table-action"
-                                type="button"
-                                data-edit-category="${escapeHTML(
-                                    getId(category)
-                                )}"
-                                aria-label="Edit category">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                        </td>
                     </tr>
                 `).join("")
                 : `
                     <tr>
-                        <td colspan="4" class="table-empty">
+                        <td colspan="3" class="table-empty">
                             No categories found.
                         </td>
                     </tr>
                 `;
 
-            window._adminCategories = list;
-
         } catch (error) {
             body.innerHTML = `
                 <tr>
-                    <td colspan="4" class="table-empty">
+                    <td colspan="3" class="table-empty">
                         ${escapeHTML(error.message)}
                     </td>
                 </tr>
             `;
         }
-    }
-
-
-    /* =====================================
-       ADD CATEGORY
-    ===================================== */
-
-    function initCategoryForm() {
-        const panel = $("#categoryFormPanel");
-        const form = $("#categoryForm");
-
-        $("#showCategoryForm")?.addEventListener("click", () => {
-            if (panel) panel.hidden = false;
-            $("#categoryName")?.focus();
-        });
-
-        $("#cancelCategoryForm")?.addEventListener("click", () => {
-            if (panel) panel.hidden = true;
-            form?.reset();
-        });
-
-        form?.addEventListener("submit", async event => {
-            event.preventDefault();
-
-            const button = $('button[type="submit"]', form);
-            const feedback = $("#categoryFeedback");
-
-            setBusy(button, true, "Saving...");
-
-            try {
-                await Admin.addCategory({
-                    name: $("#categoryName").value.trim(),
-                    description: $("#categoryDescription").value.trim()
-                });
-
-                form.reset();
-
-                if (panel) panel.hidden = true;
-
-                await loadCategoriesTable();
-
-            } catch (error) {
-                setFeedback(
-                    feedback,
-                    error.message || "Could not save category.",
-                    "error"
-                );
-            } finally {
-                setBusy(button, false);
-            }
-        });
     }
 
 
@@ -1422,7 +1329,7 @@
     /* =====================================
        ORDER DETAILS
 
-       Uses the confirmed admin orders list.
+       Uses confirmed admin orders list.
        No separate detail endpoint assumed.
     ===================================== */
 
@@ -1809,32 +1716,20 @@
     /* =====================================
        SALES
 
-       Dashboard provides total_sales and
-       total_orders only.
+       Dashboard provides:
+       total_sales
+       total_orders
     ===================================== */
 
     async function loadSales() {
-        if (!$("#salesChart")) return;
-
         try {
             const data = await Admin.getDashboard();
 
             const stats = data?.data || data || {};
 
             const values = [
-                [
-                    "gross",
-                    first(
-                        stats.total_sales,
-                        stats.total_revenue,
-                        stats.revenue,
-                        stats.sales_total
-                    )
-                ],
-                [
-                    "orders",
-                    stats.total_orders
-                ]
+                ["gross", stats.total_sales],
+                ["orders", stats.total_orders]
             ];
 
             values.forEach(([key, value]) => {
@@ -1897,6 +1792,7 @@
     ===================================== */
 
     function initPageEvents() {
+
         $("#productSearch")?.addEventListener(
             "input",
             renderProducts
@@ -1963,61 +1859,6 @@
                 }
             }
         );
-
-
-        /* EDIT CATEGORY */
-
-        $("#adminCategoriesTable")?.addEventListener(
-            "click",
-            async event => {
-                const button = event.target.closest(
-                    "[data-edit-category]"
-                );
-
-                if (!button) return;
-
-                const category = (
-                    window._adminCategories || []
-                ).find(
-                    item =>
-                        String(getId(item)) ===
-                        String(button.dataset.editCategory)
-                );
-
-                if (!category) return;
-
-                const name = window.prompt(
-                    "Category name:",
-                    category.name || ""
-                );
-
-                if (name === null || !name.trim()) return;
-
-                const description = window.prompt(
-                    "Category description:",
-                    category.description || ""
-                );
-
-                if (description === null) return;
-
-                try {
-                    await Admin.updateCategory(
-                        getId(category),
-                        {
-                            name: name.trim(),
-                            description: description.trim()
-                        }
-                    );
-
-                    await loadCategoriesTable();
-
-                } catch (error) {
-                    window.alert(
-                        error.message || "Could not update category."
-                    );
-                }
-            }
-        );
     }
 
 
@@ -2028,11 +1869,12 @@
     document.addEventListener(
         "DOMContentLoaded",
         async () => {
+
             initSidebar();
             initSharedUI();
             initLogin();
 
-            // The login page does not need admin-page access checks.
+            // Login page does not need admin access checks.
             if ($("#adminLoginForm")) return;
 
             if (!await adminAccess()) return;
@@ -2050,7 +1892,6 @@
             }
 
             if (page === "categories") {
-                initCategoryForm();
                 await loadCategoriesTable();
             }
 
