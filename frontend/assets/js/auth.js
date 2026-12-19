@@ -12,21 +12,14 @@ const Auth = (() => {
     ===================================== */
 
     function saveUser(user) {
-
-        localStorage.setItem(
-            USER_KEY,
-            JSON.stringify(user)
-        );
-
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
     }
 
     function getUser() {
 
         const user = localStorage.getItem(USER_KEY);
 
-        if (!user) {
-            return null;
-        }
+        if (!user) return null;
 
         try {
             return JSON.parse(user);
@@ -34,7 +27,6 @@ const Auth = (() => {
             localStorage.removeItem(USER_KEY);
             return null;
         }
-
     }
 
     function clearUser() {
@@ -42,8 +34,8 @@ const Auth = (() => {
     }
 
     /* =====================================
-       CUSTOMER REGISTRATION
-       POST /api/v1/auth/register/
+       REGISTRATION
+       POST /accounts/register/
     ===================================== */
 
     async function register(customerData) {
@@ -51,14 +43,18 @@ const Auth = (() => {
         try {
 
             const response = await API.post(
-                "/auth/register/",
-                customerData
+                "/accounts/register/",
+                {
+                    username: customerData.username,
+                    email: customerData.email,
+                    password: customerData.password
+                }
             );
 
             return {
                 success: true,
                 data: response,
-                message: "Registration successful."
+                message: "Your account has been created successfully."
             };
 
         } catch (error) {
@@ -70,32 +66,27 @@ const Auth = (() => {
             };
 
         }
-
     }
 
     /* =====================================
-       CUSTOMER LOGIN
-       POST /api/v1/auth/login/
+       LOGIN
+       POST /token/
     ===================================== */
 
-    async function login(email, password) {
+    async function login(username, password) {
 
         try {
 
             const response = await API.post(
-                "/auth/login/",
+                "/token/",
                 {
-                    email: email,
-                    password: password
+                    username,
+                    password
                 }
             );
 
-            if (!response.access || !response.refresh || !response.user) {
-
-                throw new Error(
-                    "Invalid login response from server."
-                );
-
+            if (!response.access || !response.refresh) {
+                throw new Error("Invalid authentication response.");
             }
 
             API.saveTokens(
@@ -103,11 +94,13 @@ const Auth = (() => {
                 response.refresh
             );
 
-            saveUser(response.user);
+            const user = { username };
+
+            saveUser(user);
 
             return {
                 success: true,
-                user: response.user,
+                user,
                 message: "Login successful."
             };
 
@@ -120,76 +113,19 @@ const Auth = (() => {
             };
 
         }
-
     }
 
     /* =====================================
-       CUSTOMER LOGOUT
-       POST /api/v1/auth/logout/
+       LOGOUT
+       No backend logout endpoint exists.
     ===================================== */
 
-    async function logout() {
+    function logout() {
 
-        const refresh = API.getRefreshToken();
+        API.clearTokens();
+        clearUser();
 
-        try {
-
-            if (refresh) {
-
-                await API.post(
-                    "/auth/logout/",
-                    {
-                        refresh: refresh
-                    }
-                );
-
-            }
-
-        } catch (error) {
-
-            console.error(
-                "Server logout request failed:",
-                error.message
-            );
-
-        } finally {
-
-            API.clearTokens();
-            clearUser();
-
-            window.location.href = "login.html";
-
-        }
-
-    }
-
-    /* =====================================
-       GET CUSTOMER PROFILE
-       GET /api/v1/auth/me
-    ===================================== */
-
-    async function getProfile() {
-
-        try {
-
-            const user = await API.get("/auth/me/");
-
-            saveUser(user);
-
-            return {
-                success: true,
-                user: user
-            };
-
-        } catch (error) {
-
-            return {
-                success: false,
-                message: error.message
-            };
-
-        }
-
+        window.location.href = "login.html";
     }
 
     /* =====================================
@@ -211,15 +147,13 @@ const Auth = (() => {
             window.location.href = "login.html";
 
             return false;
-
         }
 
         return true;
-
     }
 
     /* =====================================
-       SESSION EXPIRY EVENT
+       SESSION EXPIRY
     ===================================== */
 
     window.addEventListener(
@@ -235,7 +169,7 @@ const Auth = (() => {
     );
 
     /* =====================================
-       PUBLIC AUTH METHODS
+       PUBLIC METHODS
     ===================================== */
 
     return {
@@ -244,7 +178,6 @@ const Auth = (() => {
         login,
         logout,
 
-        getProfile,
         getUser,
 
         isLoggedIn,
