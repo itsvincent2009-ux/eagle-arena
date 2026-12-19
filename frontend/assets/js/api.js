@@ -4,6 +4,7 @@
 ========================================= */
 
 const API = (() => {
+    "use strict";
 
     const BASE_URL = window.EAGLE_ARENA_CONFIG.API_BASE_URL;
 
@@ -17,28 +18,48 @@ const API = (() => {
     ===================================== */
 
     function getAccessToken() {
-        return localStorage.getItem(ACCESS_TOKEN_KEY);
+        return (
+            sessionStorage.getItem(ACCESS_TOKEN_KEY) ||
+            localStorage.getItem(ACCESS_TOKEN_KEY)
+        );
     }
 
     function getRefreshToken() {
-        return localStorage.getItem(REFRESH_TOKEN_KEY);
+        return (
+            sessionStorage.getItem(REFRESH_TOKEN_KEY) ||
+            localStorage.getItem(REFRESH_TOKEN_KEY)
+        );
     }
 
-    function saveTokens(access, refresh) {
+    function isRemembered() {
+        return Boolean(
+            localStorage.getItem(REFRESH_TOKEN_KEY)
+        );
+    }
+
+    function saveTokens(access, refresh, remember = true) {
+
+        const storage = remember ? localStorage : sessionStorage;
+        const otherStorage = remember ? sessionStorage : localStorage;
+
+        otherStorage.removeItem(ACCESS_TOKEN_KEY);
+        otherStorage.removeItem(REFRESH_TOKEN_KEY);
 
         if (access) {
-            localStorage.setItem(ACCESS_TOKEN_KEY, access);
+            storage.setItem(ACCESS_TOKEN_KEY, access);
         }
 
         if (refresh) {
-            localStorage.setItem(REFRESH_TOKEN_KEY, refresh);
+            storage.setItem(REFRESH_TOKEN_KEY, refresh);
         }
-
     }
 
     function clearTokens() {
         localStorage.removeItem(ACCESS_TOKEN_KEY);
         localStorage.removeItem(REFRESH_TOKEN_KEY);
+
+        sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+        sessionStorage.removeItem(REFRESH_TOKEN_KEY);
     }
 
     /* =====================================
@@ -61,10 +82,16 @@ const API = (() => {
 
             const message =
                 typeof data === "object" && data !== null
-                    ? data.detail || data.message || "Request failed."
+                    ? data.detail ||
+                      data.message ||
+                      "Request failed."
                     : data || "Request failed.";
 
-            const error = new Error(message);
+            const error = new Error(
+                typeof message === "string"
+                    ? message
+                    : JSON.stringify(message)
+            );
 
             error.status = response.status;
             error.data = data;
@@ -91,11 +118,12 @@ const API = (() => {
         try {
 
             const response = await fetch(
-               `${BASE_URL}/token/refresh/`,
+                `${BASE_URL}/token/refresh/`,
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
                     },
                     body: JSON.stringify({ refresh })
                 }
@@ -108,14 +136,17 @@ const API = (() => {
                 return false;
             }
 
-            saveTokens(data.access, data.refresh || null);
+            saveTokens(
+                data.access,
+                data.refresh || refresh,
+                isRemembered()
+            );
 
             return true;
 
         } catch (error) {
 
             clearTokens();
-
             return false;
         }
     }
@@ -154,9 +185,8 @@ const API = (() => {
         } catch (error) {
 
             throw new Error(
-    "Unable to connect to Eagle Arena's server. Please check your internet connection and try again."
-);
-
+                "Unable to connect to Eagle Arena's server. Please check your internet connection and try again."
+            );
         }
 
         if (
@@ -166,10 +196,12 @@ const API = (() => {
         ) {
 
             if (!refreshPromise) {
+
                 refreshPromise = refreshAccessToken()
                     .finally(() => {
                         refreshPromise = null;
                     });
+
             }
 
             const refreshed = await refreshPromise;
@@ -244,7 +276,6 @@ const API = (() => {
         put,
 
         delete: deleteRequest,
-
         upload,
 
         getAccessToken,
