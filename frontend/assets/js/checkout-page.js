@@ -1,15 +1,16 @@
 /* =========================================
    EAGLE ARENA — CHECKOUT PAGE
-   Three-step checkout
-   Contact → Delivery → Payment
+   Django REST API Integration
+   Three-Step Checkout
    Pay on Delivery
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
+
     "use strict";
 
     /* =====================================
-       ELEMENTS
+       1. ELEMENTS
     ===================================== */
 
     const panels = document.querySelectorAll(".checkout-panel");
@@ -33,59 +34,91 @@ document.addEventListener("DOMContentLoaded", () => {
     let orderSubmitting = false;
     let cartLoaded = false;
 
-    const STANDARD_DELIVERY_FEE = 0;
-
 
     /* =====================================
-       HELPERS
+       2. FORMAT NAIRA
     ===================================== */
 
-    function $(selector) {
-        return document.querySelector(selector);
-    }
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        }[char]));
-    }
-
     function formatMoney(amount) {
+
         return new Intl.NumberFormat("en-NG", {
             style: "currency",
             currency: "NGN",
             minimumFractionDigits: 2
         }).format(Number(amount) || 0);
-    }
 
-    function showMessage(message) {
-        window.alert(message);
     }
 
 
     /* =====================================
-       THREE-STEP NAVIGATION
+       3. ESCAPE HTML
+    ===================================== */
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+
+    }
+
+
+    /* =====================================
+       4. SAFE IMAGE URL
+    ===================================== */
+
+    function getSafeImageURL(item) {
+
+        const image =
+            item.image ||
+            item.image_url ||
+            item.product?.images?.find(image => image.is_primary)?.image ||
+            item.product?.images?.[0]?.image ||
+            "";
+
+        if (!image) return "";
+
+        try {
+
+            const url = new URL(image, window.location.href);
+
+            if (!["http:", "https:"].includes(url.protocol)) {
+                return "";
+            }
+
+            return url.href;
+
+        } catch {
+
+            return "";
+
+        }
+
+    }
+
+
+    /* =====================================
+       5. THREE-STEP NAVIGATION
     ===================================== */
 
     function showStep(step) {
-        const selectedPanel = document.getElementById(`step${step}`);
 
-        if (!selectedPanel) {
-            console.error(`Checkout step ${step} was not found.`);
-            return;
-        }
+        const targetPanel = document.getElementById(`step${step}`);
+
+        if (!targetPanel) return;
 
         panels.forEach(panel => {
             panel.classList.remove("active");
         });
 
-        selectedPanel.classList.add("active");
+        targetPanel.classList.add("active");
 
         progressSteps.forEach((item, index) => {
+
             item.classList.remove("active", "completed");
 
             if (index + 1 < step) {
@@ -95,11 +128,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (index + 1 === step) {
                 item.classList.add("active");
             }
+
         });
 
         if (progressFill) {
-            progressFill.style.width =
-                `${((step - 1) / 2) * 100}%`;
+            progressFill.style.width = `${((step - 1) / 2) * 100}%`;
         }
 
         const descriptions = {
@@ -116,148 +149,129 @@ document.addEventListener("DOMContentLoaded", () => {
             top: 0,
             behavior: "smooth"
         });
+
     }
 
 
     /* =====================================
-       CONTACT FORM
+       6. CONTACT FORM
     ===================================== */
 
     contactForm?.addEventListener("submit", event => {
+
         event.preventDefault();
 
         if (!contactForm.reportValidity()) return;
 
         showStep(2);
+
     });
 
 
     /* =====================================
-       DELIVERY FORM
+       7. DELIVERY FORM
     ===================================== */
 
     deliveryForm?.addEventListener("submit", event => {
+
         event.preventDefault();
 
         if (!deliveryForm.reportValidity()) return;
 
         showStep(3);
+
     });
 
 
     /* =====================================
-       BACK BUTTONS
+       8. BACK BUTTONS
     ===================================== */
 
     document.querySelectorAll("[data-back]").forEach(button => {
+
         button.addEventListener("click", () => {
+
             const step = Number(button.dataset.back);
 
             if (step >= 1 && step <= 3) {
                 showStep(step);
             }
+
         });
+
     });
 
 
     /* =====================================
-       DELIVERY METHOD
-
-       Backend currently supports standard
-       free delivery only.
-
-       Express delivery is not charged or
-       represented as a separate service.
+       9. DELIVERY METHOD
+       Standard delivery is free.
+       Express delivery is not supported.
     ===================================== */
 
-    function initializeDelivery() {
-        const options = document.querySelectorAll(".delivery-option");
+    document.querySelectorAll(".delivery-option").forEach(option => {
 
-        let standardOption = null;
+        const radio = option.querySelector('input[type="radio"]');
 
-        options.forEach(option => {
-            const radio = option.querySelector('input[type="radio"]');
+        if (!radio) return;
 
-            if (!radio) return;
+        const isExpress =
+            radio.value.toLowerCase() === "express";
 
-            const value = String(radio.value).toLowerCase();
+        if (isExpress) {
 
-            if (
-                value === "standard" ||
-                value === "free" ||
-                value === "free_delivery"
-            ) {
-                standardOption = option;
-            }
+            radio.checked = false;
+            radio.disabled = true;
 
-            if (value === "express") {
-                radio.disabled = true;
-                option.classList.remove("selected");
-            }
-        });
+            option.classList.remove("selected");
 
-        if (standardOption) {
-            const radio = standardOption.querySelector('input[type="radio"]');
+            return;
 
-            radio.checked = true;
-            standardOption.classList.add("selected");
         }
 
-        options.forEach(option => {
-            option.addEventListener("click", () => {
-                const radio = option.querySelector('input[type="radio"]');
+        radio.checked = true;
+        option.classList.add("selected");
 
-                if (!radio || radio.disabled) return;
+        option.addEventListener("click", () => {
 
-                const value = String(radio.value).toLowerCase();
+            if (radio.disabled) return;
 
-                if (value === "express") return;
-
-                options.forEach(item => {
-                    item.classList.remove("selected");
-                });
-
-                option.classList.add("selected");
-                radio.checked = true;
-
-                updateTotals();
+            document.querySelectorAll(".delivery-option").forEach(item => {
+                item.classList.remove("selected");
             });
+
+            option.classList.add("selected");
+            radio.checked = true;
+
+            updateTotals();
+
         });
-    }
+
+    });
 
 
     /* =====================================
-       PAYMENT METHOD
-
-       Pay on Delivery only.
+       10. PAYMENT METHOD
     ===================================== */
 
-    function initializePayment() {
-        const paymentOptions = document.querySelectorAll(".payment-option");
+    const paymentInput = document.querySelector(
+        'input[name="paymentMethod"][value="cash_on_delivery"]'
+    );
 
-        const paymentInput = document.querySelector(
-            'input[name="paymentMethod"][value="cash_on_delivery"]'
-        );
-
-        if (!paymentInput) return;
+    if (paymentInput) {
 
         paymentInput.checked = true;
 
-        paymentOptions.forEach(option => {
-            option.classList.remove("selected");
-        });
-
         paymentInput.closest(".payment-option")?.classList.add("selected");
+
     }
 
 
     /* =====================================
-       ORDER TOTALS
-
-       Standard delivery is free.
+       11. ORDER TOTALS
     ===================================== */
 
     function updateTotals() {
+
         if (subtotalElement) {
             subtotalElement.textContent = formatMoney(cartSubtotal);
         }
@@ -267,28 +281,53 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (totalElement) {
-            totalElement.textContent = formatMoney(
-                cartSubtotal + STANDARD_DELIVERY_FEE
-            );
+            totalElement.textContent = formatMoney(cartSubtotal);
         }
+
     }
 
 
     /* =====================================
-       LOAD CART
+       12. CART EMPTY MESSAGE
+    ===================================== */
 
-       GET /cart/
+    function showCartMessage(message) {
+
+        if (!checkoutItems) return;
+
+        checkoutItems.innerHTML = `
+            <div class="empty-cart-message">
+                <p>${escapeHTML(message)}</p>
+            </div>
+        `;
+
+    }
+
+
+    /* =====================================
+       13. LOAD CART
     ===================================== */
 
     async function loadCheckoutCart() {
+
         if (!checkoutItems) return;
 
+        cartLoaded = false;
+        cartSubtotal = 0;
+
+        updateTotals();
+
         try {
+
             if (
                 typeof Cart === "undefined" ||
                 typeof Cart.getCart !== "function"
             ) {
-                throw new Error("Cart service is unavailable.");
+
+                showCartMessage("Cart service is unavailable. Please refresh the page.");
+
+                return;
+
             }
 
             const response = await Cart.getCart();
@@ -298,57 +337,76 @@ document.addEventListener("DOMContentLoaded", () => {
                 : [];
 
             if (!items.length) {
-                cartSubtotal = 0;
-                cartLoaded = false;
 
-                checkoutItems.innerHTML = `
-                    <div class="empty-cart-message">
-                        <p>Your cart is currently empty.</p>
-                    </div>
-                `;
+                showCartMessage("Your cart is currently empty.");
 
-                updateTotals();
                 return;
+
             }
 
-            cartSubtotal = 0;
+            /*
+             * Use the backend cart total as the
+             * authoritative subtotal.
+             */
+
+            const backendTotal = Number(response.total_price);
+
+            cartSubtotal = Number.isFinite(backendTotal)
+                ? backendTotal
+                : 0;
+
+            /*
+             * Render individual cart items.
+             */
 
             checkoutItems.innerHTML = items.map(item => {
-                const name = item.product_name ||
-                    item.product?.name ||
+
+                const name = escapeHTML(
+                    item.product_name ||
                     item.name ||
-                    "Product";
+                    "Product"
+                );
 
                 const quantity = Math.max(
                     1,
                     Number(item.quantity) || 1
                 );
 
-                const price = Number(item.price) ||
-                    Number(item.product?.price) ||
-                    0;
+                const itemSubtotal = Number(item.subtotal);
 
-                const image = item.image ||
-                    item.image_url ||
-                    item.product?.images?.[0]?.image ||
-                    "";
+                const unitPrice = Number(item.price);
 
-                const itemTotal = price * quantity;
+                const itemTotal = Number.isFinite(itemSubtotal)
+                    ? itemSubtotal
+                    : (
+                        Number.isFinite(unitPrice)
+                            ? unitPrice * quantity
+                            : 0
+                    );
 
-                cartSubtotal += itemTotal;
+                const imageURL = getSafeImageURL(item);
 
                 return `
                     <div class="summary-product">
 
-                        <img
-                            src="${escapeHTML(image)}"
-                            alt="${escapeHTML(name)}"
-                            onerror="this.style.display='none'"
-                        >
+                        ${
+                            imageURL
+                                ? `
+                                    <img
+                                        src="${escapeHTML(imageURL)}"
+                                        alt="${name}"
+                                        onerror="this.style.display='none'"
+                                    >
+                                `
+                                : ""
+                        }
 
                         <div class="summary-product-info">
-                            <h4>${escapeHTML(name)}</h4>
+
+                            <h4>${name}</h4>
+
                             <p>Quantity: ${quantity}</p>
+
                         </div>
 
                         <span class="summary-product-price">
@@ -357,136 +415,87 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     </div>
                 `;
+
             }).join("");
+
+            /*
+             * If the backend did not provide a valid
+             * total_price, calculate from item subtotals.
+             */
+
+            if (!Number.isFinite(backendTotal)) {
+
+                cartSubtotal = items.reduce((total, item) => {
+
+                    const quantity = Math.max(
+                        1,
+                        Number(item.quantity) || 1
+                    );
+
+                    const subtotal = Number(item.subtotal);
+
+                    if (Number.isFinite(subtotal)) {
+                        return total + subtotal;
+                    }
+
+                    const price = Number(item.price);
+
+                    return total + (
+                        Number.isFinite(price)
+                            ? price * quantity
+                            : 0
+                    );
+
+                }, 0);
+
+            }
 
             cartLoaded = cartSubtotal > 0;
 
             updateTotals();
 
         } catch (error) {
+
             console.error("Checkout cart error:", error);
 
-            cartLoaded = false;
-            cartSubtotal = 0;
+            showCartMessage(
+                "Unable to load your cart. Please refresh and try again."
+            );
 
-            checkoutItems.innerHTML = `
-                <div class="empty-cart-message">
-                    <p>Unable to load your cart. Please try again.</p>
-                </div>
-            `;
-
-            updateTotals();
         }
+
     }
 
 
     /* =====================================
-       PLACE ORDER
-
-       POST /orders/checkout/
-
-       Accepted fields:
-       - full_name
-       - phone
-       - address
-
-       Payment:
-       Pay on Delivery.
+       14. VALIDATE CHECKOUT INFORMATION
     ===================================== */
 
-    paymentForm?.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        if (orderSubmitting) return;
-
-        if (!paymentForm.reportValidity()) return;
-
-        if (!contactForm?.reportValidity()) {
-            showStep(1);
-            return;
-        }
-
-        if (!deliveryForm?.reportValidity()) {
-            showStep(2);
-            return;
-        }
-
-        /* CHECK CHECKOUT SERVICE */
-
-        if (
-            typeof Checkout === "undefined" ||
-            typeof Checkout.createOrder !== "function"
-        ) {
-            showMessage(
-                "Checkout service is unavailable. Please refresh the page."
-            );
-
-            return;
-        }
-
-        /* CHECK AUTHENTICATION */
-
-        if (
-            typeof API === "undefined" ||
-            !API.isAuthenticated()
-        ) {
-            showMessage(
-                "Please log in before placing your order."
-            );
-
-            window.location.href = "login.html";
-            return;
-        }
-
-        /* CHECK CART */
-
-        if (!cartLoaded || cartSubtotal <= 0) {
-            showMessage(
-                "Your cart is empty or could not be loaded. Please check your cart."
-            );
-
-            return;
-        }
-
-        /* CHECK PAYMENT METHOD */
-
-        const selectedPayment = document.querySelector(
-            'input[name="paymentMethod"]:checked'
-        );
-
-        if (
-            !selectedPayment ||
-            selectedPayment.value !== "cash_on_delivery"
-        ) {
-            showMessage("Please select Pay on Delivery.");
-            return;
-        }
-
-        /* COLLECT CUSTOMER DETAILS */
+    function getOrderData() {
 
         const firstName =
-            $("#firstName")?.value.trim() || "";
+            document.getElementById("firstName")?.value.trim() || "";
 
         const lastName =
-            $("#lastName")?.value.trim() || "";
+            document.getElementById("lastName")?.value.trim() || "";
 
         const phone =
-            $("#phone")?.value.trim() || "";
+            document.getElementById("phone")?.value.trim() || "";
 
         const address =
-            $("#address")?.value.trim() || "";
+            document.getElementById("address")?.value.trim() || "";
 
         const city =
-            $("#city")?.value.trim() || "";
+            document.getElementById("city")?.value.trim() || "";
 
         const state =
-            $("#state")?.value.trim() || "";
+            document.getElementById("state")?.value.trim() || "";
 
         const postalCode =
-            $("#postalCode")?.value.trim() || "";
+            document.getElementById("postalCode")?.value.trim() || "";
 
         const country =
-            $("#country")?.value.trim() || "";
+            document.getElementById("country")?.value.trim() || "";
 
         const fullName = `${firstName} ${lastName}`.trim();
 
@@ -498,41 +507,136 @@ document.addEventListener("DOMContentLoaded", () => {
             country
         ].filter(Boolean).join(", ");
 
-        if (!fullName || !phone || !fullAddress) {
-            showMessage(
-                "Please complete your contact and delivery information."
-            );
-
-            return;
-        }
-
-        /* BACKEND ACCEPTS ONLY THESE THREE FIELDS */
-
-        const orderData = {
+        return {
             full_name: fullName,
             phone,
             address: fullAddress
         };
 
-        /* PREVENT DUPLICATE SUBMISSIONS */
+    }
+
+
+    /* =====================================
+       15. PLACE ORDER
+    ===================================== */
+
+    paymentForm?.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (orderSubmitting) return;
+
+        if (!paymentForm.reportValidity()) return;
+
+        if (!contactForm?.reportValidity()) {
+
+            showStep(1);
+
+            return;
+
+        }
+
+        if (!deliveryForm?.reportValidity()) {
+
+            showStep(2);
+
+            return;
+
+        }
+
+        /* Validate checkout service */
+
+        if (
+            typeof Checkout === "undefined" ||
+            typeof Checkout.createOrder !== "function"
+        ) {
+
+            alert("Checkout service is unavailable. Please refresh the page.");
+
+            return;
+
+        }
+
+        /* Validate authentication */
+
+        if (
+            typeof API === "undefined" ||
+            typeof API.isAuthenticated !== "function" ||
+            !API.isAuthenticated()
+        ) {
+
+            alert("Please log in before placing your order.");
+
+            window.location.href = "login.html";
+
+            return;
+
+        }
+
+        /* Validate cart */
+
+        if (!cartLoaded || cartSubtotal <= 0) {
+
+            alert("Your cart is empty or could not be loaded. Please check your cart.");
+
+            return;
+
+        }
+
+        /* Validate payment method */
+
+        const selectedPayment = document.querySelector(
+            'input[name="paymentMethod"]:checked'
+        );
+
+        if (
+            !selectedPayment ||
+            selectedPayment.value !== "cash_on_delivery"
+        ) {
+
+            alert("Please select Pay on Delivery.");
+
+            return;
+
+        }
+
+        /* Collect order information */
+
+        const orderData = getOrderData();
+
+        if (
+            !orderData.full_name ||
+            !orderData.phone ||
+            !orderData.address
+        ) {
+
+            alert("Please complete your contact and delivery information.");
+
+            return;
+
+        }
+
+        /* Prevent duplicate submissions */
 
         orderSubmitting = true;
 
         if (placeOrderBtn) {
+
             placeOrderBtn.disabled = true;
             placeOrderBtn.textContent = "Placing your order...";
+
         }
 
         try {
+
             const response = await Checkout.createOrder(orderData);
 
-            if (
-                !response ||
-                typeof response.id === "undefined"
-            ) {
+            if (!response || !response.id) {
+
                 throw new Error(
                     "The server did not return a valid order confirmation."
                 );
+
             }
 
             const orderTotal = Number(response.total_amount || 0);
@@ -548,24 +652,18 @@ Status: ${response.status || "pending"}
 
 Payment: Pay on Delivery
 
-Your order has been submitted successfully.
+Your cart has been cleared.
             `;
 
-            showMessage(confirmation);
-
-            /*
-             * The backend automatically clears the
-             * cart after successful order creation.
-             *
-             * Do not clear it before confirmation.
-             */
+            alert(confirmation);
 
             window.location.href = "orders.html";
 
         } catch (error) {
+
             console.error("Order submission error:", error);
 
-            showMessage(
+            alert(
                 error.message ||
                 "Unable to place your order. Please try again."
             );
@@ -573,21 +671,21 @@ Your order has been submitted successfully.
             orderSubmitting = false;
 
             if (placeOrderBtn) {
+
                 placeOrderBtn.disabled = false;
                 placeOrderBtn.textContent = "Place Order";
+
             }
+
         }
+
     });
 
 
     /* =====================================
-       INITIALIZE CHECKOUT
+       16. INITIALIZE CHECKOUT
     ===================================== */
 
-    initializeDelivery();
-    initializePayment();
-
-    updateTotals();
     showStep(1);
 
     loadCheckoutCart();
