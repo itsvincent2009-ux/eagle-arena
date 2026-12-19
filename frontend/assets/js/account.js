@@ -1,6 +1,6 @@
 /* =========================================
    EAGLE ARENA — CUSTOMER ACCOUNT
-   Customer Dashboard Functionality
+   Django REST API + SimpleJWT
 ========================================= */
 
 const Account = (() => {
@@ -9,24 +9,37 @@ const Account = (() => {
     let originalProfile = {};
     let initialized = false;
 
-
     /* =====================================
-       HELPER: SHOW MESSAGE
+       MESSAGES
     ===================================== */
 
     function showMessage(message, type = "info") {
 
-        if (typeof Utils !== "undefined" &&
-            typeof Utils.showToast === "function") {
-
+        if (
+            typeof Utils !== "undefined" &&
+            typeof Utils.showToast === "function"
+        ) {
             Utils.showToast(message, type);
-
         } else {
             console.log(message);
         }
 
     }
 
+    function showProfileMessage(message, type = "info") {
+
+        const profileMessage = document.getElementById("profileMessage");
+
+        if (!profileMessage) {
+            showMessage(message, type);
+            return;
+        }
+
+        profileMessage.textContent = message;
+        profileMessage.className = "form-message";
+        profileMessage.classList.add(type);
+
+    }
 
     /* =====================================
        DISPLAY CUSTOMER INFORMATION
@@ -38,60 +51,46 @@ const Account = (() => {
 
         currentUser = user;
 
-        const name = user.name || "Customer";
+        const name = user.name || user.username || "Customer";
         const email = user.email || "";
         const phone = user.phone || "";
 
-        // Sidebar and welcome name
+        // Sidebar and welcome information
         document.querySelectorAll("[data-user-name]").forEach(element => {
             element.textContent = name;
         });
 
-        // Sidebar email
         document.querySelectorAll("[data-user-email]").forEach(element => {
-            element.textContent = email;
+            element.textContent = email || "Email not available";
         });
-
 
         // Overview information
         const overviewName = document.getElementById("overviewName");
         const overviewEmail = document.getElementById("overviewEmail");
         const overviewPhone = document.getElementById("overviewPhone");
 
-        if (overviewName) {
-            overviewName.textContent = name;
-        }
+        if (overviewName) overviewName.textContent = name;
 
         if (overviewEmail) {
-            overviewEmail.textContent = email;
+            overviewEmail.textContent = email || "Not provided";
         }
 
         if (overviewPhone) {
             overviewPhone.textContent = phone || "Not provided";
         }
 
-
-        // Profile form fields
+        // Profile form
         const fullNameInput = document.getElementById("fullName");
         const emailInput = document.getElementById("profileEmail");
         const phoneInput = document.getElementById("profilePhone");
 
-        if (fullNameInput) {
-            fullNameInput.value = name;
-        }
-
-        if (emailInput) {
-            emailInput.value = email;
-        }
-
-        if (phoneInput) {
-            phoneInput.value = phone;
-        }
+        if (fullNameInput) fullNameInput.value = name;
+        if (emailInput) emailInput.value = email;
+        if (phoneInput) phoneInput.value = phone;
 
         saveOriginalProfile();
 
     }
-
 
     /* =====================================
        SAVE ORIGINAL PROFILE VALUES
@@ -100,48 +99,31 @@ const Account = (() => {
     function saveOriginalProfile() {
 
         originalProfile = {
+
             fullName: document.getElementById("fullName")?.value || "",
             email: document.getElementById("profileEmail")?.value || "",
             phone: document.getElementById("profilePhone")?.value || ""
+
         };
 
     }
 
-
     /* =====================================
-       LOAD CUSTOMER PROFILE
+       LOAD CUSTOMER INFORMATION
+       Uses Auth.getUser()
+       No profile endpoint exists yet.
     ===================================== */
 
     async function loadProfile() {
 
-        if (!Auth.requireLogin()) {
-            return null;
-        }
+        if (!Auth.requireLogin()) return null;
 
-        try {
+        const user = Auth.getUser();
 
-            const result = await Auth.getProfile();
-
-            if (!result || !result.success) {
-
-                showMessage(
-                    result?.message || "Unable to load your profile.",
-                    "error"
-                );
-
-                return null;
-            }
-
-            displayProfile(result.user);
-
-            return result.user;
-
-        } catch (error) {
-
-            console.error("Account profile error:", error);
+        if (!user) {
 
             showMessage(
-                "Unable to load your account information.",
+                "Unable to retrieve your account information. Please log in again.",
                 "error"
             );
 
@@ -149,28 +131,24 @@ const Account = (() => {
 
         }
 
+        displayProfile(user);
+
+        return user;
+
     }
 
-
     /* =====================================
-       ACCOUNT SECTION NAVIGATION
+       ACCOUNT NAVIGATION
     ===================================== */
 
     function initializeNavigation() {
 
-        const navigationButtons = document.querySelectorAll(
-            "[data-section]"
-        );
-
-        const targetButtons = document.querySelectorAll(
-            "[data-target]"
-        );
+        const navigationButtons = document.querySelectorAll("[data-section]");
+        const targetButtons = document.querySelectorAll("[data-target]");
 
         function showSection(sectionName) {
 
-            const sections = document.querySelectorAll(
-                ".account-section"
-            );
+            const sections = document.querySelectorAll(".account-section");
 
             const navigationLinks = document.querySelectorAll(
                 ".account-nav-link[data-section]"
@@ -180,15 +158,12 @@ const Account = (() => {
 
             if (!targetSection) return;
 
-            // Hide all sections
             sections.forEach(section => {
                 section.classList.remove("active");
             });
 
-            // Show selected section
             targetSection.classList.add("active");
 
-            // Update active navigation link
             navigationLinks.forEach(button => {
 
                 button.classList.toggle(
@@ -200,35 +175,27 @@ const Account = (() => {
 
         }
 
-
-        // Sidebar navigation
         navigationButtons.forEach(button => {
 
             button.addEventListener("click", () => {
-
                 showSection(button.dataset.section);
-
             });
 
         });
 
-
-        // Dashboard shortcut buttons
         targetButtons.forEach(button => {
 
             button.addEventListener("click", () => {
-
                 showSection(button.dataset.target);
-
             });
 
         });
 
     }
 
-
     /* =====================================
-       PROFILE EDIT MODE
+       PROFILE EDITING
+       Backend update endpoint unavailable.
     ===================================== */
 
     function initializeProfileEditing() {
@@ -243,8 +210,6 @@ const Account = (() => {
         const saveButton = document.getElementById("saveProfileButton");
         const cancelButton = document.getElementById("cancelProfileButton");
 
-        const profileMessage = document.getElementById("profileMessage");
-
         if (
             !profileForm ||
             !fullNameInput ||
@@ -257,35 +222,29 @@ const Account = (() => {
             return;
         }
 
-
         const inputs = [
             fullNameInput,
             emailInput,
             phoneInput
         ];
 
+        // Keep profile fields read-only until backend support exists.
+        inputs.forEach(input => {
+            input.disabled = true;
+        });
 
-        // Enable profile editing
+        saveButton.hidden = true;
+        cancelButton.hidden = true;
+
         editButton.addEventListener("click", () => {
 
-            inputs.forEach(input => {
-                input.disabled = false;
-            });
-
-            editButton.hidden = true;
-            saveButton.hidden = false;
-            cancelButton.hidden = false;
-
-            if (profileMessage) {
-                profileMessage.textContent = "";
-            }
-
-            fullNameInput.focus();
+            showProfileMessage(
+                "Profile editing is not available yet because the backend does not currently support profile updates.",
+                "info"
+            );
 
         });
 
-
-        // Cancel profile editing
         cancelButton.addEventListener("click", () => {
 
             restoreOriginalProfile();
@@ -298,64 +257,22 @@ const Account = (() => {
             saveButton.hidden = true;
             cancelButton.hidden = true;
 
-            if (profileMessage) {
-                profileMessage.textContent = "";
-            }
+            showProfileMessage("", "info");
 
         });
 
-
-        // Handle profile submission
         profileForm.addEventListener("submit", event => {
 
             event.preventDefault();
 
-            const fullName = fullNameInput.value.trim();
-            const email = emailInput.value.trim();
-            const phone = phoneInput.value.trim();
-
-
-            // Basic validation
-            if (!fullName || !email) {
-
-                showProfileMessage(
-                    "Please enter your full name and email address.",
-                    "error"
-                );
-
-                return;
-            }
-
-
-            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-            if (!emailPattern.test(email)) {
-
-                showProfileMessage(
-                    "Please enter a valid email address.",
-                    "error"
-                );
-
-                return;
-            }
-
-
-            /*
-                Backend profile update is not connected yet.
-
-                Do not pretend that the information has been saved.
-                The actual update will use the backend API later.
-            */
-
             showProfileMessage(
-                "Profile updates will be available when the backend is connected.",
+                "Profile updates are not available yet. Your existing account information has not been changed.",
                 "info"
             );
 
         });
 
     }
-
 
     /* =====================================
        RESTORE ORIGINAL PROFILE
@@ -381,48 +298,21 @@ const Account = (() => {
 
     }
 
-
     /* =====================================
-       PROFILE MESSAGE
-    ===================================== */
-
-    function showProfileMessage(message, type = "info") {
-
-        const profileMessage = document.getElementById("profileMessage");
-
-        if (!profileMessage) {
-            showMessage(message, type);
-            return;
-        }
-
-        profileMessage.textContent = message;
-
-        profileMessage.className = "form-message";
-
-        profileMessage.classList.add(type);
-
-    }
-
-
-    /* =====================================
-       LOGOUT BUTTONS
+       LOGOUT
     ===================================== */
 
     function initializeLogoutButtons() {
 
-        const logoutButtons = document.querySelectorAll(
-            "[data-logout]"
-        );
+        const logoutButtons = document.querySelectorAll("[data-logout]");
 
         logoutButtons.forEach(button => {
 
-            if (button.dataset.logoutInitialized === "true") {
-                return;
-            }
+            if (button.dataset.logoutInitialized === "true") return;
 
             button.dataset.logoutInitialized = "true";
 
-            button.addEventListener("click", async event => {
+            button.addEventListener("click", event => {
 
                 event.preventDefault();
 
@@ -438,33 +328,13 @@ const Account = (() => {
                     button.textContent = "Logging out...";
                 }
 
-                try {
-
-                    await Auth.logout();
-
-                } catch (error) {
-
-                    console.error("Logout error:", error);
-
-                    button.disabled = false;
-
-                    if (buttonText) {
-                        buttonText.textContent = "Logout";
-                    }
-
-                    showMessage(
-                        "Unable to log out. Please try again.",
-                        "error"
-                    );
-
-                }
+                Auth.logout();
 
             });
 
         });
 
     }
-
 
     /* =====================================
        INITIALIZE ACCOUNT PAGE
@@ -474,9 +344,7 @@ const Account = (() => {
 
         if (initialized) return;
 
-        if (!Auth.requireLogin()) {
-            return;
-        }
+        if (!Auth.requireLogin()) return;
 
         initialized = true;
 
@@ -489,7 +357,6 @@ const Account = (() => {
         await loadProfile();
 
     }
-
 
     /* =====================================
        PUBLIC METHODS
