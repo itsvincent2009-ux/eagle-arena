@@ -31,6 +31,11 @@ class ProductSerializer(serializers.ModelSerializer):
             'images',
         ]
 
+class AdminProductImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductImage
+        fields = ['id', 'image', 'is_primary']
+
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category

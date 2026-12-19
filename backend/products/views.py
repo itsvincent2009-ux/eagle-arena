@@ -1,8 +1,15 @@
 from rest_framework import generics, filters
 from rest_framework.permissions import AllowAny, IsAdminUser
 from .models import Product, Category
-from .serializers import ProductSerializer, CategorySerializer
+from .serializers import (
+    ProductSerializer,
+    CategorySerializer,
+    AdminProductImageSerializer,
+)
 from rest_framework.pagination import PageNumberPagination
+from .models import ProductImage
+from rest_framework.parsers import MultiPartParser, FormParser
+from django.shortcuts import get_object_or_404
 
 class ProductPagination(PageNumberPagination):
     page_size = 10
@@ -62,3 +69,16 @@ class AdminCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
     permission_classes = [IsAdminUser]
+
+class AdminProductImageUploadView(generics.CreateAPIView):
+    queryset = ProductImage.objects.all()
+    serializer_class = AdminProductImageSerializer
+    permission_classes = [IsAdminUser]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def perform_create(self, serializer):
+        product = get_object_or_404(
+            Product,
+            pk=self.kwargs['product_id']
+        )
+        serializer.save(product=product)

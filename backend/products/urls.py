@@ -7,6 +7,7 @@ from .views import (
     AdminProductDetailView,
     AdminCategoryListCreateView,
     AdminCategoryDetailView,
+    AdminProductImageUploadView,
 )
 
 urlpatterns = [
@@ -24,5 +25,10 @@ urlpatterns = [
         'admin/categories/<int:pk>/',
         AdminCategoryDetailView.as_view(),
         name='admin-category-detail'
+    ),
+    path(
+        'admin/products/<int:product_id>/images/',
+        AdminProductImageUploadView.as_view(),
+        name='admin-product-image-upload'
     ),
 ]
