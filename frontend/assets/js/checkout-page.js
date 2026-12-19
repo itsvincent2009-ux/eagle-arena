@@ -194,7 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
-            if (!window.Cart || typeof Cart.getCart !== "function") {
+            if (typeof Cart === "undefined" || typeof Cart.getCart !== "function") {
 
                 checkoutItems.innerHTML = `
                     <div class="empty-cart-message">
