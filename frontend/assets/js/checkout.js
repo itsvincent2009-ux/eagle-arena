@@ -1,28 +1,13 @@
 /* =========================================
    EAGLE ARENA — CHECKOUT SERVICE
-   Django API + Paystack Integration
+   Django REST API Integration
 ========================================= */
 
 const Checkout = (() => {
 
     /* =====================================
-       SAVE CUSTOMER ADDRESS
-       POST /api/v1/addresses/
-    ===================================== */
-
-    async function saveAddress(addressData) {
-
-        if (!addressData || typeof addressData !== "object") {
-            throw new Error("Valid address information is required.");
-        }
-
-        return API.post("/addresses/", addressData);
-
-    }
-
-    /* =====================================
        CREATE CUSTOMER ORDER
-       POST /api/v1/orders/
+       POST /api/v1/orders/checkout/
     ===================================== */
 
     async function createOrder(orderData) {
@@ -31,31 +16,46 @@ const Checkout = (() => {
             throw new Error("Valid order information is required.");
         }
 
-        return API.post("/orders/", orderData);
-
-    }
-
-    /* =====================================
-       INITIALIZE PAYSTACK PAYMENT
-       POST /api/v1/payments/initialize/
-    ===================================== */
-
-    async function initializePayment(paymentData) {
-
-        if (!paymentData || typeof paymentData !== "object") {
-            throw new Error("Payment information is required.");
-        }
-
         return API.post(
-            "/payments/initialize/",
-            paymentData
+            "/orders/checkout/",
+            orderData
         );
 
     }
 
     /* =====================================
-       VERIFY PAYSTACK PAYMENT
-       GET /api/v1/payments/verify/?reference=...
+       SAVE CUSTOMER ADDRESS
+       Backend endpoint not confirmed yet.
+    ===================================== */
+
+    async function saveAddress(addressData) {
+
+        if (!addressData || typeof addressData !== "object") {
+            throw new Error("Valid address information is required.");
+        }
+
+        throw new Error(
+            "Address saving is not currently supported by the confirmed backend API."
+        );
+
+    }
+
+    /* =====================================
+       PAYSTACK PAYMENT
+       Not currently supported by backend.
+    ===================================== */
+
+    async function initializePayment(paymentData) {
+
+        throw new Error(
+            "Online payment is not currently available. Orders are currently created with pending payment status."
+        );
+
+    }
+
+    /* =====================================
+       VERIFY PAYMENT
+       Not currently supported by backend.
     ===================================== */
 
     async function verifyPayment(reference) {
@@ -64,12 +64,8 @@ const Checkout = (() => {
             throw new Error("Payment reference is required.");
         }
 
-        const query = new URLSearchParams({
-            reference: reference
-        });
-
-        return API.get(
-            `/payments/verify/?${query.toString()}`
+        throw new Error(
+            "Payment verification is not currently supported by the backend."
         );
 
     }
