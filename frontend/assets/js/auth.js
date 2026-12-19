@@ -34,6 +34,32 @@ const Auth = (() => {
     }
 
     /* =====================================
+       GET AUTHENTICATED USER
+       GET /accounts/me/
+    ===================================== */
+
+    async function getCurrentUser() {
+
+        if (!API.isAuthenticated()) {
+            throw new Error("Please log in first.");
+        }
+
+        const user = await API.get("/accounts/me/");
+
+        if (
+            !user ||
+            typeof user.id === "undefined" ||
+            typeof user.is_staff !== "boolean"
+        ) {
+            throw new Error("Invalid user profile response.");
+        }
+
+        saveUser(user);
+
+        return user;
+    }
+
+    /* =====================================
        REGISTRATION
        POST /accounts/register/
     ===================================== */
@@ -117,7 +143,6 @@ const Auth = (() => {
 
     /* =====================================
        LOGOUT
-       No backend logout endpoint exists.
     ===================================== */
 
     function logout() {
@@ -179,6 +204,7 @@ const Auth = (() => {
         logout,
 
         getUser,
+        getCurrentUser,
 
         isLoggedIn,
         requireLogin
