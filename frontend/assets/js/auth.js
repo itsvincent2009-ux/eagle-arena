@@ -17,6 +17,7 @@ const Auth = (() => {
     }
 
     function getUser() {
+
         const storedUser = localStorage.getItem(USER_KEY);
 
         if (!storedUser) return null;
@@ -44,12 +45,14 @@ const Auth = (() => {
     ===================================== */
 
     async function getCurrentUser() {
+
         if (!API.isAuthenticated()) {
             clearUser();
             throw new Error("Please log in first.");
         }
 
         try {
+
             const user = await API.get("/accounts/me/");
 
             if (
@@ -69,6 +72,7 @@ const Auth = (() => {
             return user;
 
         } catch (error) {
+
             if (!API.isAuthenticated()) {
                 clearUser();
             }
@@ -83,7 +87,9 @@ const Auth = (() => {
     ===================================== */
 
     async function register(customerData) {
+
         try {
+
             if (
                 !customerData ||
                 !customerData.username ||
@@ -111,6 +117,7 @@ const Auth = (() => {
             };
 
         } catch (error) {
+
             return {
                 success: false,
                 message: error.message || "Registration failed.",
@@ -125,8 +132,10 @@ const Auth = (() => {
        GET /accounts/me/
     ===================================== */
 
-    async function login(username, password) {
+    async function login(username, password, rememberMe = true) {
+
         try {
+
             if (
                 typeof username !== "string" ||
                 !username.trim() ||
@@ -158,7 +167,8 @@ const Auth = (() => {
 
             API.saveTokens(
                 response.access,
-                response.refresh
+                response.refresh,
+                rememberMe === true
             );
 
             const user = await getCurrentUser();
@@ -170,6 +180,7 @@ const Auth = (() => {
             };
 
         } catch (error) {
+
             clearSession();
 
             return {
@@ -185,6 +196,7 @@ const Auth = (() => {
     ===================================== */
 
     function logout() {
+
         clearSession();
 
         window.location.href = "login.html";
@@ -203,6 +215,7 @@ const Auth = (() => {
     ===================================== */
 
     function requireLogin() {
+
         if (!isLoggedIn()) {
             window.location.href = "login.html";
             return false;
@@ -213,21 +226,25 @@ const Auth = (() => {
 
     /* =====================================
        REQUIRE ADMIN ACCESS
-       GET /accounts/me/
-       CHECK is_staff
     ===================================== */
 
     async function requireAdmin() {
+
         if (!isLoggedIn()) {
+
             clearSession();
+
             window.location.href = "login.html";
+
             return false;
         }
 
         try {
+
             const user = await getCurrentUser();
 
             if (user.is_staff !== true) {
+
                 clearSession();
 
                 window.location.href =
@@ -239,6 +256,7 @@ const Auth = (() => {
             return true;
 
         } catch (error) {
+
             console.error(
                 "Admin verification failed:",
                 error
@@ -259,6 +277,7 @@ const Auth = (() => {
     window.addEventListener(
         "eagle:session-expired",
         () => {
+
             clearSession();
 
             window.location.href = "login.html";
@@ -270,6 +289,7 @@ const Auth = (() => {
     ===================================== */
 
     return {
+
         register,
         login,
         logout,
@@ -280,6 +300,7 @@ const Auth = (() => {
         isLoggedIn,
         requireLogin,
         requireAdmin
+
     };
 
 })();
