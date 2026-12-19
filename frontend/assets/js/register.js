@@ -1,15 +1,14 @@
 /* =========================================
    EAGLE ARENA — REGISTRATION PAGE
-   Frontend Validation
+   Django Registration Integration
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
     const registerForm = document.getElementById("registerForm");
 
-    const fullNameInput = document.getElementById("fullName");
+    const usernameInput = document.getElementById("username");
     const emailInput = document.getElementById("email");
-    const phoneInput = document.getElementById("phone");
     const passwordInput = document.getElementById("password");
     const confirmPasswordInput = document.getElementById("confirmPassword");
 
@@ -26,34 +25,24 @@ document.addEventListener("DOMContentLoaded", () => {
     function showMessage(message, type) {
 
         formMessage.textContent = message;
-
         formMessage.className = `form-message ${type}`;
-
         formMessage.hidden = false;
 
     }
 
 
     /* =====================================
-       CLEAR ERROR
+       FIELD ERRORS
     ===================================== */
 
-    function clearFieldError(inputId, errorId) {
+    function clearFieldError(input, errorId) {
 
-        const input = document.getElementById(inputId);
-
-        const error = document.getElementById(errorId);
-
-        error.textContent = "";
+        document.getElementById(errorId).textContent = "";
 
         input.closest(".input-wrapper").classList.remove("invalid");
 
     }
 
-
-    /* =====================================
-       SHOW FIELD ERROR
-    ===================================== */
 
     function setFieldError(input, errorId, message) {
 
@@ -93,39 +82,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       VALIDATE FULL NAME
+       VALIDATE USERNAME
     ===================================== */
 
-    function validateFullName() {
+    function validateUsername() {
 
-        const name = fullNameInput.value.trim();
+        const username = usernameInput.value.trim();
 
-        if (!name) {
+        if (!username) {
 
             setFieldError(
-                fullNameInput,
-                "fullNameError",
-                "Full name is required."
+                usernameInput,
+                "usernameError",
+                "Username is required."
             );
 
             return false;
-
         }
 
-        if (name.length < 3) {
+        if (username.length < 3) {
 
             setFieldError(
-                fullNameInput,
-                "fullNameError",
-                "Please enter your full name."
+                usernameInput,
+                "usernameError",
+                "Username must contain at least 3 characters."
             );
 
             return false;
-
         }
 
         return true;
-
     }
 
 
@@ -137,21 +123,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const email = emailInput.value.trim();
 
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        if (!email) {
-
-            setFieldError(
-                emailInput,
-                "emailError",
-                "Email address is required."
-            );
-
-            return false;
-
-        }
-
-        if (!emailPattern.test(email)) {
+        if (!email || !pattern.test(email)) {
 
             setFieldError(
                 emailInput,
@@ -160,50 +134,9 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             return false;
-
         }
 
         return true;
-
-    }
-
-
-    /* =====================================
-       VALIDATE PHONE
-    ===================================== */
-
-    function validatePhone() {
-
-        const phone = phoneInput.value.trim();
-
-        const digits = phone.replace(/[\s()+-]/g, "");
-
-        if (!phone) {
-
-            setFieldError(
-                phoneInput,
-                "phoneError",
-                "Phone number is required."
-            );
-
-            return false;
-
-        }
-
-        if (!/^\d{10,15}$/.test(digits)) {
-
-            setFieldError(
-                phoneInput,
-                "phoneError",
-                "Enter a valid phone number."
-            );
-
-            return false;
-
-        }
-
-        return true;
-
     }
 
 
@@ -215,19 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const password = passwordInput.value;
 
-        if (!password) {
-
-            setFieldError(
-                passwordInput,
-                "passwordError",
-                "Password is required."
-            );
-
-            return false;
-
-        }
-
-        if (password.length < 8) {
+        if (!password || password.length < 8) {
 
             setFieldError(
                 passwordInput,
@@ -236,11 +157,9 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             return false;
-
         }
 
         return true;
-
     }
 
 
@@ -250,11 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function validateConfirmPassword() {
 
-        const password = passwordInput.value;
-
-        const confirmPassword = confirmPasswordInput.value;
-
-        if (!confirmPassword) {
+        if (!confirmPasswordInput.value) {
 
             setFieldError(
                 confirmPasswordInput,
@@ -263,10 +178,9 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             return false;
-
         }
 
-        if (password !== confirmPassword) {
+        if (passwordInput.value !== confirmPasswordInput.value) {
 
             setFieldError(
                 confirmPasswordInput,
@@ -275,11 +189,9 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             return false;
-
         }
 
         return true;
-
     }
 
 
@@ -297,13 +209,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 "You must agree to the Terms and Conditions.";
 
             return false;
-
         }
 
         termsError.textContent = "";
 
         return true;
-
     }
 
 
@@ -311,30 +221,26 @@ document.addEventListener("DOMContentLoaded", () => {
        CLEAR ERRORS WHEN TYPING
     ===================================== */
 
-    fullNameInput.addEventListener("input", () => {
-        clearFieldError("fullName", "fullNameError");
+    usernameInput.addEventListener("input", () => {
+        clearFieldError(usernameInput, "usernameError");
     });
 
     emailInput.addEventListener("input", () => {
-        clearFieldError("email", "emailError");
-    });
-
-    phoneInput.addEventListener("input", () => {
-        clearFieldError("phone", "phoneError");
+        clearFieldError(emailInput, "emailError");
     });
 
     passwordInput.addEventListener("input", () => {
 
-        clearFieldError("password", "passwordError");
+        clearFieldError(passwordInput, "passwordError");
 
         if (confirmPasswordInput.value) {
-            clearFieldError("confirmPassword", "confirmPasswordError");
+            clearFieldError(confirmPasswordInput, "confirmPasswordError");
         }
 
     });
 
     confirmPasswordInput.addEventListener("input", () => {
-        clearFieldError("confirmPassword", "confirmPasswordError");
+        clearFieldError(confirmPasswordInput, "confirmPasswordError");
     });
 
     agreeTerms.addEventListener("change", () => {
@@ -343,36 +249,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       FORM SUBMISSION
+       REGISTRATION SUBMISSION
     ===================================== */
 
-    registerForm.addEventListener("submit", event => {
+    registerForm.addEventListener("submit", async event => {
 
         event.preventDefault();
 
         formMessage.hidden = true;
 
-        const fullNameValid = validateFullName();
+        const valid =
+            validateUsername() &&
+            validateEmail() &&
+            validatePassword() &&
+            validateConfirmPassword() &&
+            validateTerms();
 
-        const emailValid = validateEmail();
-
-        const phoneValid = validatePhone();
-
-        const passwordValid = validatePassword();
-
-        const confirmPasswordValid = validateConfirmPassword();
-
-        const termsValid = validateTerms();
-
-
-        if (
-            !fullNameValid ||
-            !emailValid ||
-            !phoneValid ||
-            !passwordValid ||
-            !confirmPasswordValid ||
-            !termsValid
-        ) {
+        if (!valid) {
 
             showMessage(
                 "Please correct the highlighted fields.",
@@ -380,27 +273,61 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             return;
-
         }
 
+        registerButton.disabled = true;
 
-        /*
-           BACKEND NOT READY
+        const originalHTML = registerButton.innerHTML;
 
-           This form currently performs frontend
-           validation only.
+        registerButton.innerHTML = `
+            <span>Creating account...</span>
+            <i class="fas fa-spinner fa-spin"></i>
+        `;
 
-           Do not store passwords in localStorage.
+        try {
 
-           Django registration API integration
-           will be added when Victor completes
-           the backend.
-        */
+            const result = await Auth.register({
 
-        showMessage(
-            "Your information is valid. Account creation will be available when the backend is connected.",
-            "success"
-        );
+                username: usernameInput.value.trim(),
+                email: emailInput.value.trim(),
+                password: passwordInput.value
+
+            });
+
+            if (!result.success) {
+
+                showMessage(
+                    result.message || "Unable to create your account.",
+                    "error"
+                );
+
+                return;
+            }
+
+            showMessage(
+                "Account created successfully. Redirecting to login...",
+                "success"
+            );
+
+            registerForm.reset();
+
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 1200);
+
+        } catch (error) {
+
+            showMessage(
+                "Something went wrong. Please try again.",
+                "error"
+            );
+
+        } finally {
+
+            registerButton.disabled = false;
+            registerButton.innerHTML = originalHTML;
+
+        }
 
     });
 
