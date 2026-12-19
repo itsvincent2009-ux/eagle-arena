@@ -6,15 +6,54 @@
 const Cart = (() => {
 
     /* =====================================
+       VALIDATE API SERVICE
+    ===================================== */
+
+    function checkAPI() {
+
+        if (
+            typeof API === "undefined" ||
+            typeof API.get !== "function" ||
+            typeof API.post !== "function" ||
+            typeof API.patch !== "function" ||
+            typeof API.delete !== "function"
+        ) {
+            throw new Error("API service is unavailable. Please refresh the page.");
+        }
+
+    }
+
+
+    /* =====================================
+       VALIDATE PRODUCT QUANTITY
+    ===================================== */
+
+    function validateQuantity(quantity) {
+
+        const value = Number(quantity);
+
+        if (!Number.isInteger(value) || value < 1) {
+            throw new Error("Quantity must be a valid whole number greater than zero.");
+        }
+
+        return value;
+
+    }
+
+
+    /* =====================================
        GET SHOPPING CART
        GET /api/v1/cart/
     ===================================== */
 
     async function getCart() {
 
+        checkAPI();
+
         return API.get("/cart/");
 
     }
+
 
     /* =====================================
        ADD ITEM TO CART
@@ -23,20 +62,27 @@ const Cart = (() => {
 
     async function addItem(productId, quantity = 1) {
 
-        if (!productId) {
+        checkAPI();
+
+        if (
+            productId === undefined ||
+            productId === null ||
+            productId === ""
+        ) {
             throw new Error("Product ID is required.");
         }
 
-        if (!Number.isInteger(Number(quantity)) || Number(quantity) < 1) {
-            throw new Error("Quantity must be at least 1.");
-        }
+        const validQuantity = validateQuantity(quantity);
 
         return API.post("/cart/items/", {
+
             product_id: productId,
-            quantity: Number(quantity)
+            quantity: validQuantity
+
         });
 
     }
+
 
     /* =====================================
        UPDATE CART ITEM
@@ -45,22 +91,27 @@ const Cart = (() => {
 
     async function updateItem(itemId, quantity) {
 
-        if (!itemId) {
+        checkAPI();
+
+        if (
+            itemId === undefined ||
+            itemId === null ||
+            itemId === ""
+        ) {
             throw new Error("Cart item ID is required.");
         }
 
-        if (!Number.isInteger(Number(quantity)) || Number(quantity) < 1) {
-            throw new Error("Quantity must be at least 1.");
-        }
+        const validQuantity = validateQuantity(quantity);
 
         return API.patch(
             `/cart/items/${encodeURIComponent(itemId)}/`,
             {
-                quantity: Number(quantity)
+                quantity: validQuantity
             }
         );
 
     }
+
 
     /* =====================================
        REMOVE CART ITEM
@@ -69,7 +120,13 @@ const Cart = (() => {
 
     async function removeItem(itemId) {
 
-        if (!itemId) {
+        checkAPI();
+
+        if (
+            itemId === undefined ||
+            itemId === null ||
+            itemId === ""
+        ) {
             throw new Error("Cart item ID is required.");
         }
 
@@ -79,6 +136,7 @@ const Cart = (() => {
 
     }
 
+
     /* =====================================
        CLEAR SHOPPING CART
        DELETE /api/v1/cart/
@@ -86,9 +144,12 @@ const Cart = (() => {
 
     async function clearCart() {
 
+        checkAPI();
+
         return API.delete("/cart/");
 
     }
+
 
     /* =====================================
        PUBLIC METHODS
