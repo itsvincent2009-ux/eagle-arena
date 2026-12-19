@@ -20,6 +20,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from orders.views import AdminDashboardView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -29,4 +30,9 @@ urlpatterns = [
     path('api/v1/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('api/v1/cart/', include('cart.urls')),
     path('api/v1/orders/', include('orders.urls')),
+    path(
+        'api/v1/admin/dashboard/',
+        AdminDashboardView.as_view(),
+        name='admin_dashboard'
+    ),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

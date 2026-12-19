@@ -13,6 +13,9 @@ from .serializers import OrderSerializer
 from rest_framework import generics
 from rest_framework.permissions import IsAdminUser
 
+from django.db.models import Sum
+from django.contrib.auth import get_user_model
+
 class CheckoutView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -103,3 +106,37 @@ class AdminOrderUpdateView(generics.UpdateAPIView):
     serializer_class = OrderSerializer
     queryset = Order.objects.all()
     http_method_names = ['patch', 'head', 'options']
+
+class AdminDashboardView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        User = get_user_model()
+
+        total_orders = Order.objects.count()
+
+        total_sales = Order.objects.filter(
+            status__in=['paid', 'delivered']
+        ).aggregate(total=Sum('total_amount'))['total'] or 0
+
+        total_products = Product.objects.count()
+
+        total_customers = User.objects.filter(
+            is_staff=False,
+            is_superuser=False
+        ).count()
+
+        recent_orders = Order.objects.all().order_by(
+            '-created_at'
+        )[:5]
+
+        return Response({
+            'total_orders': total_orders,
+            'total_sales': str(total_sales),
+            'total_products': total_products,
+            'total_customers': total_customers,
+            'recent_orders': OrderSerializer(
+                recent_orders,
+                many=True
+            ).data
+        })
