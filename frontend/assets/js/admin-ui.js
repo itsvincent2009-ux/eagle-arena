@@ -238,7 +238,8 @@
 
     /* =========================================
        ADMIN LOGIN
-    ========================================= */
+       GET /accounts/me/
+========================================= */
 
     function initLogin() {
         const form = $("#adminLoginForm");
@@ -286,7 +287,15 @@
                     throw new Error(result.message || "Unable to sign in.");
                 }
 
-                // Backend admin endpoints enforce IsAdminUser.
+                if (result.user?.is_staff !== true) {
+                    API.clearTokens();
+                    localStorage.removeItem("eagle_user");
+
+                    throw new Error(
+                        "Access denied. This account is not an administrator."
+                    );
+                }
+
                 window.location.href = "dashboard.html";
 
             } catch (error) {
@@ -304,6 +313,8 @@
 
     /* =========================================
        ADMIN ACCESS
+       GET /accounts/me/
+       CHECK is_staff
     ========================================= */
 
     async function adminAccess() {
@@ -317,18 +328,13 @@
             return false;
         }
 
-        /*
-           IMPORTANT:
-           GET /accounts/me/ is not implemented yet.
+        try {
+            return await Auth.requireAdmin();
 
-           Admin API endpoints are protected by the
-           backend's IsAdminUser permission.
-
-           Never rely on frontend checks as the
-           security boundary.
-        */
-
-        return true;
+        } catch (error) {
+            console.error("Admin access verification failed:", error);
+            return false;
+        }
     }
 
 
@@ -907,7 +913,6 @@
         `;
 
         try {
-            // Confirmed live backend endpoint.
             ordersCache = unwrap(await Admin.getOrders());
 
             renderOrders();
@@ -1181,7 +1186,6 @@
                 setBusy(button, true, "Updating...");
 
                 try {
-                    // Confirmed live PATCH endpoint.
                     const updated = await Admin.updateOrderStatus(id, newStatus);
 
                     order.status = updated?.status || newStatus;
