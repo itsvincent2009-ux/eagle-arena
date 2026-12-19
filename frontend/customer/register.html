@@ -79,207 +79,175 @@
 
 
                     <!-- REGISTRATION FORM -->
-                    <form id="registerForm" novalidate>
+                   <form id="registerForm" novalidate>
 
+    <!-- USERNAME -->
 
-                        <!-- FULL NAME -->
-                        <div class="form-group">
+    <div class="form-group">
 
-                            <label for="fullName">
-                                Full name
-                            </label>
+        <label for="username">Username</label>
 
-                            <div class="input-wrapper">
+        <div class="input-wrapper">
 
-                                <i class="far fa-user"></i>
+            <i class="far fa-user"></i>
 
-                                <input
-                                    type="text"
-                                    id="fullName"
-                                    name="full_name"
-                                    placeholder="Enter your full name"
-                                    autocomplete="name"
-                                    required
-                                >
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Choose a username"
+                autocomplete="username"
+                required
+            >
 
-                            </div>
+        </div>
 
-                            <small class="field-error" id="fullNameError"></small>
+        <small class="field-error" id="usernameError"></small>
 
-                        </div>
+    </div>
 
 
-                        <!-- EMAIL -->
-                        <div class="form-group">
+    <!-- EMAIL -->
 
-                            <label for="email">
-                                Email address
-                            </label>
+    <div class="form-group">
 
-                            <div class="input-wrapper">
+        <label for="email">Email address</label>
 
-                                <i class="far fa-envelope"></i>
+        <div class="input-wrapper">
 
-                                <input
-                                    type="email"
-                                    id="email"
-                                    name="email"
-                                    placeholder="Enter your email address"
-                                    autocomplete="email"
-                                    required
-                                >
+            <i class="far fa-envelope"></i>
 
-                            </div>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email address"
+                autocomplete="email"
+                required
+            >
 
-                            <small class="field-error" id="emailError"></small>
+        </div>
 
-                        </div>
+        <small class="field-error" id="emailError"></small>
 
+    </div>
 
-                        <!-- PHONE -->
-                        <div class="form-group">
 
-                            <label for="phone">
-                                Phone number
-                            </label>
+    <!-- PASSWORD -->
 
-                            <div class="input-wrapper">
+    <div class="form-group">
 
-                                <i class="fas fa-phone-alt"></i>
+        <label for="password">Password</label>
 
-                                <input
-                                    type="tel"
-                                    id="phone"
-                                    name="phone"
-                                    placeholder="e.g. 08012345678"
-                                    autocomplete="tel"
-                                    required
-                                >
+        <div class="input-wrapper">
 
-                            </div>
+            <i class="fas fa-lock"></i>
 
-                            <small class="field-error" id="phoneError"></small>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Create a password"
+                autocomplete="new-password"
+                required
+            >
 
-                        </div>
+            <button
+                type="button"
+                class="password-toggle"
+                data-toggle="password"
+                aria-label="Show password"
+            >
+                <i class="far fa-eye"></i>
+            </button>
 
+        </div>
 
-                        <!-- PASSWORD -->
-                        <div class="form-group">
+        <small class="field-error" id="passwordError"></small>
 
-                            <label for="password">
-                                Password
-                            </label>
+        <div class="password-hint">
+            Use at least 8 characters.
+        </div>
 
-                            <div class="input-wrapper">
+    </div>
 
-                                <i class="fas fa-lock"></i>
 
-                                <input
-                                    type="password"
-                                    id="password"
-                                    name="password"
-                                    placeholder="Create a password"
-                                    autocomplete="new-password"
-                                    required
-                                >
+    <!-- CONFIRM PASSWORD -->
 
-                                <button
-                                    type="button"
-                                    class="password-toggle"
-                                    data-toggle="password"
-                                    aria-label="Show password"
-                                >
-                                    <i class="far fa-eye"></i>
-                                </button>
+    <div class="form-group">
 
-                            </div>
+        <label for="confirmPassword">Confirm password</label>
 
-                            <small class="field-error" id="passwordError"></small>
+        <div class="input-wrapper">
 
-                            <div class="password-hint">
-                                Use at least 8 characters.
-                            </div>
+            <i class="fas fa-lock"></i>
 
-                        </div>
+            <input
+                type="password"
+                id="confirmPassword"
+                name="confirm_password"
+                placeholder="Enter your password again"
+                autocomplete="new-password"
+                required
+            >
 
+            <button
+                type="button"
+                class="password-toggle"
+                data-toggle="confirmPassword"
+                aria-label="Show password"
+            >
+                <i class="far fa-eye"></i>
+            </button>
 
-                        <!-- CONFIRM PASSWORD -->
-                        <div class="form-group">
+        </div>
 
-                            <label for="confirmPassword">
-                                Confirm password
-                            </label>
+        <small class="field-error" id="confirmPasswordError"></small>
 
-                            <div class="input-wrapper">
+    </div>
 
-                                <i class="fas fa-lock"></i>
 
-                                <input
-                                    type="password"
-                                    id="confirmPassword"
-                                    name="confirm_password"
-                                    placeholder="Enter your password again"
-                                    autocomplete="new-password"
-                                    required
-                                >
+    <!-- TERMS -->
 
-                                <button
-                                    type="button"
-                                    class="password-toggle"
-                                    data-toggle="confirmPassword"
-                                    aria-label="Show password"
-                                >
-                                    <i class="far fa-eye"></i>
-                                </button>
+    <div class="terms-group">
 
-                            </div>
+        <label class="terms-label">
 
-                            <small class="field-error" id="confirmPasswordError"></small>
+            <input
+                type="checkbox"
+                id="agreeTerms"
+                name="agree_terms"
+            >
 
-                        </div>
+            <span>
+                I agree to the
+                <a href="terms-and-conditions.html">Terms & Conditions</a>
+                and
+                <a href="privacy-policy.html">Privacy Policy</a>.
+            </span>
 
+        </label>
 
-                        <!-- TERMS -->
-                        <div class="terms-group">
+        <small class="field-error" id="termsError"></small>
 
-                            <label class="terms-label">
+    </div>
 
-                                <input
-                                    type="checkbox"
-                                    id="agreeTerms"
-                                    name="agree_terms"
-                                >
 
-                                <span>
-                                    I agree to the
-                                    <a href="terms-and-conditions.html">Terms & Conditions</a>
-                                    and
-                                    <a href="privacy-policy.html">Privacy Policy</a>.
-                                </span>
+    <!-- SUBMIT -->
 
-                            </label>
+    <button
+        type="submit"
+        class="register-button"
+        id="registerButton"
+    >
 
-                            <small class="field-error" id="termsError"></small>
+        <span>Create account</span>
 
-                        </div>
+        <i class="fas fa-arrow-right"></i>
 
+    </button>
 
-                        <!-- SUBMIT -->
-                        <button
-                            type="submit"
-                            class="register-button"
-                            id="registerButton"
-                        >
-
-                            <span>Create account</span>
-
-                            <i class="fas fa-arrow-right"></i>
-
-                        </button>
-
-
-                    </form>
-
+</form>
 
                     <!-- LOGIN LINK -->
                     <div class="login-prompt">
