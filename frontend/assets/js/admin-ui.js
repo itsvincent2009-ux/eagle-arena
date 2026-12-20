@@ -537,6 +537,84 @@
         }
     }
 
+
+    /* =====================================
+       DASHBOARD INVENTORY SNAPSHOT
+
+       Uses the admin products listing.
+
+       Stock thresholds:
+       In stock:      More than 5
+       Low stock:     1 to 5
+       Out of stock:  0 or less
+    ===================================== */
+
+    async function loadDashboardInventory() {
+        const inStockElement =
+            $('[data-inventory="in-stock"]');
+
+        const lowStockElement =
+            $('[data-inventory="low-stock"]');
+
+        const outOfStockElement =
+            $('[data-inventory="out-of-stock"]');
+
+        const elements = [
+            inStockElement,
+            lowStockElement,
+            outOfStockElement
+        ];
+
+        if (!elements.some(Boolean)) return;
+
+        try {
+            const products = unwrap(
+                await Admin.getProducts()
+            );
+
+            const inStock = products.filter(
+                product => stockValue(product) > 5
+            ).length;
+
+            const lowStock = products.filter(
+                product =>
+                    stockValue(product) > 0 &&
+                    stockValue(product) <= 5
+            ).length;
+
+            const outOfStock = products.filter(
+                product => stockValue(product) <= 0
+            ).length;
+
+            const values = {
+                "in-stock": inStock,
+                "low-stock": lowStock,
+                "out-of-stock": outOfStock
+            };
+
+            Object.entries(values).forEach(([key, value]) => {
+                const element =
+                    $(`[data-inventory="${key}"]`);
+
+                if (element) {
+                    element.textContent =
+                        value.toLocaleString("en-NG");
+                }
+            });
+
+        } catch (error) {
+            console.warn(
+                "Dashboard inventory unavailable:",
+                error.message
+            );
+
+            elements.forEach(element => {
+                if (element) element.textContent = "—";
+            });
+        }
+    }
+
+
     function renderRecentOrders(orders) {
         const host = $("#dashboardRecentOrders");
 
@@ -572,7 +650,12 @@
 
                 <span>
                     <strong>
-                        ${money(order.total_amount)}
+                        ${money(first(
+                            order.total_amount,
+                            order.total,
+                            order.total_price,
+                            0
+                        ))}
                     </strong>
 
                     <small>
@@ -1884,7 +1967,10 @@
             const page = document.body.dataset.adminPage;
 
             if (page === "dashboard") {
-                await loadDashboard();
+                await Promise.all([
+                    loadDashboard(),
+                    loadDashboardInventory()
+                ]);
             }
 
             if (page === "products") {
