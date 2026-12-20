@@ -1,10 +1,14 @@
 /* =========================================
    EAGLE ARENA — ADMIN SERVICE
    Django REST API Integration
+   JWT Authentication
 ========================================= */
 
 const Admin = (() => {
     "use strict";
+
+    const API_BASE_URL =
+        window.EAGLE_ARENA_CONFIG.API_BASE_URL.replace(/\/+$/, "");
 
     /* =====================================
        ERROR HANDLING
@@ -16,136 +20,251 @@ const Admin = (() => {
         );
     }
 
+    function validateId(id, label = "ID") {
+        if (
+            id === undefined ||
+            id === null ||
+            String(id).trim() === ""
+        ) {
+            throw new Error(`${label} is required.`);
+        }
+    }
+
+    function validatePayload(payload, label = "information") {
+        if (
+            !payload ||
+            typeof payload !== "object" ||
+            Array.isArray(payload) ||
+            payload instanceof FormData
+        ) {
+            throw new Error(`Valid ${label} is required.`);
+        }
+    }
+
 
     /* =====================================
        DASHBOARD
-       Backend endpoint not yet confirmed.
+       GET /api/v1/admin/dashboard/
     ===================================== */
 
     async function getDashboard() {
-        unavailable("Dashboard");
+        return API.get("/admin/dashboard/");
     }
 
 
     /* =====================================
        PRODUCTS
-       Admin product endpoints not yet confirmed.
+       GET /api/v1/admin/products/
+
+       Supports Django REST Framework
+       pagination:
+       count, next, previous, results
     ===================================== */
 
     async function getProducts() {
-        unavailable("Admin products");
-    }
 
-    async function getProduct(productId) {
-        if (!productId) {
-            throw new Error("Product ID is required.");
+        const products = [];
+        const visitedPages = new Set();
+
+        let currentUrl = new URL(
+            `${API_BASE_URL}/admin/products/`
+        );
+
+        const baseUrl = new URL(API_BASE_URL);
+
+        const basePath = baseUrl.pathname.replace(/\/+$/, "");
+
+        while (currentUrl) {
+
+            // Only allow requests to the configured API server.
+            if (
+                currentUrl.origin !== baseUrl.origin ||
+                !currentUrl.pathname.startsWith(`${basePath}/`)
+            ) {
+                throw new Error(
+                    "Invalid product pagination URL."
+                );
+            }
+
+            const pageKey =
+                currentUrl.pathname + currentUrl.search;
+
+            if (visitedPages.has(pageKey)) {
+                throw new Error(
+                    "Repeated product pagination page detected."
+                );
+            }
+
+            visitedPages.add(pageKey);
+
+            const endpoint =
+                currentUrl.pathname.slice(basePath.length) +
+                currentUrl.search;
+
+            const response = await API.get(endpoint);
+
+            // Support a direct array response if pagination is disabled.
+            if (Array.isArray(response)) {
+                products.push(...response);
+                break;
+            }
+
+            if (
+                !response ||
+                !Array.isArray(response.results)
+            ) {
+                throw new Error(
+                    "Invalid products response from the server."
+                );
+            }
+
+            products.push(...response.results);
+
+            // Stop when there are no more pages.
+            if (!response.next) {
+                break;
+            }
+
+            // Resolve absolute or relative next-page URLs.
+            currentUrl = new URL(
+                response.next,
+                currentUrl
+            );
         }
 
-        unavailable("Product details");
+        return products;
+    }
+
+
+    async function getProduct(productId) {
+        validateId(productId, "Product ID");
+
+        return API.get(
+            `/admin/products/${encodeURIComponent(productId)}/`
+        );
     }
 
     async function addProduct(payload) {
-        if (!payload || typeof payload !== "object") {
-            throw new Error("Valid product information is required.");
-        }
+        validatePayload(payload, "product information");
 
-        unavailable("Add product");
+        return API.post("/admin/products/", payload);
     }
 
     async function updateProduct(productId, payload) {
-        if (!productId) {
-            throw new Error("Product ID is required.");
-        }
+        validateId(productId, "Product ID");
+        validatePayload(payload, "product information");
 
-        if (!payload || typeof payload !== "object") {
-            throw new Error("Valid product information is required.");
-        }
-
-        unavailable("Update product");
+        return API.patch(
+            `/admin/products/${encodeURIComponent(productId)}/`,
+            payload
+        );
     }
 
     async function deleteProduct(productId) {
-        if (!productId) {
-            throw new Error("Product ID is required.");
-        }
+        validateId(productId, "Product ID");
 
-        unavailable("Delete product");
+        return API.delete(
+            `/admin/products/${encodeURIComponent(productId)}/`
+        );
     }
 
+
+    /* =====================================
+       PRODUCT IMAGE UPLOAD
+    ===================================== */
+
     async function uploadProductImage(productId, formData) {
-        if (!productId) {
-            throw new Error("Product ID is required.");
-        }
+        validateId(productId, "Product ID");
 
         if (!(formData instanceof FormData)) {
             throw new Error("Valid image data is required.");
         }
 
-        unavailable("Product image upload");
+        if (!formData.has("image")) {
+            throw new Error("Please select an image to upload.");
+        }
+
+        return API.upload(
+            `/admin/products/${encodeURIComponent(productId)}/images/`,
+            formData
+        );
     }
 
 
     /* =====================================
        CATEGORIES
-       Admin category endpoints not confirmed.
+
+       GET    /api/v1/admin/categories/
+       POST   /api/v1/admin/categories/
+       PATCH  /api/v1/admin/categories/<id>/
     ===================================== */
 
     async function getCategories() {
-        unavailable("Admin categories");
+        return API.get("/admin/categories/");
     }
 
     async function addCategory(payload) {
-        if (!payload?.name) {
+        validatePayload(payload, "category information");
+
+        const name = String(payload.name || "").trim();
+
+        if (!name) {
             throw new Error("Category name is required.");
         }
 
-        unavailable("Add category");
+        return API.post("/admin/categories/", {
+            name: name,
+            description: String(payload.description || "").trim()
+        });
     }
 
     async function updateCategory(categoryId, payload) {
-        if (!categoryId) {
-            throw new Error("Category ID is required.");
+        validateId(categoryId, "Category ID");
+        validatePayload(payload, "category information");
+
+        const data = {};
+
+        if (payload.name !== undefined) {
+            data.name = String(payload.name).trim();
+
+            if (!data.name) {
+                throw new Error("Category name is required.");
+            }
         }
 
-        if (!payload?.name) {
-            throw new Error("Category name is required.");
+        if (payload.description !== undefined) {
+            data.description = String(payload.description).trim();
         }
 
-        unavailable("Update category");
+        return API.patch(
+            `/admin/categories/${encodeURIComponent(categoryId)}/`,
+            data
+        );
     }
 
 
     /* =====================================
        ORDERS
-       CONFIRMED BACKEND ENDPOINTS
-
-       GET:
-       /api/v1/orders/admin/
-
-       PATCH:
-       /api/v1/orders/admin/<id>/
     ===================================== */
+
+    const ORDER_STATUSES = [
+        "pending",
+        "paid",
+        "processing",
+        "ready_for_pickup",
+        "shipped",
+        "delivered",
+        "cancelled"
+    ];
 
     async function getOrders() {
         return API.get("/orders/admin/");
     }
 
     async function updateOrderStatus(orderId, status) {
-        if (!orderId) {
-            throw new Error("Order ID is required.");
-        }
+        validateId(orderId, "Order ID");
 
-        const allowedStatuses = [
-            "pending",
-            "paid",
-            "processing",
-            "ready_for_pickup",
-            "shipped",
-            "delivered",
-            "cancelled"
-        ];
-
-        if (!allowedStatuses.includes(status)) {
+        if (!ORDER_STATUSES.includes(status)) {
             throw new Error("Invalid order status.");
         }
 
@@ -160,7 +279,6 @@ const Admin = (() => {
 
     /* =====================================
        CUSTOMERS
-       Backend endpoint not yet confirmed.
     ===================================== */
 
     async function getCustomers() {
@@ -193,6 +311,7 @@ const Admin = (() => {
         // Orders
         getOrders,
         updateOrderStatus,
+        ORDER_STATUSES,
 
         // Customers
         getCustomers

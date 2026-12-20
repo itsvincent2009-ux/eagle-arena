@@ -1,65 +1,415 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071a36">
-<title>Dashboard | Eagle Arena Admin</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="../assets/css/admin.css">
-</head>
-<body class="admin-body" data-admin-page="dashboard">
-<div class="admin-app" id="adminApp">
-<aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
-<a class="admin-brand" href="dashboard.html"><span class="brand-mark"><i class="fa-solid fa-eagle"></i></span><span class="brand-copy"><strong>EAGLE ARENA</strong><small>ADMIN PANEL</small></span></a>
-<button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true"><i class="fa-solid fa-angles-left"></i></button>
-<div class="sidebar-section-label">WORKSPACE</div>
-<nav class="admin-nav">
-<a href="dashboard.html" class="admin-nav-link active"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
-<a href="products.html" class="admin-nav-link "><i class="fa-solid fa-box"></i><span>Products</span></a>
-<a href="categories.html" class="admin-nav-link "><i class="fa-solid fa-layer-group"></i><span>Categories</span></a>
-<a href="orders.html" class="admin-nav-link "><i class="fa-solid fa-bag-shopping"></i><span>Orders</span></a>
-<a href="customers.html" class="admin-nav-link "><i class="fa-solid fa-users"></i><span>Customers</span></a>
-<a href="inventory.html" class="admin-nav-link "><i class="fa-solid fa-warehouse"></i><span>Inventory</span></a>
-<a href="sales.html" class="admin-nav-link "><i class="fa-solid fa-chart-line"></i><span>Sales</span></a>
-</nav>
-<div class="sidebar-bottom"><a href="../customer/index.html" class="admin-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>View store</span></a><button class="admin-nav-link logout-link" id="adminLogout" type="button"><i class="fa-solid fa-right-from-bracket"></i><span>Sign out</span></button></div>
-</aside>
-<div class="admin-main">
-<header class="admin-topbar">
-<button class="mobile-sidebar-toggle" id="mobileSidebarToggle" type="button" aria-label="Open navigation" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
-<div class="topbar-heading"><span class="eyebrow">EAGLE ARENA / ADMIN</span><h1>Overview</h1></div>
-<div class="topbar-actions"><a href="../customer/index.html" class="store-link"><i class="fa-solid fa-store"></i><span>View store</span></a><div class="admin-profile"><span class="profile-avatar">EA</span><span class="profile-copy"><strong id="adminDisplayName">Administrator</strong><small>Store admin</small></span></div></div>
-</header>
-<main class="admin-content">
 
-<section class="admin-welcome-panel">
-  <div><span class="eyebrow">EAGLE ARENA ADMIN</span><h2>Your store, at a glance.</h2><p>Keep track of orders, products and store activity from one place.</p></div>
-  <a class="admin-button admin-button-light" href="products.html"><i class="fa-solid fa-box"></i> Manage products</a>
-</section>
-<section class="admin-stat-grid" aria-label="Store summary">
-  <article class="stat-card"><span class="stat-label">Total revenue</span><strong data-stat="revenue">—</strong><small data-stat-change="revenue">Updated from store data</small><i class="fa-solid fa-wallet"></i></article>
-  <article class="stat-card"><span class="stat-label">Orders</span><strong data-stat="orders">—</strong><small data-stat-change="orders">All-time orders</small><i class="fa-solid fa-bag-shopping"></i></article>
-  <article class="stat-card"><span class="stat-label">Products</span><strong data-stat="products">—</strong><small data-stat-change="products">Listed in your store</small><i class="fa-solid fa-box"></i></article>
-  <article class="stat-card"><span class="stat-label">Customers</span><strong data-stat="customers">—</strong><small data-stat-change="customers">Registered accounts</small><i class="fa-solid fa-users"></i></article>
-</section>
-<section class="admin-dashboard-grid">
-  <article class="admin-panel revenue-panel"><div class="panel-heading"><div><span class="eyebrow">PERFORMANCE</span><h3>Revenue overview</h3></div><select id="revenuePeriod" aria-label="Revenue period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></div><div class="chart-placeholder" id="revenueChart"><div class="chart-empty"><i class="fa-solid fa-chart-line"></i><span>Revenue data will appear here</span></div></div></article>
-  <article class="admin-panel"><div class="panel-heading"><div><span class="eyebrow">LATEST</span><h3>Recent orders</h3></div><a href="orders.html" class="text-link">View all</a></div><div class="compact-list" id="dashboardRecentOrders"><div class="admin-empty-state">Recent orders will appear here.</div></div></article>
-  <article class="admin-panel"><div class="panel-heading"><div><span class="eyebrow">STOCK CONTROL</span><h3>Inventory snapshot</h3></div><a href="inventory.html" class="text-link">View inventory</a></div><div class="inventory-summary" id="dashboardInventory"><div class="summary-line"><span>In stock</span><strong data-inventory="in-stock">—</strong></div><div class="summary-line"><span>Low stock</span><strong data-inventory="low-stock">—</strong></div><div class="summary-line"><span>Out of stock</span><strong data-inventory="out-of-stock">—</strong></div></div></article>
-  <article class="admin-panel"><div class="panel-heading"><div><span class="eyebrow">SHORTCUTS</span><h3>Quick actions</h3></div></div><div class="quick-actions"><a href="add-product.html"><i class="fa-solid fa-plus"></i><span>Add product</span></a><a href="categories.html"><i class="fa-solid fa-layer-group"></i><span>Manage categories</span></a><a href="orders.html"><i class="fa-solid fa-truck-fast"></i><span>Review orders</span></a><a href="sales.html"><i class="fa-solid fa-chart-column"></i><span>Sales report</span></a></div></article>
-</section>
-</main>
-<footer class="admin-footer"><span>© <span data-current-year></span> Eagle Arena</span><span>Store administration</span></footer>
-</div></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071a36">
+
+    <title>Dashboard | Eagle Arena Admin</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+
+<body class="admin-body" data-admin-page="dashboard">
+
+<div class="admin-app" id="adminApp">
+
+    <!-- ADMIN SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+
+        <a class="admin-brand" href="dashboard.html">
+            <span class="brand-mark">
+                <i class="fa-solid fa-eagle"></i>
+            </span>
+
+            <span class="brand-copy">
+                <strong>EAGLE ARENA</strong>
+                <small>ADMIN PANEL</small>
+            </span>
+        </a>
+
+        <button
+            class="sidebar-toggle"
+            id="sidebarToggle"
+            type="button"
+            aria-label="Collapse sidebar"
+            aria-expanded="true"
+        >
+            <i class="fa-solid fa-angles-left"></i>
+        </button>
+
+        <div class="sidebar-section-label">WORKSPACE</div>
+
+        <nav class="admin-nav">
+
+            <a href="dashboard.html" class="admin-nav-link active">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="products.html" class="admin-nav-link">
+                <i class="fa-solid fa-box"></i>
+                <span>Products</span>
+            </a>
+
+            <a href="categories.html" class="admin-nav-link">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Categories</span>
+            </a>
+
+            <a href="orders.html" class="admin-nav-link">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span>Orders</span>
+            </a>
+
+            <a href="customers.html" class="admin-nav-link">
+                <i class="fa-solid fa-users"></i>
+                <span>Customers</span>
+            </a>
+
+            <a href="inventory.html" class="admin-nav-link">
+                <i class="fa-solid fa-warehouse"></i>
+                <span>Inventory</span>
+            </a>
+
+            <a href="sales.html" class="admin-nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Sales</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="../customer/index.html" class="admin-nav-link">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>View store</span>
+            </a>
+
+            <button class="admin-nav-link logout-link" id="adminLogout" type="button">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sign out</span>
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ADMIN MAIN CONTENT -->
+    <div class="admin-main">
+
+        <!-- TOPBAR -->
+        <header class="admin-topbar">
+
+            <button
+                class="mobile-sidebar-toggle"
+                id="mobileSidebarToggle"
+                type="button"
+                aria-label="Open navigation"
+                aria-expanded="false"
+            >
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="topbar-heading">
+                <span class="eyebrow">EAGLE ARENA / ADMIN</span>
+                <h1>Overview</h1>
+            </div>
+
+            <div class="topbar-actions">
+
+                <a href="../customer/index.html" class="store-link">
+                    <i class="fa-solid fa-store"></i>
+                    <span>View store</span>
+                </a>
+
+                <div class="admin-profile">
+
+                    <span class="profile-avatar">EA</span>
+
+                    <span class="profile-copy">
+                        <strong id="adminDisplayName">Administrator</strong>
+                        <small>Store admin</small>
+                    </span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD CONTENT -->
+        <main class="admin-content">
+
+            <!-- WELCOME PANEL -->
+            <section class="admin-welcome-panel">
+
+                <div>
+                    <span class="eyebrow">EAGLE ARENA ADMIN</span>
+
+                    <h2>Your store, at a glance.</h2>
+
+                    <p>
+                        Keep track of orders, products and store activity
+                        from one place.
+                    </p>
+                </div>
+
+                <a class="admin-button admin-button-light" href="products.html">
+                    <i class="fa-solid fa-box"></i>
+                    Manage products
+                </a>
+
+            </section>
+
+
+            <!-- STORE STATISTICS -->
+            <section class="admin-stat-grid" aria-label="Store summary">
+
+                <article class="stat-card">
+
+                    <span class="stat-label">Total revenue</span>
+
+                    <strong data-stat="revenue">—</strong>
+
+                    <small data-stat-change="revenue">
+                        Updated from store data
+                    </small>
+
+                    <i class="fa-solid fa-wallet"></i>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <span class="stat-label">Orders</span>
+
+                    <strong data-stat="orders">—</strong>
+
+                    <small data-stat-change="orders">
+                        All-time orders
+                    </small>
+
+                    <i class="fa-solid fa-bag-shopping"></i>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <span class="stat-label">Products</span>
+
+                    <strong data-stat="products">—</strong>
+
+                    <small data-stat-change="products">
+                        Listed in your store
+                    </small>
+
+                    <i class="fa-solid fa-box"></i>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <span class="stat-label">Customers</span>
+
+                    <strong data-stat="customers">—</strong>
+
+                    <small data-stat-change="customers">
+                        Registered accounts
+                    </small>
+
+                    <i class="fa-solid fa-users"></i>
+
+                </article>
+
+            </section>
+
+
+            <!-- DASHBOARD GRID -->
+            <section class="admin-dashboard-grid">
+
+
+                <!-- SALES SUMMARY -->
+                <article class="admin-panel revenue-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <span class="eyebrow">SALES PERFORMANCE</span>
+                            <h3>Store revenue</h3>
+                        </div>
+
+                        <a href="sales.html" class="text-link">
+                            View sales report
+                        </a>
+
+                    </div>
+
+                    <div class="sales-summary">
+
+                        <p>
+                            Your store's revenue and order totals are
+                            available in the summary cards above.
+                        </p>
+
+                        <a href="sales.html" class="admin-button admin-button-outline">
+                            <i class="fa-solid fa-chart-line"></i>
+                            View sales details
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+                <!-- RECENT ORDERS -->
+                <article class="admin-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <span class="eyebrow">LATEST</span>
+                            <h3>Recent orders</h3>
+                        </div>
+
+                        <a href="orders.html" class="text-link">
+                            View all
+                        </a>
+
+                    </div>
+
+                    <div class="compact-list" id="dashboardRecentOrders">
+
+                        <div class="admin-empty-state">
+                            Recent orders will appear here.
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- INVENTORY SNAPSHOT -->
+                <article class="admin-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <span class="eyebrow">STOCK CONTROL</span>
+                            <h3>Inventory snapshot</h3>
+                        </div>
+
+                        <a href="inventory.html" class="text-link">
+                            View inventory
+                        </a>
+
+                    </div>
+
+                    <div class="inventory-summary">
+
+                        <div class="summary-line">
+                            <span>In stock</span>
+                            <strong data-inventory="in-stock">—</strong>
+                        </div>
+
+                        <div class="summary-line">
+                            <span>Low stock</span>
+                            <strong data-inventory="low-stock">—</strong>
+                        </div>
+
+                        <div class="summary-line">
+                            <span>Out of stock</span>
+                            <strong data-inventory="out-of-stock">—</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- QUICK ACTIONS -->
+                <article class="admin-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <span class="eyebrow">SHORTCUTS</span>
+                            <h3>Quick actions</h3>
+                        </div>
+
+                    </div>
+
+                    <div class="quick-actions">
+
+                        <a href="add-product.html">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add product</span>
+                        </a>
+
+                        <a href="categories.html">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>Manage categories</span>
+                        </a>
+
+                        <a href="orders.html">
+                            <i class="fa-solid fa-truck-fast"></i>
+                            <span>Review orders</span>
+                        </a>
+
+                        <a href="sales.html">
+                            <i class="fa-solid fa-chart-column"></i>
+                            <span>Sales report</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+        </main>
+
+
+        <!-- FOOTER -->
+        <footer class="admin-footer">
+
+            <span>
+                © <span data-current-year></span> Eagle Arena
+            </span>
+
+            <span>Store administration</span>
+
+        </footer>
+
+    </div>
+
+</div>
+
+
+<!-- MOBILE SIDEBAR BACKDROP -->
 <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
+
+<!-- JAVASCRIPT -->
 <script src="../assets/js/config.js"></script>
 <script src="../assets/js/api.js"></script>
 <script src="../assets/js/utils.js"></script>
 <script src="../assets/js/auth.js"></script>
 <script src="../assets/js/admin.js"></script>
 <script src="../assets/js/admin-ui.js"></script>
-</body></html>
+
+</body>
+</html>

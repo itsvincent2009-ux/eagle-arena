@@ -5,8 +5,11 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
+    "use strict";
+
     const ordersContainer = document.getElementById("ordersContainer");
     const ordersCount = document.getElementById("ordersCount");
+
 
     /* =====================================
        CURRENCY FORMATTING
@@ -21,6 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }).format(Number(amount) || 0);
 
     }
+
 
     /* =====================================
        DATE FORMATTING
@@ -44,19 +48,46 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
+    /* =====================================
+       HTML ESCAPING
+    ===================================== */
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+
+    }
+
+
     /* =====================================
        STATUS FORMATTING
     ===================================== */
+
+    function formatStatus(status) {
+
+        return String(status || "pending")
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, character => character.toUpperCase());
+
+    }
+
 
     function getStatusClass(status) {
 
         const value = String(status || "pending").toLowerCase();
 
-        if (value.includes("complete") || value.includes("delivered")) {
+        if (value === "delivered" || value === "paid") {
             return "completed";
         }
 
-        if (value.includes("cancel")) {
+        if (value === "cancelled") {
             return "cancelled";
         }
 
@@ -64,13 +95,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     /* =====================================
        EMPTY STATE
     ===================================== */
 
     function showEmptyState() {
 
-        ordersCount.textContent = "0 orders";
+        if (ordersCount) {
+            ordersCount.textContent = "0 orders";
+        }
 
         ordersContainer.innerHTML = `
             <div class="orders-empty">
@@ -96,6 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     /* =====================================
        ERROR STATE
     ===================================== */
@@ -111,36 +146,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <p>${escapeHTML(message)}</p>
 
-                <button class="btn btn-outline-primary mt-2" id="retryOrders">
+                <button
+                    class="btn btn-outline-primary mt-2"
+                    id="retryOrders"
+                    type="button">
+
                     <i class="fa-solid fa-rotate-right me-2"></i>
                     Try Again
+
                 </button>
 
             </div>
         `;
 
-        document.getElementById("retryOrders").addEventListener(
-            "click",
-            loadOrders
-        );
+        document.getElementById("retryOrders")
+            ?.addEventListener("click", loadOrders);
 
     }
 
-    /* =====================================
-       HTML ESCAPING
-    ===================================== */
-
-    function escapeHTML(value) {
-
-        return String(value ?? "").replace(/[&<>"']/g, character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[character]);
-
-    }
 
     /* =====================================
        RENDER ORDERS
@@ -153,17 +176,20 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        ordersCount.textContent = `${orders.length} order${orders.length === 1 ? "" : "s"}`;
+        if (ordersCount) {
+            ordersCount.textContent =
+                `${orders.length} order${orders.length === 1 ? "" : "s"}`;
+        }
 
         ordersContainer.innerHTML = orders.map(order => {
 
-            const orderId = order.id ?? order.order_id ?? "";
+            const orderId = order.id ?? order.order_id ?? "N/A";
 
-            const status = order.status || "Pending";
+            const status = order.status || "pending";
 
-            const date = order.created_at || order.created || order.date;
+            const date = order.created_at;
 
-            const total = order.total_price ?? order.total ?? order.total_amount;
+            const total = order.total_amount ?? 0;
 
             return `
                 <article class="order-item">
@@ -171,17 +197,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div class="order-top">
 
                         <div>
+
                             <div class="order-number">
-                                Order #${escapeHTML(orderId || "N/A")}
+                                Order #${escapeHTML(orderId)}
                             </div>
 
                             <div class="order-date">
                                 Placed on ${formatDate(date)}
                             </div>
+
                         </div>
 
                         <span class="order-status ${getStatusClass(status)}">
-                            ${escapeHTML(status)}
+                            ${escapeHTML(formatStatus(status))}
                         </span>
 
                     </div>
@@ -189,15 +217,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div class="order-bottom">
 
                         <div class="order-total">
+
                             <small>Order Total</small>
-                            <strong>${formatPrice(total)}</strong>
+
+                            <strong>
+                                ${formatPrice(total)}
+                            </strong>
+
                         </div>
 
-                        <a href="order-details.html?id=${encodeURIComponent(orderId)}"
-                           class="view-order-btn">
-                            View Details
-                            <i class="fa-solid fa-arrow-right ms-2"></i>
-                        </a>
+                        <span class="text-muted small">
+                            <i class="fa-solid fa-truck me-1"></i>
+                            Pay on Delivery
+                        </span>
 
                     </div>
 
@@ -208,29 +240,61 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     /* =====================================
        LOAD CUSTOMER ORDERS
     ===================================== */
 
     async function loadOrders() {
 
+        if (
+            typeof Auth === "undefined" ||
+            typeof Auth.requireLogin !== "function"
+        ) {
+
+            showError("Authentication service is unavailable.");
+
+            return;
+
+        }
+
         if (!Auth.requireLogin()) return;
 
         ordersContainer.innerHTML = `
             <div class="orders-loading">
+
                 <i class="fa-solid fa-spinner fa-spin me-2"></i>
                 Loading your orders...
+
             </div>
         `;
 
         try {
 
+            if (
+                typeof Orders === "undefined" ||
+                typeof Orders.getAll !== "function"
+            ) {
+                throw new Error("Orders service is unavailable.");
+            }
+
             const response = await Orders.getAll();
 
-            // Support common DRF response formats.
-            const orders = Array.isArray(response)
-                ? response
-                : response.results || response.orders || [];
+            let orders = [];
+
+            if (Array.isArray(response)) {
+
+                orders = response;
+
+            } else if (Array.isArray(response?.results)) {
+
+                orders = response.results;
+
+            } else if (Array.isArray(response?.orders)) {
+
+                orders = response.orders;
+
+            }
 
             renderOrders(orders);
 
@@ -246,9 +310,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
     /* =====================================
        INITIALIZE
     ===================================== */
+
+    if (!ordersContainer) return;
 
     loadOrders();
 

@@ -1,6 +1,145 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#071a36"><title>Admin sign in | Eagle Arena</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="../assets/css/admin.css"></head>
-<body class="admin-login-body"><main class="admin-login-layout"><section class="admin-login-brand"><a class="admin-brand" href="../customer/index.html"><span class="brand-mark"><i class="fa-solid fa-eagle"></i></span><span class="brand-copy"><strong>EAGLE ARENA</strong><small>STORE ADMINISTRATION</small></span></a><div class="login-brand-copy"><span class="eyebrow">CONTROL YOUR STORE</span><h1>Everything in its place.</h1><p>Manage your catalogue, orders and store operations from one workspace.</p></div><span class="login-brand-foot">© Eagle Arena</span></section>
-<section class="admin-login-side"><form class="admin-login-card" id="adminLoginForm"><a class="login-back-link" href="../customer/index.html"><i class="fa-solid fa-arrow-left"></i> Back to store</a><span class="eyebrow">ADMIN ACCESS</span><h2>Sign in</h2><p>Enter your administrator credentials to continue.</p><label>Email address<input type="email" name="email" id="adminEmail" autocomplete="username" required placeholder="admin@example.com"></label><label>Password<span class="password-field"><input type="password" name="password" id="adminPassword" autocomplete="current-password" required placeholder="Enter your password"><button type="button" id="toggleAdminPassword" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></span></label><button class="admin-button admin-button-primary login-submit" type="submit">Sign in <i class="fa-solid fa-arrow-right"></i></button><p class="form-feedback" id="adminLoginFeedback" role="status"></p></form></section></main>
-<script src="../assets/js/config.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/utils.js"></script><script src="../assets/js/auth.js"></script><script src="../assets/js/admin.js"></script><script src="../assets/js/admin-ui.js"></script></body></html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071a36">
+
+    <title>Admin Sign In | Eagle Arena</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+
+<body class="admin-login-body">
+
+    <main class="admin-login-layout">
+
+        <!-- BRAND SECTION -->
+        <section class="admin-login-brand">
+
+            <a class="admin-brand" href="../customer/index.html">
+                <span class="brand-mark">
+                    <i class="fa-solid fa-eagle"></i>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>EAGLE ARENA</strong>
+                    <small>STORE ADMINISTRATION</small>
+                </span>
+            </a>
+
+            <div class="login-brand-copy">
+                <span class="eyebrow">CONTROL YOUR STORE</span>
+
+                <h1>Everything in its place.</h1>
+
+                <p>
+                    Manage your catalogue, orders and store operations
+                    from one workspace.
+                </p>
+            </div>
+
+            <span class="login-brand-foot">© Eagle Arena</span>
+
+        </section>
+
+
+        <!-- LOGIN SECTION -->
+        <section class="admin-login-side">
+
+            <form class="admin-login-card" id="adminLoginForm">
+
+                <a class="login-back-link" href="../customer/index.html">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to store
+                </a>
+
+                <span class="eyebrow">ADMIN ACCESS</span>
+
+                <h2>Sign in</h2>
+
+                <p>Enter your administrator credentials to continue.</p>
+
+
+                <!-- USERNAME -->
+                <label>
+                    Username
+
+                    <input
+                        type="text"
+                        name="username"
+                        id="adminEmail"
+                        autocomplete="username"
+                        required
+                        placeholder="Enter your admin username">
+                </label>
+
+
+                <!-- PASSWORD -->
+                <label>
+                    Password
+
+                    <span class="password-field">
+
+                        <input
+                            type="password"
+                            name="password"
+                            id="adminPassword"
+                            autocomplete="current-password"
+                            required
+                            placeholder="Enter your password">
+
+                        <button
+                            type="button"
+                            id="toggleAdminPassword"
+                            aria-label="Show password">
+
+                            <i class="fa-regular fa-eye"></i>
+
+                        </button>
+
+                    </span>
+                </label>
+
+
+                <!-- FEEDBACK -->
+                <button
+                    class="admin-button admin-button-primary login-submit"
+                    type="submit">
+
+                    Sign in
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </button>
+
+                <p
+                    class="form-feedback"
+                    id="adminLoginFeedback"
+                    role="status"
+                    aria-live="polite">
+                </p>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/admin.js"></script>
+    <script src="../assets/js/admin-ui.js"></script>
+
+</body>
+</html>

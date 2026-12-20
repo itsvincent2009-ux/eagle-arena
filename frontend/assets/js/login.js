@@ -5,6 +5,8 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
+    "use strict";
+
     const loginForm = document.getElementById("loginForm");
 
     const usernameInput = document.getElementById("username");
@@ -19,6 +21,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const formMessage = document.getElementById("formMessage");
 
+    const rememberMe = document.getElementById("rememberMe");
+
+
+    if (
+        !loginForm ||
+        !usernameInput ||
+        !passwordInput ||
+        !loginButton ||
+        !formMessage ||
+        typeof Auth === "undefined"
+    ) {
+        console.error("Login page initialization failed.");
+        return;
+    }
+
 
     /* =====================================
        SHOW MESSAGE
@@ -27,9 +44,10 @@ document.addEventListener("DOMContentLoaded", () => {
     function showMessage(message, type) {
 
         formMessage.textContent = message;
-        formMessage.className = `form-message ${type}`;
-        formMessage.hidden = false;
 
+        formMessage.className = `form-message ${type}`;
+
+        formMessage.hidden = false;
     }
 
 
@@ -39,15 +57,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function clearMessages() {
 
-        usernameError.textContent = "";
-        passwordError.textContent = "";
+        if (usernameError) {
+            usernameError.textContent = "";
+        }
 
-        usernameInput.closest(".input-wrapper").classList.remove("invalid");
+        if (passwordError) {
+            passwordError.textContent = "";
+        }
 
-        passwordInput.closest(".input-wrapper").classList.remove("invalid");
+        usernameInput.closest(".input-wrapper")
+            ?.classList.remove("invalid");
+
+        passwordInput.closest(".input-wrapper")
+            ?.classList.remove("invalid");
 
         formMessage.hidden = true;
-
     }
 
 
@@ -59,9 +83,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!usernameInput.value.trim()) {
 
-            usernameError.textContent = "Username is required.";
+            if (usernameError) {
+                usernameError.textContent =
+                    "Username is required.";
+            }
 
-            usernameInput.closest(".input-wrapper").classList.add("invalid");
+            usernameInput.closest(".input-wrapper")
+                ?.classList.add("invalid");
 
             return false;
         }
@@ -78,9 +106,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!passwordInput.value) {
 
-            passwordError.textContent = "Password is required.";
+            if (passwordError) {
+                passwordError.textContent =
+                    "Password is required.";
+            }
 
-            passwordInput.closest(".input-wrapper").classList.add("invalid");
+            passwordInput.closest(".input-wrapper")
+                ?.classList.add("invalid");
 
             return false;
         }
@@ -93,22 +125,28 @@ document.addEventListener("DOMContentLoaded", () => {
        PASSWORD VISIBILITY
     ===================================== */
 
-    togglePassword.addEventListener("click", () => {
+    if (togglePassword) {
 
-        const isPassword = passwordInput.type === "password";
+        togglePassword.addEventListener("click", () => {
 
-        passwordInput.type = isPassword ? "text" : "password";
+            const isPassword =
+                passwordInput.type === "password";
 
-        togglePassword.innerHTML = isPassword
-            ? '<i class="far fa-eye-slash"></i>'
-            : '<i class="far fa-eye"></i>';
+            passwordInput.type =
+                isPassword ? "text" : "password";
 
-        togglePassword.setAttribute(
-            "aria-label",
-            isPassword ? "Hide password" : "Show password"
-        );
+            togglePassword.innerHTML = isPassword
+                ? '<i class="far fa-eye-slash"></i>'
+                : '<i class="far fa-eye"></i>';
 
-    });
+            togglePassword.setAttribute(
+                "aria-label",
+                isPassword ? "Hide password" : "Show password"
+            );
+
+        });
+
+    }
 
 
     /* =====================================
@@ -117,19 +155,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     usernameInput.addEventListener("input", () => {
 
-        usernameError.textContent = "";
+        if (usernameError) {
+            usernameError.textContent = "";
+        }
 
-        usernameInput.closest(".input-wrapper").classList.remove("invalid");
+        usernameInput.closest(".input-wrapper")
+            ?.classList.remove("invalid");
 
+        formMessage.hidden = true;
     });
 
 
     passwordInput.addEventListener("input", () => {
 
-        passwordError.textContent = "";
+        if (passwordError) {
+            passwordError.textContent = "";
+        }
 
-        passwordInput.closest(".input-wrapper").classList.remove("invalid");
+        passwordInput.closest(".input-wrapper")
+            ?.classList.remove("invalid");
 
+        formMessage.hidden = true;
     });
 
 
@@ -156,9 +202,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        loginButton.disabled = true;
-
         const originalHTML = loginButton.innerHTML;
+
+        loginButton.disabled = true;
 
         loginButton.innerHTML = `
             <span>Signing in...</span>
@@ -169,13 +215,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const result = await Auth.login(
                 usernameInput.value.trim(),
-                passwordInput.value
+                passwordInput.value,
+                rememberMe ? rememberMe.checked : false
             );
 
             if (!result.success) {
 
                 showMessage(
-                    result.message || "Unable to sign in. Check your details.",
+                    result.message ||
+                    "Unable to sign in. Check your details.",
                     "error"
                 );
 
@@ -193,7 +241,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         } catch (error) {
 
+            console.error("Login error:", error);
+
             showMessage(
+                error.message ||
                 "Something went wrong. Please try again.",
                 "error"
             );
@@ -201,8 +252,8 @@ document.addEventListener("DOMContentLoaded", () => {
         } finally {
 
             loginButton.disabled = false;
-            loginButton.innerHTML = originalHTML;
 
+            loginButton.innerHTML = originalHTML;
         }
 
     });

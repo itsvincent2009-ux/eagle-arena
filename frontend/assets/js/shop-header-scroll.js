@@ -1,4 +1,10 @@
+/* =========================================
+   EAGLE ARENA — MOBILE HEADER SCROLL
+   Hide on Scroll Down, Show on Scroll Up
+========================================= */
+
 document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
 
     const header = document.getElementById("mainHeader");
 
@@ -10,10 +16,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (window.innerWidth > 767) return;
 
-        // Keep header visible while navigation or cart is open
+        /* Keep header visible when an interface is open */
+
         if (
             document.body.classList.contains("mobile-nav-open") ||
-            document.body.classList.contains("cart-open")
+            document.body.classList.contains("cart-open") ||
+            document.getElementById("filterSortPanel")?.classList.contains("active")
         ) {
             header.classList.remove("header-hidden");
             lastScrollY = window.scrollY;
@@ -22,25 +30,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const currentScrollY = window.scrollY;
 
-        // Always show header near the top
+        /* Always show near the top */
+
         if (currentScrollY < 80) {
-
             header.classList.remove("header-hidden");
-
         }
 
-        // Scrolling down: hide header
+        /* Hide when scrolling down */
+
         else if (currentScrollY > lastScrollY + 8) {
-
             header.classList.add("header-hidden");
-
         }
 
-        // Scrolling up: show header
+        /* Show when scrolling up */
+
         else if (currentScrollY < lastScrollY - 8) {
-
             header.classList.remove("header-hidden");
-
         }
 
         lastScrollY = currentScrollY;

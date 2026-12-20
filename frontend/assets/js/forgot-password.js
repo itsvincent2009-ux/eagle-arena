@@ -1,128 +1,132 @@
 /* =========================================
    EAGLE ARENA — FORGOT PASSWORD
    Frontend Validation
+   Backend Integration Pending
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
 
-    const forgotPasswordForm = document.getElementById("forgotPasswordForm");
+    const forgotPasswordForm =
+        document.getElementById("forgotPasswordForm");
 
     const emailInput = document.getElementById("email");
-
     const emailError = document.getElementById("emailError");
-
     const resetButton = document.getElementById("resetButton");
-
     const formMessage = document.getElementById("formMessage");
 
+    if (!forgotPasswordForm || !emailInput || !emailError) {
+        console.error("Eagle Arena: Forgot password form elements are missing.");
+        return;
+    }
 
     /* =====================================
        SHOW MESSAGE
     ===================================== */
 
-    function showMessage(message, type) {
+    function showMessage(message, type = "error") {
+        if (!formMessage) return;
 
         formMessage.textContent = message;
-
         formMessage.className = `form-message ${type}`;
-
         formMessage.hidden = false;
-
     }
 
+    function hideMessage() {
+        if (formMessage) {
+            formMessage.hidden = true;
+            formMessage.textContent = "";
+        }
+    }
+
+    /* =====================================
+       FIELD ERROR HANDLING
+    ===================================== */
+
+    function setEmailError(message) {
+        emailError.textContent = message;
+
+        const wrapper = emailInput.closest(".input-wrapper");
+
+        if (wrapper) {
+            wrapper.classList.add("invalid");
+        }
+    }
+
+    function clearEmailError() {
+        emailError.textContent = "";
+
+        const wrapper = emailInput.closest(".input-wrapper");
+
+        if (wrapper) {
+            wrapper.classList.remove("invalid");
+        }
+    }
 
     /* =====================================
        VALIDATE EMAIL
     ===================================== */
 
     function validateEmail() {
-
         const email = emailInput.value.trim();
 
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!email) {
-
-            emailError.textContent = "Email address is required.";
-
-            emailInput.closest(".input-wrapper").classList.add("invalid");
-
+            setEmailError("Email address is required.");
             return false;
-
         }
 
         if (!emailPattern.test(email)) {
-
-            emailError.textContent = "Enter a valid email address.";
-
-            emailInput.closest(".input-wrapper").classList.add("invalid");
-
+            setEmailError("Enter a valid email address.");
             return false;
-
         }
 
         return true;
-
     }
 
-
     /* =====================================
-       CLEAR ERROR
+       CLEAR ERRORS WHEN TYPING
     ===================================== */
 
     emailInput.addEventListener("input", () => {
-
-        emailError.textContent = "";
-
-        emailInput.closest(".input-wrapper").classList.remove("invalid");
-
-        formMessage.hidden = true;
-
+        clearEmailError();
+        hideMessage();
     });
-
 
     /* =====================================
        FORM SUBMISSION
     ===================================== */
 
     forgotPasswordForm.addEventListener("submit", event => {
-
         event.preventDefault();
 
-        emailError.textContent = "";
-
-        formMessage.hidden = true;
-
-        emailInput.closest(".input-wrapper").classList.remove("invalid");
-
+        clearEmailError();
+        hideMessage();
 
         if (!validateEmail()) {
-
             showMessage(
                 "Please enter a valid email address.",
                 "error"
             );
 
             return;
-
         }
 
-
         /*
-           BACKEND NOT READY
+           BACKEND INTEGRATION PENDING
 
-           This is frontend validation only.
+           No password-reset request is sent.
 
-           No reset email is sent yet.
-           Django password-reset API and email
-           delivery will be connected later.
+           Django password-reset endpoint and
+           email delivery must be confirmed
+           before implementing this feature.
         */
 
         showMessage(
             "Your email address is valid. Password reset requests will be available when the backend is connected.",
             "success"
         );
-
     });
 
 });

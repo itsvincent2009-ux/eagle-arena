@@ -17,14 +17,15 @@ const Auth = (() => {
     }
 
     function getUser() {
-        const user = localStorage.getItem(USER_KEY);
 
-        if (!user) return null;
+        const storedUser = localStorage.getItem(USER_KEY);
+
+        if (!storedUser) return null;
 
         try {
-            return JSON.parse(user);
+            return JSON.parse(storedUser);
         } catch (error) {
-            localStorage.removeItem(USER_KEY);
+            clearUser();
             return null;
         }
     }
@@ -33,31 +34,51 @@ const Auth = (() => {
         localStorage.removeItem(USER_KEY);
     }
 
+    function clearSession() {
+        API.clearTokens();
+        clearUser();
+    }
+
     /* =====================================
        GET AUTHENTICATED USER
        GET /accounts/me/
     ===================================== */
 
     async function getCurrentUser() {
+
         if (!API.isAuthenticated()) {
+            clearUser();
             throw new Error("Please log in first.");
         }
 
-        const user = await API.get("/accounts/me/");
+        try {
 
-        if (
-            !user ||
-            typeof user.id === "undefined" ||
-            typeof user.username !== "string" ||
-            typeof user.email !== "string" ||
-            typeof user.is_staff !== "boolean"
-        ) {
-            throw new Error("Invalid user profile response.");
+            const user = await API.get("/accounts/me/");
+
+            if (
+                !user ||
+                typeof user.id === "undefined" ||
+                typeof user.username !== "string" ||
+                typeof user.email !== "string" ||
+                typeof user.is_staff !== "boolean"
+            ) {
+                throw new Error(
+                    "Invalid user profile response."
+                );
+            }
+
+            saveUser(user);
+
+            return user;
+
+        } catch (error) {
+
+            if (!API.isAuthenticated()) {
+                clearUser();
+            }
+
+            throw error;
         }
-
-        saveUser(user);
-
-        return user;
     }
 
     /* =====================================
@@ -66,12 +87,25 @@ const Auth = (() => {
     ===================================== */
 
     async function register(customerData) {
+
         try {
+
+            if (
+                !customerData ||
+                !customerData.username ||
+                !customerData.email ||
+                !customerData.password
+            ) {
+                throw new Error(
+                    "Please complete all required registration fields."
+                );
+            }
+
             const response = await API.post(
                 "/accounts/register/",
                 {
-                    username: customerData.username,
-                    email: customerData.email,
+                    username: customerData.username.trim(),
+                    email: customerData.email.trim(),
                     password: customerData.password
                 }
             );
@@ -83,9 +117,10 @@ const Auth = (() => {
             };
 
         } catch (error) {
+
             return {
                 success: false,
-                message: error.message,
+                message: error.message || "Registration failed.",
                 errors: error.data || null
             };
         }
@@ -97,23 +132,43 @@ const Auth = (() => {
        GET /accounts/me/
     ===================================== */
 
-    async function login(username, password) {
+    async function login(username, password, rememberMe = true) {
+
         try {
+
+            if (
+                typeof username !== "string" ||
+                !username.trim() ||
+                typeof password !== "string" ||
+                !password
+            ) {
+                throw new Error(
+                    "Enter your username and password."
+                );
+            }
+
             const response = await API.post(
                 "/token/",
                 {
-                    username,
+                    username: username.trim(),
                     password
                 }
             );
 
-            if (!response.access || !response.refresh) {
-                throw new Error("Invalid authentication response.");
+            if (
+                !response ||
+                typeof response.access !== "string" ||
+                typeof response.refresh !== "string"
+            ) {
+                throw new Error(
+                    "Invalid authentication response."
+                );
             }
 
             API.saveTokens(
                 response.access,
-                response.refresh
+                response.refresh,
+                rememberMe === true
             );
 
             const user = await getCurrentUser();
@@ -125,12 +180,12 @@ const Auth = (() => {
             };
 
         } catch (error) {
-            API.clearTokens();
-            clearUser();
+
+            clearSession();
 
             return {
                 success: false,
-                message: error.message,
+                message: error.message || "Login failed.",
                 errors: error.data || null
             };
         }
@@ -141,8 +196,8 @@ const Auth = (() => {
     ===================================== */
 
     function logout() {
-        API.clearTokens();
-        clearUser();
+
+        clearSession();
 
         window.location.href = "login.html";
     }
@@ -160,6 +215,7 @@ const Auth = (() => {
     ===================================== */
 
     function requireLogin() {
+
         if (!isLoggedIn()) {
             window.location.href = "login.html";
             return false;
@@ -170,28 +226,45 @@ const Auth = (() => {
 
     /* =====================================
        REQUIRE ADMIN ACCESS
-       GET /accounts/me/
-       CHECK is_staff
     ===================================== */
 
     async function requireAdmin() {
+
         if (!isLoggedIn()) {
+
+            clearSession();
+
             window.location.href = "login.html";
+
             return false;
         }
 
         try {
+
             const user = await getCurrentUser();
 
             if (user.is_staff !== true) {
-                window.location.href = "../customer/index.html";
+
+                clearSession();
+
+                window.location.href =
+                    "../customer/index.html";
+
                 return false;
             }
 
             return true;
 
         } catch (error) {
-            console.error("Admin verification failed:", error);
+
+            console.error(
+                "Admin verification failed:",
+                error
+            );
+
+            clearSession();
+
+            window.location.href = "login.html";
 
             return false;
         }
@@ -204,8 +277,8 @@ const Auth = (() => {
     window.addEventListener(
         "eagle:session-expired",
         () => {
-            API.clearTokens();
-            clearUser();
+
+            clearSession();
 
             window.location.href = "login.html";
         }
@@ -216,6 +289,7 @@ const Auth = (() => {
     ===================================== */
 
     return {
+
         register,
         login,
         logout,
@@ -226,6 +300,7 @@ const Auth = (() => {
         isLoggedIn,
         requireLogin,
         requireAdmin
+
     };
 
 })();
