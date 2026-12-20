@@ -20,6 +20,10 @@
     <link rel="stylesheet" href="../assets/css/admin.css">
 
     <style>
+        body.admin-auth-pending {
+            visibility: hidden;
+        }
+
         .category-toolbar {
             display: flex;
             justify-content: space-between;
@@ -186,7 +190,7 @@
     </style>
 </head>
 
-<body class="admin-body" data-admin-page="categories">
+<body class="admin-body admin-auth-pending" data-admin-page="categories">
 
     <div class="admin-app" id="adminApp">
 
@@ -211,6 +215,7 @@
             <div class="sidebar-section-label">WORKSPACE</div>
 
             <nav class="admin-nav">
+
                 <a href="dashboard.html" class="admin-nav-link">
                     <i class="fa-solid fa-gauge-high"></i>
                     <span>Dashboard</span>
@@ -245,6 +250,7 @@
                     <i class="fa-solid fa-chart-line"></i>
                     <span>Sales</span>
                 </a>
+
             </nav>
 
             <div class="sidebar-bottom">
@@ -260,6 +266,7 @@
                 </button>
 
             </div>
+
         </aside>
 
         <div class="admin-main">
@@ -293,6 +300,7 @@
                     </div>
 
                 </div>
+
             </header>
 
             <main class="admin-content">
@@ -356,11 +364,13 @@
             </footer>
 
         </div>
+
     </div>
 
     <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
 
     <!-- EDIT CATEGORY DIALOG -->
+
     <dialog class="category-dialog" id="editCategoryDialog">
 
         <div class="category-dialog-content">
@@ -376,6 +386,7 @@
 
                 <div class="category-form-group">
                     <label for="editCategoryName">Category Name</label>
+
                     <input
                         type="text"
                         id="editCategoryName"
@@ -386,6 +397,7 @@
 
                 <div class="category-form-group">
                     <label for="editCategoryDescription">Description</label>
+
                     <textarea
                         id="editCategoryDescription"
                         maxlength="1000"
@@ -423,10 +435,61 @@
 
     </dialog>
 
+    <!-- CORE SCRIPTS -->
+
     <script src="../assets/js/config.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/utils.js"></script>
     <script src="../assets/js/auth.js"></script>
+
+    <!-- ADMIN AUTHORIZATION -->
+
+    <script>
+        (() => {
+            "use strict";
+
+            async function authorizeAdminPage() {
+                try {
+                    if (
+                        typeof Auth === "undefined" ||
+                        typeof Auth.requireAdmin !== "function"
+                    ) {
+                        throw new Error("Authentication service unavailable.");
+                    }
+
+                    const authorized = await Auth.requireAdmin();
+
+                    if (!authorized) {
+                        return;
+                    }
+
+                    const user = Auth.getUser();
+
+                    const displayName = document.getElementById("adminDisplayName");
+
+                    if (displayName && user) {
+                        displayName.textContent =
+                            user.first_name ||
+                            user.username ||
+                            "Administrator";
+                    }
+
+                    document.body.classList.remove("admin-auth-pending");
+
+                } catch (error) {
+                    console.error("Admin page authorization failed:", error);
+
+                    window.location.href = "login.html";
+                }
+            }
+
+            authorizeAdminPage();
+
+        })();
+    </script>
+
+    <!-- ADMIN FUNCTIONALITY -->
+
     <script src="../assets/js/admin.js"></script>
     <script src="../assets/js/admin-ui.js"></script>
     <script src="../assets/js/admin-categories.js"></script>
