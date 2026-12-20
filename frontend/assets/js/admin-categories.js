@@ -1,10 +1,14 @@
 /* =========================================
    EAGLE ARENA — ADMIN CATEGORY MANAGEMENT
-   Category Listing and Editing
+   Category Listing, Editing and Deletion
 ========================================= */
 
 (() => {
     "use strict";
+
+    /* =====================================
+       ELEMENT REFERENCES
+    ===================================== */
 
     const tableBody = document.getElementById("adminCategoriesTable");
 
@@ -13,22 +17,49 @@
 
     const categoryIdInput = document.getElementById("editCategoryId");
     const categoryNameInput = document.getElementById("editCategoryName");
-    const categoryDescriptionInput = document.getElementById("editCategoryDescription");
+    const categoryDescriptionInput = document.getElementById(
+        "editCategoryDescription"
+    );
 
-    const messageElement = document.getElementById("editCategoryMessage");
+    const editMessage = document.getElementById("editCategoryMessage");
     const saveButton = document.getElementById("saveCategoryButton");
     const cancelButton = document.getElementById("cancelCategoryEdit");
 
-    if (!tableBody) return;
+    /* =====================================
+       VALIDATION
+    ===================================== */
 
-    let categories = [];
+    if (!tableBody) {
+        return;
+    }
+
+    if (
+        !editDialog ||
+        !editForm ||
+        !categoryIdInput ||
+        !categoryNameInput ||
+        !categoryDescriptionInput
+    ) {
+        console.error("Category management elements are missing.");
+        return;
+    }
 
     /* =====================================
        HELPERS
     ===================================== */
 
-    function escapeText(value) {
-        return String(value ?? "");
+    function showMessage(message, type = "error") {
+        if (!editMessage) return;
+
+        editMessage.textContent = message;
+        editMessage.className = `category-message ${type}`;
+    }
+
+    function clearMessage() {
+        if (!editMessage) return;
+
+        editMessage.textContent = "";
+        editMessage.className = "category-message";
     }
 
     function getCategoryList(response) {
@@ -47,76 +78,79 @@
         return [];
     }
 
-    function showTableMessage(message) {
-        tableBody.replaceChildren();
-
-        const row = document.createElement("tr");
+    function createCell(value) {
         const cell = document.createElement("td");
-
-        cell.colSpan = 4;
-        cell.className = "table-empty";
-        cell.textContent = message;
-
-        row.appendChild(cell);
-        tableBody.appendChild(row);
+        cell.textContent = value ?? "—";
+        return cell;
     }
 
-    function getProductCount(category) {
-        const count =
-            category.product_count ??
-            category.products_count ??
-            category.products?.length;
+    function createActionButton(text, className, action) {
+        const button = document.createElement("button");
 
-        return Number.isFinite(Number(count))
-            ? Number(count)
-            : "—";
+        button.type = "button";
+        button.textContent = text;
+        button.className = className;
+        button.addEventListener("click", action);
+
+        return button;
     }
 
     /* =====================================
-       RENDER CATEGORIES
+       CATEGORY TABLE
     ===================================== */
 
-    function renderCategories() {
+    function renderCategories(categories) {
         tableBody.replaceChildren();
 
         if (!categories.length) {
-            showTableMessage("No categories have been added yet.");
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 4;
+            cell.textContent = "No categories found.";
+            cell.className = "empty-state";
+
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+
             return;
         }
 
-        categories.forEach(category => {
+        categories.forEach((category) => {
             const row = document.createElement("tr");
 
-            const nameCell = document.createElement("td");
-            const descriptionCell = document.createElement("td");
-            const productsCell = document.createElement("td");
+            const categoryId = category.id;
+            const categoryName = category.name || "Unnamed category";
+            const categoryDescription = category.description || "—";
+
+            const productCount =
+                category.product_count ??
+                category.products_count ??
+                category.total_products ??
+                0;
+
+            row.appendChild(createCell(categoryId));
+            row.appendChild(createCell(categoryName));
+            row.appendChild(createCell(categoryDescription));
+            row.appendChild(createCell(productCount));
+
             const actionsCell = document.createElement("td");
+            actionsCell.className = "category-actions";
 
-            nameCell.textContent = escapeText(category.name);
-
-            descriptionCell.textContent =
-                escapeText(category.description || "No description");
-
-            productsCell.textContent = getProductCount(category);
-
-            const editButton = document.createElement("button");
-
-            editButton.type = "button";
-            editButton.className = "category-edit-button";
-            editButton.innerHTML = '<i class="fa-solid fa-pen"></i> Edit';
-
-            editButton.addEventListener("click", () => {
-                openEditDialog(category);
-            });
-
-            actionsCell.appendChild(editButton);
-
-            row.append(
-                nameCell,
-                descriptionCell,
-                productsCell,
-                actionsCell
+            const editButton = createActionButton(
+                "Edit",
+                "category-edit-button",
+                () => openEditDialog(category)
             );
+
+            const deleteButton = createActionButton(
+                "Delete",
+                "category-delete-button",
+                () => deleteCategory(category)
+            );
+
+            actionsCell.append(editButton, deleteButton);
+            row.appendChild(actionsCell);
 
             tableBody.appendChild(row);
         });
@@ -127,131 +161,154 @@
     ===================================== */
 
     async function loadCategories() {
-        showTableMessage("Loading categories...");
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty-state">
+                    Loading categories...
+                </td>
+            </tr>
+        `;
 
         try {
             const response = await Admin.getCategories();
+            const categories = getCategoryList(response);
 
-            categories = getCategoryList(response);
-
-            renderCategories();
+            renderCategories(categories);
 
         } catch (error) {
-            console.error("Category loading error:", error);
+            console.error("Failed to load categories:", error);
 
-            showTableMessage(
-                error.message || "Unable to load categories."
-            );
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        Unable to load categories. Please try again.
+                    </td>
+                </tr>
+            `;
         }
     }
 
     /* =====================================
-       EDIT CATEGORY DIALOG
+       EDIT CATEGORY
     ===================================== */
 
     function openEditDialog(category) {
-        if (!editDialog || !editForm) return;
+        clearMessage();
 
         categoryIdInput.value = category.id;
-
         categoryNameInput.value = category.name || "";
+        categoryDescriptionInput.value = category.description || "";
 
-        categoryDescriptionInput.value =
-            category.description || "";
-
-        messageElement.textContent = "";
-        messageElement.style.color = "";
-
-        saveButton.disabled = false;
-        saveButton.textContent = "Save Changes";
-
-        editDialog.showModal();
+        if (typeof editDialog.showModal === "function") {
+            editDialog.showModal();
+        } else {
+            editDialog.setAttribute("open", "");
+        }
     }
 
     function closeEditDialog() {
-        if (editDialog?.open) {
+        editForm.reset();
+        clearMessage();
+
+        if (typeof editDialog.close === "function") {
             editDialog.close();
+        } else {
+            editDialog.removeAttribute("open");
         }
-
-        editForm?.reset();
-
-        messageElement.textContent = "";
     }
 
     /* =====================================
        UPDATE CATEGORY
     ===================================== */
 
-    async function updateCategory(event) {
+    editForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const categoryId = categoryIdInput.value;
-
+        const categoryId = categoryIdInput.value.trim();
         const name = categoryNameInput.value.trim();
+        const description = categoryDescriptionInput.value.trim();
 
-        const description =
-            categoryDescriptionInput.value.trim();
-
-        if (!categoryId || !name) {
-            messageElement.textContent =
-                "Please provide a valid category name.";
-
-            messageElement.style.color = "#dc2626";
+        if (!categoryId) {
+            showMessage("Invalid category ID.");
             return;
         }
 
-        saveButton.disabled = true;
-        saveButton.textContent = "Saving...";
+        if (!name) {
+            showMessage("Category name is required.");
+            categoryNameInput.focus();
+            return;
+        }
 
-        messageElement.textContent = "";
+        const payload = {
+            name,
+            description
+        };
 
         try {
-            await Admin.updateCategory(categoryId, {
-                name,
-                description
-            });
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
 
-            messageElement.textContent =
-                "Category updated successfully.";
+            await Admin.updateCategory(categoryId, payload);
 
-            messageElement.style.color = "#15803d";
-
+            closeEditDialog();
             await loadCategories();
 
-            setTimeout(() => {
-                closeEditDialog();
-            }, 700);
-
         } catch (error) {
-            console.error("Category update error:", error);
+            console.error("Category update failed:", error);
 
-            messageElement.textContent =
-                error.message || "Unable to update category.";
-
-            messageElement.style.color = "#dc2626";
+            showMessage(
+                error.message || "Unable to update category."
+            );
 
         } finally {
             saveButton.disabled = false;
             saveButton.textContent = "Save Changes";
         }
-    }
-
-    /* =====================================
-       EVENT LISTENERS
-    ===================================== */
-
-    editForm?.addEventListener("submit", updateCategory);
-
-    cancelButton?.addEventListener("click", closeEditDialog);
-
-    editDialog?.addEventListener("click", event => {
-        if (event.target === editDialog) {
-            closeEditDialog();
-        }
     });
 
     /* =====================================
-       INITIALIZE
+       DELETE CATEGORY
+    ===================================== */
+
+    async function deleteCategory(category) {
+        const categoryName = category.name || "this category";
+
+        const confirmed = window.confirm(
+            `Are you sure you want to delete "${categoryName}"?\n\n` +
+            "This action cannot be undone."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            await Admin.deleteCategory(category.id);
+
+            window.alert("Category deleted successfully.");
+
+            await loadCategories();
+
+        } catch (error) {
+            console.error("Category deletion failed:", error);
+
+            window.alert(
+                error.message ||
+                "Unable to delete category. It may still contain products."
+            );
+        }
+    }
+
+    /* =====================================
+       CANCEL EDITING
+    ===================================== */
+
+    if (cancelButton) {
+        cancelButton.addEventListener("click", closeEditDialog);
+    }
+
+    /* =====================================
+       INITIALIZATION
     ===================================== */
 
     document.addEventListener("DOMContentLoaded", loadCategories);
