@@ -21,6 +21,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from orders.views import AdminDashboardView
+from accounts.views import AdminCustomerListView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -34,5 +35,10 @@ urlpatterns = [
         'api/v1/admin/dashboard/',
         AdminDashboardView.as_view(),
         name='admin_dashboard'
+    ),
+    path(
+        'api/v1/admin/customers/',
+        AdminCustomerListView.as_view(),
+        name='admin_customers'
     ),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

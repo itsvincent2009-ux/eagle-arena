@@ -1,7 +1,7 @@
 
 from rest_framework import serializers
 from django.contrib.auth.models import User
-
+from django.contrib.auth import get_user_model
 
 class RegisterSerializer(serializers.ModelSerializer):
 
@@ -19,3 +19,21 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
 
         return user
+
+User = get_user_model()
+
+class AdminCustomerSerializer(serializers.ModelSerializer):
+    total_orders = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = User
+        fields = [
+            'id',
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'date_joined',
+            'is_active',
+            'total_orders',
+        ]
