@@ -1,4 +1,3 @@
-```javascript
 /* =========================================
    EAGLE ARENA — ADMIN SERVICE
    Django REST API Integration
@@ -358,4 +357,3 @@ const Admin = (() => {
     };
 
 })();
-```
