@@ -7,14 +7,12 @@
 
     <title>Add Category | Eagle Arena Admin</title>
 
-    <!-- GOOGLE FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
-    <!-- FONT AWESOME -->
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
@@ -53,8 +51,6 @@
             margin: auto;
             padding: 35px 25px;
         }
-
-        /* PAGE HEADER */
 
         .page-header {
             display: flex;
@@ -99,8 +95,6 @@
             font-size: 22px;
         }
 
-        /* FORM LAYOUT */
-
         .form-layout {
             display: grid;
             grid-template-columns: 1fr 340px;
@@ -129,8 +123,6 @@
             font-size: 13px;
             margin-bottom: 25px;
         }
-
-        /* FORM FIELDS */
 
         .form-group {
             margin-bottom: 22px;
@@ -181,9 +173,8 @@
             margin-top: 8px;
         }
 
-        /* IMAGE UPLOAD */
-
         .image-upload {
+            display: block;
             border: 2px dashed #cbd7e6;
             border-radius: 10px;
             padding: 25px 15px;
@@ -244,8 +235,6 @@
             cursor: pointer;
         }
 
-        /* STATUS */
-
         .status-box {
             display: flex;
             align-items: center;
@@ -278,8 +267,6 @@
             font-size: 13px;
         }
 
-        /* BUTTONS */
-
         .form-actions {
             display: flex;
             justify-content: flex-end;
@@ -311,6 +298,11 @@
             background: var(--ea-blue);
         }
 
+        .admin-button-primary:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
         .admin-button-secondary {
             background: #fff;
             color: var(--ea-text);
@@ -321,7 +313,28 @@
             background: #f4f6fa;
         }
 
-        /* RESPONSIVE */
+        .form-message {
+            display: none;
+            padding: 13px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .form-message.success {
+            display: block;
+            background: #e9f8ef;
+            color: #187a42;
+            border: 1px solid #b9e7ca;
+        }
+
+        .form-message.error {
+            display: block;
+            background: #fff0f0;
+            color: #b42323;
+            border: 1px solid #f2c1c1;
+        }
 
         @media(max-width: 850px) {
             .form-layout {
@@ -356,14 +369,11 @@
             }
         }
     </style>
-
 </head>
 
 <body>
 
     <main class="page-container">
-
-        <!-- PAGE HEADER -->
 
         <header class="page-header">
 
@@ -388,12 +398,12 @@
 
         </header>
 
+        <div id="categoryMessage" class="form-message" role="alert"
+            aria-live="polite"></div>
 
         <form id="categoryForm">
 
             <div class="form-layout">
-
-                <!-- LEFT COLUMN -->
 
                 <div>
 
@@ -405,24 +415,18 @@
                             Enter the basic information for this category.
                         </p>
 
-
                         <div class="form-group">
 
                             <label class="form-label" for="categoryName">
                                 Category Name <span class="required">*</span>
                             </label>
 
-                            <input
-                                type="text"
-                                id="categoryName"
-                                name="name"
+                            <input type="text" id="categoryName" name="name"
                                 class="form-control"
                                 placeholder="e.g. Smartphones"
-                                required
-                                maxlength="100">
+                                required maxlength="100">
 
                         </div>
-
 
                         <div class="form-group">
 
@@ -430,8 +434,7 @@
                                 Description
                             </label>
 
-                            <textarea
-                                id="categoryDescription"
+                            <textarea id="categoryDescription"
                                 name="description"
                                 class="form-control"
                                 placeholder="Describe the products in this category..."
@@ -445,17 +448,14 @@
 
                     </section>
 
-
-                    <!-- CATEGORY IMAGE -->
-
                     <section class="form-card">
 
                         <h2 class="card-title">Category Image</h2>
 
                         <p class="card-description">
-                            Upload an image to represent this category.
+                            Image preview is available, but category image
+                            upload is not connected to the confirmed API.
                         </p>
-
 
                         <label class="image-upload" for="categoryImage">
 
@@ -464,7 +464,7 @@
                             </div>
 
                             <p class="upload-title">
-                                Click to upload an image
+                                Click to preview an image
                             </p>
 
                             <p class="upload-description">
@@ -473,20 +473,20 @@
 
                         </label>
 
-                        <input
-                            type="file"
-                            id="categoryImage"
-                            name="image"
+                        <input type="file" id="categoryImage"
                             accept="image/png,image/jpeg,image/webp">
-
 
                         <div class="image-preview" id="imagePreview">
 
-                            <img id="previewImage" src="" alt="Category preview">
+                            <img id="previewImage" src=""
+                                alt="Category preview">
 
-                            <button type="button" class="remove-image" id="removeImage">
+                            <button type="button" class="remove-image"
+                                id="removeImage">
+
                                 <i class="fa-solid fa-trash"></i>
                                 Remove image
+
                             </button>
 
                         </div>
@@ -495,9 +495,6 @@
 
                 </div>
 
-
-                <!-- RIGHT COLUMN -->
-
                 <div>
 
                     <section class="form-card">
@@ -505,9 +502,8 @@
                         <h2 class="card-title">Category Settings</h2>
 
                         <p class="card-description">
-                            Control the visibility of this category.
+                            Category visibility settings.
                         </p>
-
 
                         <div class="form-group">
 
@@ -522,15 +518,15 @@
                                     <p class="status-title">Visibility</p>
 
                                     <p class="status-description">
-                                        Choose whether this category is active.
+                                        Status selection is not connected
+                                        to the confirmed backend fields.
                                     </p>
 
                                 </div>
 
-                                <select
-                                    name="status"
-                                    id="categoryStatus"
-                                    class="status-select">
+                                <select id="categoryStatus"
+                                    class="status-select"
+                                    disabled>
 
                                     <option value="active">Active</option>
                                     <option value="inactive">Inactive</option>
@@ -543,9 +539,6 @@
 
                     </section>
 
-
-                    <!-- ACTIONS -->
-
                     <section class="form-card">
 
                         <h2 class="card-title">Publish Category</h2>
@@ -557,8 +550,8 @@
                         <div class="form-actions"
                             style="flex-direction: column;">
 
-                            <button
-                                type="submit"
+                            <button type="submit"
+                                id="saveCategoryButton"
                                 class="admin-button admin-button-primary">
 
                                 <i class="fa-solid fa-plus"></i>
@@ -586,18 +579,47 @@
 
     </main>
 
+    <!-- API DEPENDENCIES -->
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/admin.js"></script>
 
     <script>
+
+        "use strict";
 
         const categoryImage = document.getElementById("categoryImage");
         const imagePreview = document.getElementById("imagePreview");
         const previewImage = document.getElementById("previewImage");
         const removeImage = document.getElementById("removeImage");
 
+        const categoryForm = document.getElementById("categoryForm");
+        const categoryMessage = document.getElementById("categoryMessage");
+        const saveCategoryButton = document.getElementById("saveCategoryButton");
+
         let selectedImageURL = null;
 
 
-        // IMAGE PREVIEW
+        /* =====================================
+           MESSAGE HANDLING
+        ===================================== */
+
+        function showMessage(message, type) {
+
+            categoryMessage.textContent = message;
+            categoryMessage.className = `form-message ${type}`;
+
+            categoryMessage.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+        }
+
+
+        /* =====================================
+           IMAGE PREVIEW
+        ===================================== */
 
         categoryImage.addEventListener("change", function () {
 
@@ -613,7 +635,10 @@
 
             if (!allowedTypes.includes(file.type)) {
 
-                alert("Please select a PNG, JPG or WEBP image.");
+                showMessage(
+                    "Please select a PNG, JPG or WEBP image.",
+                    "error"
+                );
 
                 this.value = "";
                 return;
@@ -622,7 +647,10 @@
 
             if (file.size > 5 * 1024 * 1024) {
 
-                alert("Image size must not exceed 5MB.");
+                showMessage(
+                    "Image size must not exceed 5MB.",
+                    "error"
+                );
 
                 this.value = "";
                 return;
@@ -641,55 +669,119 @@
         });
 
 
-        // REMOVE IMAGE
+        /* =====================================
+           REMOVE IMAGE
+        ===================================== */
 
         removeImage.addEventListener("click", function () {
 
             categoryImage.value = "";
-
             previewImage.src = "";
-
             imagePreview.style.display = "none";
 
             if (selectedImageURL) {
+
                 URL.revokeObjectURL(selectedImageURL);
                 selectedImageURL = null;
+
             }
 
         });
 
 
-        // FORM SUBMISSION
+        /* =====================================
+           CREATE CATEGORY
+        ===================================== */
 
-        document.getElementById("categoryForm").addEventListener("submit", function (e) {
+        categoryForm.addEventListener("submit", async function (e) {
 
             e.preventDefault();
 
-            const categoryName = document.getElementById("categoryName").value.trim();
+            const name = document.getElementById("categoryName")
+                .value.trim();
 
-            if (!categoryName) {
+            const description = document.getElementById(
+                "categoryDescription"
+            ).value.trim();
 
-                alert("Please enter a category name.");
+            if (!name) {
+
+                showMessage(
+                    "Please enter a category name.",
+                    "error"
+                );
+
                 return;
 
             }
 
-            /*
-             * API INTEGRATION PENDING
-             *
-             * This form currently handles the frontend only.
-             * We will connect it to Victor's Django Categories API
-             * after confirming the endpoint and request format.
-             */
+            if (typeof Admin === "undefined") {
 
-            alert(
-                "The category form is ready. Database integration is pending."
-            );
+                showMessage(
+                    "Admin service could not be loaded. Check the API scripts.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            saveCategoryButton.disabled = true;
+
+            saveCategoryButton.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+            categoryMessage.className = "form-message";
+
+            try {
+
+                await Admin.addCategory({
+                    name: name,
+                    description: description
+                });
+
+                showMessage(
+                    "Category created successfully. Redirecting...",
+                    "success"
+                );
+
+                categoryForm.reset();
+
+                if (selectedImageURL) {
+
+                    URL.revokeObjectURL(selectedImageURL);
+                    selectedImageURL = null;
+
+                }
+
+                previewImage.src = "";
+                imagePreview.style.display = "none";
+
+                setTimeout(function () {
+
+                    window.location.href = "categories.html";
+
+                }, 1200);
+
+            } catch (error) {
+
+                console.error("Category creation failed:", error);
+
+                showMessage(
+                    error.message || "Unable to create category. Please try again.",
+                    "error"
+                );
+
+                saveCategoryButton.disabled = false;
+
+                saveCategoryButton.innerHTML =
+                    '<i class="fa-solid fa-plus"></i> Save Category';
+
+            }
 
         });
 
     </script>
 
 </body>
-
 </html>
