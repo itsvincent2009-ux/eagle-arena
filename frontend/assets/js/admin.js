@@ -7,6 +7,9 @@
 const Admin = (() => {
     "use strict";
 
+    const API_BASE_URL =
+        window.EAGLE_ARENA_CONFIG.API_BASE_URL.replace(/\/+$/, "");
+
     /* =====================================
        ERROR HANDLING
     ===================================== */
@@ -51,11 +54,87 @@ const Admin = (() => {
 
     /* =====================================
        PRODUCTS
+       GET /api/v1/admin/products/
+
+       Supports Django REST Framework
+       pagination:
+       count, next, previous, results
     ===================================== */
 
     async function getProducts() {
-        return API.get("/admin/products/");
+
+        const products = [];
+        const visitedPages = new Set();
+
+        let currentUrl = new URL(
+            `${API_BASE_URL}/admin/products/`
+        );
+
+        const baseUrl = new URL(API_BASE_URL);
+
+        const basePath = baseUrl.pathname.replace(/\/+$/, "");
+
+        while (currentUrl) {
+
+            // Only allow requests to the configured API server.
+            if (
+                currentUrl.origin !== baseUrl.origin ||
+                !currentUrl.pathname.startsWith(`${basePath}/`)
+            ) {
+                throw new Error(
+                    "Invalid product pagination URL."
+                );
+            }
+
+            const pageKey =
+                currentUrl.pathname + currentUrl.search;
+
+            if (visitedPages.has(pageKey)) {
+                throw new Error(
+                    "Repeated product pagination page detected."
+                );
+            }
+
+            visitedPages.add(pageKey);
+
+            const endpoint =
+                currentUrl.pathname.slice(basePath.length) +
+                currentUrl.search;
+
+            const response = await API.get(endpoint);
+
+            // Support a direct array response if pagination is disabled.
+            if (Array.isArray(response)) {
+                products.push(...response);
+                break;
+            }
+
+            if (
+                !response ||
+                !Array.isArray(response.results)
+            ) {
+                throw new Error(
+                    "Invalid products response from the server."
+                );
+            }
+
+            products.push(...response.results);
+
+            // Stop when there are no more pages.
+            if (!response.next) {
+                break;
+            }
+
+            // Resolve absolute or relative next-page URLs.
+            currentUrl = new URL(
+                response.next,
+                currentUrl
+            );
+        }
+
+        return products;
     }
+
 
     async function getProduct(productId) {
         validateId(productId, "Product ID");
