@@ -1,156 +1,435 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071a36">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071a36">
 
-<title>Categories | Eagle Arena Admin</title>
+    <title>Categories | Eagle Arena Admin</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../assets/css/admin.css">
+
+    <style>
+        .category-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .category-add-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 17px;
+            border: 0;
+            border-radius: 9px;
+            background: #1455a0;
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .2s ease;
+        }
+
+        .category-add-button:hover {
+            background: #071a36;
+            color: #fff;
+        }
+
+        .category-edit-button {
+            padding: 7px 12px;
+            border: 1px solid #d9e2ef;
+            border-radius: 7px;
+            background: #fff;
+            color: #1455a0;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .category-edit-button:hover {
+            background: #edf4fc;
+        }
+
+        .category-edit-button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .category-dialog {
+            width: min(460px, calc(100% - 32px));
+            padding: 0;
+            border: 0;
+            border-radius: 14px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+        }
+
+        .category-dialog::backdrop {
+            background: rgba(7, 26, 54, .6);
+        }
+
+        .category-dialog-content {
+            padding: 25px;
+        }
+
+        .category-dialog-heading {
+            margin-bottom: 22px;
+        }
+
+        .category-dialog-heading h2 {
+            margin: 0 0 6px;
+            color: #071a36;
+            font-family: Manrope, sans-serif;
+            font-size: 21px;
+        }
+
+        .category-dialog-heading p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .category-form-group {
+            margin-bottom: 17px;
+        }
+
+        .category-form-group label {
+            display: block;
+            margin-bottom: 7px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .category-form-group input,
+        .category-form-group textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #d9e2ef;
+            border-radius: 8px;
+            outline: none;
+            font: inherit;
+        }
+
+        .category-form-group input:focus,
+        .category-form-group textarea:focus {
+            border-color: #1455a0;
+            box-shadow: 0 0 0 3px rgba(20, 85, 160, .1);
+        }
+
+        .category-form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .category-dialog-message {
+            min-height: 20px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .category-dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .category-dialog-actions button {
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .category-cancel-button {
+            border: 1px solid #d9e2ef;
+            background: #fff;
+            color: #334155;
+        }
+
+        .category-save-button {
+            border: 0;
+            background: #1455a0;
+            color: #fff;
+        }
+
+        .category-save-button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        @media (max-width: 600px) {
+            .category-toolbar {
+                align-items: stretch;
+            }
+
+            .category-add-button {
+                width: 100%;
+            }
+
+            .category-dialog-content {
+                padding: 20px;
+            }
+        }
+    </style>
 </head>
 
 <body class="admin-body" data-admin-page="categories">
 
-<div class="admin-app" id="adminApp">
+    <div class="admin-app" id="adminApp">
 
-<aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
 
-<a class="admin-brand" href="dashboard.html">
-<span class="brand-mark"><i class="fa-solid fa-eagle"></i></span>
-<span class="brand-copy">
-<strong>EAGLE ARENA</strong>
-<small>ADMIN PANEL</small>
-</span>
-</a>
+            <a class="admin-brand" href="dashboard.html">
+                <span class="brand-mark">
+                    <i class="fa-solid fa-eagle"></i>
+                </span>
 
-<button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">
-<i class="fa-solid fa-angles-left"></i>
-</button>
+                <span class="brand-copy">
+                    <strong>EAGLE ARENA</strong>
+                    <small>ADMIN PANEL</small>
+                </span>
+            </a>
 
-<div class="sidebar-section-label">WORKSPACE</div>
+            <button class="sidebar-toggle" id="sidebarToggle"
+                type="button" aria-label="Collapse sidebar" aria-expanded="true">
+                <i class="fa-solid fa-angles-left"></i>
+            </button>
 
-<nav class="admin-nav">
-<a href="dashboard.html" class="admin-nav-link"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
-<a href="products.html" class="admin-nav-link"><i class="fa-solid fa-box"></i><span>Products</span></a>
-<a href="categories.html" class="admin-nav-link active"><i class="fa-solid fa-layer-group"></i><span>Categories</span></a>
-<a href="orders.html" class="admin-nav-link"><i class="fa-solid fa-bag-shopping"></i><span>Orders</span></a>
-<a href="customers.html" class="admin-nav-link"><i class="fa-solid fa-users"></i><span>Customers</span></a>
-<a href="inventory.html" class="admin-nav-link"><i class="fa-solid fa-warehouse"></i><span>Inventory</span></a>
-<a href="sales.html" class="admin-nav-link"><i class="fa-solid fa-chart-line"></i><span>Sales</span></a>
-</nav>
+            <div class="sidebar-section-label">WORKSPACE</div>
 
-<div class="sidebar-bottom">
+            <nav class="admin-nav">
+                <a href="dashboard.html" class="admin-nav-link">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
 
-<a href="../customer/index.html" class="admin-nav-link">
-<i class="fa-solid fa-arrow-up-right-from-square"></i>
-<span>View store</span>
-</a>
+                <a href="products.html" class="admin-nav-link">
+                    <i class="fa-solid fa-box"></i>
+                    <span>Products</span>
+                </a>
 
-<button class="admin-nav-link logout-link" id="adminLogout" type="button">
-<i class="fa-solid fa-right-from-bracket"></i>
-<span>Sign out</span>
-</button>
+                <a href="categories.html" class="admin-nav-link active">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Categories</span>
+                </a>
 
-</div>
-</aside>
+                <a href="orders.html" class="admin-nav-link">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span>Orders</span>
+                </a>
 
-<div class="admin-main">
+                <a href="customers.html" class="admin-nav-link">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Customers</span>
+                </a>
 
-<header class="admin-topbar">
+                <a href="inventory.html" class="admin-nav-link">
+                    <i class="fa-solid fa-warehouse"></i>
+                    <span>Inventory</span>
+                </a>
 
-<button class="mobile-sidebar-toggle" id="mobileSidebarToggle" type="button" aria-label="Open navigation" aria-expanded="false">
-<i class="fa-solid fa-bars"></i>
-</button>
+                <a href="sales.html" class="admin-nav-link">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Sales</span>
+                </a>
+            </nav>
 
-<div class="topbar-heading">
-<span class="eyebrow">EAGLE ARENA / ADMIN</span>
-<h1>Categories</h1>
-</div>
+            <div class="sidebar-bottom">
 
-<div class="topbar-actions">
+                <a href="../customer/index.html" class="admin-nav-link">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>View store</span>
+                </a>
 
-<a href="../customer/index.html" class="store-link">
-<i class="fa-solid fa-store"></i>
-<span>View store</span>
-</a>
+                <button class="admin-nav-link logout-link" id="adminLogout" type="button">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sign out</span>
+                </button>
 
-<div class="admin-profile">
-<span class="profile-avatar">EA</span>
-<span class="profile-copy">
-<strong id="adminDisplayName">Administrator</strong>
-<small>Store admin</small>
-</span>
-</div>
+            </div>
+        </aside>
 
-</div>
-</header>
+        <div class="admin-main">
 
-<main class="admin-content">
+            <header class="admin-topbar">
 
-<section class="admin-page-toolbar">
-<div>
-<p>Organise and review the product categories in your store.</p>
-</div>
-</section>
+                <button class="mobile-sidebar-toggle" id="mobileSidebarToggle"
+                    type="button" aria-label="Open navigation" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
 
-<section class="admin-panel">
+                <div class="topbar-heading">
+                    <span class="eyebrow">EAGLE ARENA / ADMIN</span>
+                    <h1>Categories</h1>
+                </div>
 
-<div class="panel-heading">
-<div>
-<span class="eyebrow">CATALOGUE</span>
-<h3>All Categories</h3>
-</div>
-</div>
+                <div class="topbar-actions">
 
-<div class="admin-table-wrap">
+                    <a href="../customer/index.html" class="store-link">
+                        <i class="fa-solid fa-store"></i>
+                        <span>View store</span>
+                    </a>
 
-<table class="admin-table">
+                    <div class="admin-profile">
+                        <span class="profile-avatar">EA</span>
 
-<thead>
-<tr>
-<th>Category</th>
-<th>Description</th>
-<th>Products</th>
-</tr>
-</thead>
+                        <span class="profile-copy">
+                            <strong id="adminDisplayName">Administrator</strong>
+                            <small>Store admin</small>
+                        </span>
+                    </div>
 
-<tbody id="adminCategoriesTable">
-<tr>
-<td colspan="3" class="table-empty">
-Categories will appear here when loaded.
-</td>
-</tr>
-</tbody>
+                </div>
+            </header>
 
-</table>
+            <main class="admin-content">
 
-</div>
+                <section class="admin-page-toolbar category-toolbar">
 
-</section>
+                    <div>
+                        <p>Organise and manage the product categories in your store.</p>
+                    </div>
 
-</main>
+                    <a href="add-category.html" class="category-add-button">
+                        <i class="fa-solid fa-plus"></i>
+                        Add Category
+                    </a>
 
-<footer class="admin-footer">
-<span>© <span data-current-year></span> Eagle Arena</span>
-<span>Store administration</span>
-</footer>
+                </section>
 
-</div>
-</div>
+                <section class="admin-panel">
 
-<div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+                    <div class="panel-heading">
 
-<script src="../assets/js/config.js"></script>
-<script src="../assets/js/api.js"></script>
-<script src="../assets/js/utils.js"></script>
-<script src="../assets/js/auth.js"></script>
-<script src="../assets/js/admin.js"></script>
-<script src="../assets/js/admin-ui.js"></script>
+                        <div>
+                            <span class="eyebrow">CATALOGUE</span>
+                            <h3>All Categories</h3>
+                        </div>
+
+                    </div>
+
+                    <div class="admin-table-wrap">
+
+                        <table class="admin-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Products</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="adminCategoriesTable">
+                                <tr>
+                                    <td colspan="4" class="table-empty">
+                                        Loading categories...
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+            </main>
+
+            <footer class="admin-footer">
+                <span>© <span data-current-year></span> Eagle Arena</span>
+                <span>Store administration</span>
+            </footer>
+
+        </div>
+    </div>
+
+    <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
+    <!-- EDIT CATEGORY DIALOG -->
+    <dialog class="category-dialog" id="editCategoryDialog">
+
+        <div class="category-dialog-content">
+
+            <div class="category-dialog-heading">
+                <h2>Edit Category</h2>
+                <p>Update the category name and description.</p>
+            </div>
+
+            <form id="editCategoryForm">
+
+                <input type="hidden" id="editCategoryId">
+
+                <div class="category-form-group">
+                    <label for="editCategoryName">Category Name</label>
+                    <input
+                        type="text"
+                        id="editCategoryName"
+                        maxlength="150"
+                        required
+                    >
+                </div>
+
+                <div class="category-form-group">
+                    <label for="editCategoryDescription">Description</label>
+                    <textarea
+                        id="editCategoryDescription"
+                        maxlength="1000"
+                    ></textarea>
+                </div>
+
+                <div
+                    class="category-dialog-message"
+                    id="editCategoryMessage"
+                    role="status"
+                    aria-live="polite">
+                </div>
+
+                <div class="category-dialog-actions">
+
+                    <button
+                        type="button"
+                        class="category-cancel-button"
+                        id="cancelCategoryEdit">
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="category-save-button"
+                        id="saveCategoryButton">
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </dialog>
+
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/admin.js"></script>
+    <script src="../assets/js/admin-ui.js"></script>
+    <script src="../assets/js/admin-categories.js"></script>
 
 </body>
 </html>
