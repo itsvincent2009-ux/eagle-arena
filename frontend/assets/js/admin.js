@@ -282,38 +282,44 @@ const Admin = (() => {
     ===================================== */
 
     async function getCustomers(params = {}) {
-        if (
-            !params ||
-            typeof params !== "object" ||
-            Array.isArray(params)
-        ) {
-            throw new Error("Invalid customer request parameters.");
-        }
-
-        const query = new URLSearchParams();
-
-        const search = String(params.search || "").trim();
-
-        if (search) {
-            query.set("search", search);
-        }
-
-        if (params.page !== undefined && params.page !== null) {
-            const page = Number(params.page);
-
-            if (!Number.isInteger(page) || page < 1) {
-                throw new Error("Invalid customer page number.");
-            }
-
-            query.set("page", String(page));
-        }
-
-        const endpoint = `/admin/customers/${
-            query.toString() ? `?${query.toString()}` : ""
-        }`;
-
-        return API.get(endpoint);
+    if (
+        !params ||
+        typeof params !== "object" ||
+        Array.isArray(params)
+    ) {
+        throw new Error("Invalid customer request parameters.");
     }
+
+    const query = new URLSearchParams();
+
+    const search = String(params.search || "").trim();
+
+    if (search) {
+        query.set("search", search);
+    }
+
+    const page = Number(params.page || 1);
+    const pageSize = Number(params.page_size || 10);
+
+    if (!Number.isInteger(page) || page < 1) {
+        throw new Error("Invalid customer page number.");
+    }
+
+    if (
+        !Number.isInteger(pageSize) ||
+        pageSize < 1 ||
+        pageSize > 50
+    ) {
+        throw new Error("Page size must be between 1 and 50.");
+    }
+
+    query.set("page", String(page));
+    query.set("page_size", String(pageSize));
+
+    return API.get(
+        `/admin/customers/?${query.toString()}`
+    );
+}
 
     /* =====================================
        PUBLIC SERVICE METHODS
