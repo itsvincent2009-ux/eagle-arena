@@ -23,6 +23,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from orders.views import AdminDashboardView
 from accounts.views import AdminCustomerListView
 
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/', include('products.urls')),
@@ -41,4 +42,5 @@ urlpatterns = [
         AdminCustomerListView.as_view(),
         name='admin_customers'
     ),
+    path('api/v1/', include('communications.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

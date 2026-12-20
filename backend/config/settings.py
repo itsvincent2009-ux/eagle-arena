@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'accounts',
     'cart',
     'orders',
+    'communications',
 ]
 
 MIDDLEWARE = [
@@ -192,3 +193,6 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:80",
     "https://eagle-arena-56mh.netlify.app",
 ]
+
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'Eagle Arena <noreply@eaglearena.com>'
