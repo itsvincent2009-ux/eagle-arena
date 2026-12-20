@@ -38,11 +38,10 @@ const Admin = (() => {
         }
     }
 
+
     /* =====================================
        DASHBOARD
-       
        GET /api/v1/admin/dashboard/
-       Admin JWT required.
     ===================================== */
 
     async function getDashboard() {
@@ -52,14 +51,6 @@ const Admin = (() => {
 
     /* =====================================
        PRODUCTS
-
-       GET    /api/v1/admin/products/
-       POST   /api/v1/admin/products/
-       GET    /api/v1/admin/products/<id>/
-       PATCH  /api/v1/admin/products/<id>/
-       DELETE /api/v1/admin/products/<id>/
-
-       Admin JWT required.
     ===================================== */
 
     async function getProducts() {
@@ -101,15 +92,6 @@ const Admin = (() => {
 
     /* =====================================
        PRODUCT IMAGE UPLOAD
-
-       POST /api/v1/admin/products/<id>/images/
-
-       Content-Type: multipart/form-data
-       Admin JWT required.
-
-       FormData fields:
-       - image (required)
-       - is_primary (optional)
     ===================================== */
 
     async function uploadProductImage(productId, formData) {
@@ -133,43 +115,57 @@ const Admin = (() => {
     /* =====================================
        CATEGORIES
 
-       Admin category CRUD endpoints have
-       not yet been confirmed by the backend.
+       GET    /api/v1/admin/categories/
+       POST   /api/v1/admin/categories/
+       PATCH  /api/v1/admin/categories/<id>/
     ===================================== */
 
     async function getCategories() {
-        unavailable("Admin categories");
+        return API.get("/admin/categories/");
     }
 
     async function addCategory(payload) {
-        if (!payload?.name) {
+        validatePayload(payload, "category information");
+
+        const name = String(payload.name || "").trim();
+
+        if (!name) {
             throw new Error("Category name is required.");
         }
 
-        unavailable("Add category");
+        return API.post("/admin/categories/", {
+            name: name,
+            description: String(payload.description || "").trim()
+        });
     }
 
     async function updateCategory(categoryId, payload) {
         validateId(categoryId, "Category ID");
+        validatePayload(payload, "category information");
 
-        if (!payload?.name) {
-            throw new Error("Category name is required.");
+        const data = {};
+
+        if (payload.name !== undefined) {
+            data.name = String(payload.name).trim();
+
+            if (!data.name) {
+                throw new Error("Category name is required.");
+            }
         }
 
-        unavailable("Update category");
+        if (payload.description !== undefined) {
+            data.description = String(payload.description).trim();
+        }
+
+        return API.patch(
+            `/admin/categories/${encodeURIComponent(categoryId)}/`,
+            data
+        );
     }
 
 
     /* =====================================
        ORDERS
-
-       GET:
-       /api/v1/orders/admin/
-
-       PATCH:
-       /api/v1/orders/admin/<id>/
-
-       Admin JWT required.
     ===================================== */
 
     const ORDER_STATUSES = [
@@ -204,9 +200,6 @@ const Admin = (() => {
 
     /* =====================================
        CUSTOMERS
-
-       Admin customer endpoint has not yet
-       been confirmed by the backend.
     ===================================== */
 
     async function getCustomers() {
@@ -239,8 +232,6 @@ const Admin = (() => {
         // Orders
         getOrders,
         updateOrderStatus,
-
-        // Order status constants
         ORDER_STATUSES,
 
         // Customers
