@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071a36">
 
     <title>Add Category | Eagle Arena Admin</title>
 
@@ -37,6 +38,7 @@
             font-family: 'DM Sans', sans-serif;
             background: var(--ea-bg);
             color: var(--ea-text);
+            min-height: 100vh;
         }
 
         button,
@@ -71,6 +73,10 @@
             margin-bottom: 15px;
         }
 
+        .back-link:hover {
+            color: var(--ea-navy);
+        }
+
         .page-title {
             font-family: 'Manrope', sans-serif;
             font-size: 27px;
@@ -93,11 +99,12 @@
             color: var(--ea-blue);
             border-radius: 15px;
             font-size: 22px;
+            flex-shrink: 0;
         }
 
         .form-layout {
             display: grid;
-            grid-template-columns: 1fr 340px;
+            grid-template-columns: minmax(0, 1fr) 340px;
             gap: 25px;
             align-items: start;
         }
@@ -121,6 +128,7 @@
         .card-description {
             color: var(--ea-muted);
             font-size: 13px;
+            line-height: 1.6;
             margin-bottom: 25px;
         }
 
@@ -171,6 +179,7 @@
             color: var(--ea-muted);
             font-size: 12px;
             margin-top: 8px;
+            line-height: 1.5;
         }
 
         .image-upload {
@@ -255,6 +264,7 @@
             font-size: 12px;
             color: var(--ea-muted);
             margin-top: 5px;
+            line-height: 1.5;
         }
 
         .status-select {
@@ -262,14 +272,13 @@
             padding: 9px;
             border: 1px solid var(--ea-border);
             border-radius: 7px;
-            outline: none;
-            background: #fff;
+            background: #f5f7fb;
             font-size: 13px;
         }
 
         .form-actions {
             display: flex;
-            justify-content: flex-end;
+            flex-direction: column;
             gap: 12px;
             margin-top: 25px;
         }
@@ -360,12 +369,8 @@
                 height: 45px;
             }
 
-            .form-actions {
-                flex-direction: column-reverse;
-            }
-
-            .form-actions .admin-button {
-                width: 100%;
+            .page-header {
+                align-items: flex-start;
             }
         }
     </style>
@@ -392,16 +397,21 @@
 
             </div>
 
-            <div class="header-icon">
+            <div class="header-icon" aria-hidden="true">
                 <i class="fa-solid fa-layer-group"></i>
             </div>
 
         </header>
 
-        <div id="categoryMessage" class="form-message" role="alert"
-            aria-live="polite"></div>
+        <div
+            id="categoryMessage"
+            class="form-message"
+            role="alert"
+            aria-live="polite"
+            hidden>
+        </div>
 
-        <form id="categoryForm">
+        <form id="categoryForm" novalidate>
 
             <div class="form-layout">
 
@@ -421,10 +431,15 @@
                                 Category Name <span class="required">*</span>
                             </label>
 
-                            <input type="text" id="categoryName" name="name"
+                            <input
+                                type="text"
+                                id="categoryName"
+                                name="name"
                                 class="form-control"
                                 placeholder="e.g. Smartphones"
-                                required maxlength="100">
+                                required
+                                maxlength="100"
+                                autocomplete="off">
 
                         </div>
 
@@ -434,7 +449,8 @@
                                 Description
                             </label>
 
-                            <textarea id="categoryDescription"
+                            <textarea
+                                id="categoryDescription"
                                 name="description"
                                 class="form-control"
                                 placeholder="Describe the products in this category..."
@@ -453,8 +469,8 @@
                         <h2 class="card-title">Category Image</h2>
 
                         <p class="card-description">
-                            Image preview is available, but category image
-                            upload is not connected to the confirmed API.
+                            You can preview an image here. Uploading category
+                            images requires a confirmed backend endpoint.
                         </p>
 
                         <label class="image-upload" for="categoryImage">
@@ -473,15 +489,21 @@
 
                         </label>
 
-                        <input type="file" id="categoryImage"
+                        <input
+                            type="file"
+                            id="categoryImage"
                             accept="image/png,image/jpeg,image/webp">
 
                         <div class="image-preview" id="imagePreview">
 
-                            <img id="previewImage" src=""
-                                alt="Category preview">
+                            <img
+                                id="previewImage"
+                                src=""
+                                alt="Selected category image preview">
 
-                            <button type="button" class="remove-image"
+                            <button
+                                type="button"
+                                class="remove-image"
                                 id="removeImage">
 
                                 <i class="fa-solid fa-trash"></i>
@@ -502,7 +524,7 @@
                         <h2 class="card-title">Category Settings</h2>
 
                         <p class="card-description">
-                            Category visibility settings.
+                            Additional visibility settings.
                         </p>
 
                         <div class="form-group">
@@ -515,21 +537,21 @@
 
                                 <div>
 
-                                    <p class="status-title">Visibility</p>
+                                    <p class="status-title">Default visibility</p>
 
                                     <p class="status-description">
-                                        Status selection is not connected
-                                        to the confirmed backend fields.
+                                        The backend currently controls category
+                                        availability.
                                     </p>
 
                                 </div>
 
-                                <select id="categoryStatus"
+                                <select
+                                    id="categoryStatus"
                                     class="status-select"
                                     disabled>
 
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
+                                    <option value="active">Default</option>
 
                                 </select>
 
@@ -547,10 +569,10 @@
                             Review your information before submitting.
                         </p>
 
-                        <div class="form-actions"
-                            style="flex-direction: column;">
+                        <div class="form-actions">
 
-                            <button type="submit"
+                            <button
+                                type="submit"
                                 id="saveCategoryButton"
                                 class="admin-button admin-button-primary">
 
@@ -559,7 +581,8 @@
 
                             </button>
 
-                            <a href="categories.html"
+                            <a
+                                href="categories.html"
                                 class="admin-button admin-button-secondary">
 
                                 <i class="fa-solid fa-xmark"></i>
@@ -582,6 +605,7 @@
     <!-- API DEPENDENCIES -->
     <script src="../assets/js/config.js"></script>
     <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
     <script src="../assets/js/admin.js"></script>
 
     <script>
@@ -599,7 +623,6 @@
 
         let selectedImageURL = null;
 
-
         /* =====================================
            MESSAGE HANDLING
         ===================================== */
@@ -608,6 +631,7 @@
 
             categoryMessage.textContent = message;
             categoryMessage.className = `form-message ${type}`;
+            categoryMessage.hidden = false;
 
             categoryMessage.scrollIntoView({
                 behavior: "smooth",
@@ -616,12 +640,54 @@
 
         }
 
+        function clearMessage() {
+
+            categoryMessage.textContent = "";
+            categoryMessage.className = "form-message";
+            categoryMessage.hidden = true;
+
+        }
+
+        /* =====================================
+           BUTTON STATE
+        ===================================== */
+
+        function setSavingState(isSaving) {
+
+            saveCategoryButton.disabled = isSaving;
+
+            saveCategoryButton.innerHTML = isSaving
+                ? '<i class="fa-solid fa-spinner fa-spin"></i> Saving...'
+                : '<i class="fa-solid fa-plus"></i> Save Category';
+
+        }
+
+        /* =====================================
+           IMAGE CLEANUP
+        ===================================== */
+
+        function clearImagePreview() {
+
+            categoryImage.value = "";
+            previewImage.src = "";
+            imagePreview.style.display = "none";
+
+            if (selectedImageURL) {
+
+                URL.revokeObjectURL(selectedImageURL);
+                selectedImageURL = null;
+
+            }
+
+        }
 
         /* =====================================
            IMAGE PREVIEW
         ===================================== */
 
         categoryImage.addEventListener("change", function () {
+
+            clearMessage();
 
             const file = this.files[0];
 
@@ -640,7 +706,7 @@
                     "error"
                 );
 
-                this.value = "";
+                clearImagePreview();
                 return;
 
             }
@@ -652,7 +718,7 @@
                     "error"
                 );
 
-                this.value = "";
+                clearImagePreview();
                 return;
 
             }
@@ -668,34 +734,61 @@
 
         });
 
-
         /* =====================================
            REMOVE IMAGE
         ===================================== */
 
         removeImage.addEventListener("click", function () {
 
-            categoryImage.value = "";
-            previewImage.src = "";
-            imagePreview.style.display = "none";
-
-            if (selectedImageURL) {
-
-                URL.revokeObjectURL(selectedImageURL);
-                selectedImageURL = null;
-
-            }
+            clearImagePreview();
+            clearMessage();
 
         });
 
+        /* =====================================
+           ERROR MESSAGE
+        ===================================== */
+
+        function getCategoryError(error) {
+
+            const data = error?.response?.data ||
+                error?.data ||
+                error;
+
+            if (typeof data === "string") {
+                return data;
+            }
+
+            if (data?.detail) {
+                return data.detail;
+            }
+
+            if (data?.name) {
+                return Array.isArray(data.name)
+                    ? data.name.join(" ")
+                    : data.name;
+            }
+
+            if (data?.description) {
+                return Array.isArray(data.description)
+                    ? data.description.join(" ")
+                    : data.description;
+            }
+
+            return error?.message ||
+                "Unable to create category. Please try again.";
+
+        }
 
         /* =====================================
            CREATE CATEGORY
         ===================================== */
 
-        categoryForm.addEventListener("submit", async function (e) {
+        categoryForm.addEventListener("submit", async function (event) {
 
-            e.preventDefault();
+            event.preventDefault();
+
+            clearMessage();
 
             const name = document.getElementById("categoryName")
                 .value.trim();
@@ -711,14 +804,15 @@
                     "error"
                 );
 
+                document.getElementById("categoryName").focus();
                 return;
 
             }
 
-            if (typeof Admin === "undefined") {
+            if (name.length > 100) {
 
                 showMessage(
-                    "Admin service could not be loaded. Check the API scripts.",
+                    "Category name cannot exceed 100 characters.",
                     "error"
                 );
 
@@ -726,18 +820,38 @@
 
             }
 
-            saveCategoryButton.disabled = true;
+            if (description.length > 500) {
 
-            saveCategoryButton.innerHTML =
-                '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+                showMessage(
+                    "Description cannot exceed 500 characters.",
+                    "error"
+                );
 
-            categoryMessage.className = "form-message";
+                return;
+
+            }
+
+            if (
+                typeof Admin === "undefined" ||
+                typeof Admin.addCategory !== "function"
+            ) {
+
+                showMessage(
+                    "The category service could not be loaded. Please check the admin scripts.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            setSavingState(true);
 
             try {
 
                 await Admin.addCategory({
-                    name: name,
-                    description: description
+                    name,
+                    description
                 });
 
                 showMessage(
@@ -746,21 +860,10 @@
                 );
 
                 categoryForm.reset();
+                clearImagePreview();
 
-                if (selectedImageURL) {
-
-                    URL.revokeObjectURL(selectedImageURL);
-                    selectedImageURL = null;
-
-                }
-
-                previewImage.src = "";
-                imagePreview.style.display = "none";
-
-                setTimeout(function () {
-
+                setTimeout(() => {
                     window.location.href = "categories.html";
-
                 }, 1200);
 
             } catch (error) {
@@ -768,15 +871,24 @@
                 console.error("Category creation failed:", error);
 
                 showMessage(
-                    error.message || "Unable to create category. Please try again.",
+                    getCategoryError(error),
                     "error"
                 );
 
-                saveCategoryButton.disabled = false;
+                setSavingState(false);
 
-                saveCategoryButton.innerHTML =
-                    '<i class="fa-solid fa-plus"></i> Save Category';
+            }
 
+        });
+
+        /* =====================================
+           CLEANUP ON PAGE EXIT
+        ===================================== */
+
+        window.addEventListener("beforeunload", () => {
+
+            if (selectedImageURL) {
+                URL.revokeObjectURL(selectedImageURL);
             }
 
         });
@@ -784,4 +896,5 @@
     </script>
 
 </body>
+
 </html>
