@@ -161,10 +161,6 @@
 
     /* =====================================
        CATEGORY HELPERS
-       
-       Shared by product forms and filters.
-       Category listing/editing is handled
-       separately by admin-categories.js.
     ===================================== */
 
     async function loadCategories() {
@@ -959,23 +955,264 @@
     /* =====================================
        CUSTOMERS PAGE
        
-       Backend endpoint is not confirmed.
-       Do not fabricate customer records.
+       GET /admin/customers/
+
+       Response:
+       count, next, previous, results
+
+       Default page size: 10
+       Maximum page size: 50
     ===================================== */
+
+    const customerState = {
+        page: 1,
+        pageSize: 10,
+        search: "",
+        count: 0,
+        totalPages: 1,
+        debounceTimer: null,
+        requestId: 0
+    };
+
+    function getCustomerName(customer) {
+        const fullName = [
+            customer?.first_name,
+            customer?.last_name
+        ]
+            .filter(value => String(value || "").trim())
+            .join(" ")
+            .trim();
+
+        return fullName || customer?.username || "Unnamed customer";
+    }
+
+    function renderCustomers(customers) {
+        const tableBody = $("#adminCustomersTable");
+
+        if (!tableBody) return;
+
+        if (!customers.length) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        No customers found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = customers.map(customer => {
+            const name = getCustomerName(customer);
+            const isActive = customer.is_active === true;
+
+            return `
+                <tr>
+                    <td>
+                        <div class="customer-name">
+                            <strong>${escapeHTML(name)}</strong>
+                            <small>${escapeHTML(customer.username || "")}</small>
+                        </div>
+                    </td>
+
+                    <td>${escapeHTML(customer.email || "—")}</td>
+
+                    <td>
+                        ${Number(customer.total_orders || 0).toLocaleString("en-NG")}
+                    </td>
+
+                    <td>${formatDate(customer.date_joined)}</td>
+
+                    <td>
+                        <span class="status-badge ${isActive ? "active" : "inactive"}">
+                            ${isActive ? "Active" : "Inactive"}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    function renderCustomerCount() {
+        const countElement = $("#customersCount");
+
+        if (!countElement) return;
+
+        const start = customerState.count === 0
+            ? 0
+            : ((customerState.page - 1) * customerState.pageSize) + 1;
+
+        const end = Math.min(
+            customerState.page * customerState.pageSize,
+            customerState.count
+        );
+
+        countElement.textContent =
+            `Showing ${start}–${end} of ${customerState.count} customers`;
+    }
+
+    function renderCustomerPagination() {
+        const container = $("#customersPagination");
+
+        if (!container) return;
+
+        if (customerState.totalPages <= 1) {
+            container.innerHTML = "";
+            return;
+        }
+
+        const currentPage = customerState.page;
+        const totalPages = customerState.totalPages;
+
+        container.innerHTML = `
+            <button
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                data-customer-page="${currentPage - 1}"
+                ${currentPage <= 1 ? "disabled" : ""}
+            >
+                Previous
+            </button>
+
+            <span class="pagination-info">
+                Page ${currentPage} of ${totalPages}
+            </span>
+
+            <button
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                data-customer-page="${currentPage + 1}"
+                ${currentPage >= totalPages ? "disabled" : ""}
+            >
+                Next
+            </button>
+        `;
+    }
 
     async function loadCustomers() {
         const tableBody = $("#adminCustomersTable");
 
         if (!tableBody) return;
 
+        const requestId = ++customerState.requestId;
+
         tableBody.innerHTML = `
             <tr>
-                <td colspan="6">
-                    Customer management is waiting for the backend
-                    customer-list endpoint.
-                </td>
+                <td colspan="5">Loading customers...</td>
             </tr>
         `;
+
+        try {
+            const response = await Admin.getCustomers({
+                search: customerState.search,
+                page: customerState.page,
+                page_size: customerState.pageSize
+            });
+
+            // Ignore older responses if a newer search has started.
+            if (requestId !== customerState.requestId) return;
+
+            if (
+                !response ||
+                !Array.isArray(response.results) ||
+                typeof response.count !== "number"
+            ) {
+                throw new Error(
+                    "The customer API returned an invalid paginated response."
+                );
+            }
+
+            customerState.count = response.count;
+
+            customerState.totalPages = Math.max(
+                1,
+                Math.ceil(response.count / customerState.pageSize)
+            );
+
+            // Handle a page that no longer exists after searching.
+            if (
+                customerState.page > customerState.totalPages &&
+                customerState.count > 0
+            ) {
+                customerState.page = customerState.totalPages;
+                await loadCustomers();
+                return;
+            }
+
+            renderCustomers(response.results);
+            renderCustomerCount();
+            renderCustomerPagination();
+
+        } catch (error) {
+            if (requestId !== customerState.requestId) return;
+
+            console.error("Customers loading failed:", error);
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        Unable to load customers.
+                        Please try again later.
+                    </td>
+                </tr>
+            `;
+
+            const countElement = $("#customersCount");
+
+            if (countElement) {
+                countElement.textContent = "Customer records unavailable";
+            }
+
+            const pagination = $("#customersPagination");
+
+            if (pagination) {
+                pagination.innerHTML = "";
+            }
+        }
+    }
+
+    function initializeCustomers() {
+        const searchInput = $("#customerSearch");
+
+        if (searchInput) {
+            searchInput.addEventListener("input", () => {
+                clearTimeout(customerState.debounceTimer);
+
+                customerState.debounceTimer = setTimeout(() => {
+                    customerState.search = searchInput.value.trim();
+                    customerState.page = 1;
+
+                    loadCustomers();
+                }, 350);
+            });
+        }
+
+        const pagination = $("#customersPagination");
+
+        if (pagination) {
+            pagination.addEventListener("click", event => {
+                const button = event.target.closest(
+                    "[data-customer-page]"
+                );
+
+                if (!button || button.disabled) return;
+
+                const page = Number(button.dataset.customerPage);
+
+                if (
+                    !Number.isInteger(page) ||
+                    page < 1 ||
+                    page > customerState.totalPages
+                ) {
+                    return;
+                }
+
+                customerState.page = page;
+                loadCustomers();
+            });
+        }
+
+        loadCustomers();
     }
 
     /* =====================================
@@ -1025,7 +1262,7 @@
                     break;
 
                 case "customers":
-                    await loadCustomers();
+                    initializeCustomers();
                     break;
 
                 default:

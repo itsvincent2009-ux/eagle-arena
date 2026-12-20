@@ -41,7 +41,6 @@ const Admin = (() => {
         }
     }
 
-
     /* =====================================
        DASHBOARD
        GET /api/v1/admin/dashboard/
@@ -50,7 +49,6 @@ const Admin = (() => {
     async function getDashboard() {
         return API.get("/admin/dashboard/");
     }
-
 
     /* =====================================
        PRODUCTS
@@ -62,7 +60,6 @@ const Admin = (() => {
     ===================================== */
 
     async function getProducts() {
-
         const products = [];
         const visitedPages = new Set();
 
@@ -71,12 +68,9 @@ const Admin = (() => {
         );
 
         const baseUrl = new URL(API_BASE_URL);
-
         const basePath = baseUrl.pathname.replace(/\/+$/, "");
 
         while (currentUrl) {
-
-            // Only allow requests to the configured API server.
             if (
                 currentUrl.origin !== baseUrl.origin ||
                 !currentUrl.pathname.startsWith(`${basePath}/`)
@@ -103,7 +97,6 @@ const Admin = (() => {
 
             const response = await API.get(endpoint);
 
-            // Support a direct array response if pagination is disabled.
             if (Array.isArray(response)) {
                 products.push(...response);
                 break;
@@ -120,12 +113,10 @@ const Admin = (() => {
 
             products.push(...response.results);
 
-            // Stop when there are no more pages.
             if (!response.next) {
                 break;
             }
 
-            // Resolve absolute or relative next-page URLs.
             currentUrl = new URL(
                 response.next,
                 currentUrl
@@ -134,7 +125,6 @@ const Admin = (() => {
 
         return products;
     }
-
 
     async function getProduct(productId) {
         validateId(productId, "Product ID");
@@ -168,7 +158,6 @@ const Admin = (() => {
         );
     }
 
-
     /* =====================================
        PRODUCT IMAGE UPLOAD
     ===================================== */
@@ -190,13 +179,13 @@ const Admin = (() => {
         );
     }
 
-
     /* =====================================
        CATEGORIES
 
        GET    /api/v1/admin/categories/
        POST   /api/v1/admin/categories/
        PATCH  /api/v1/admin/categories/<id>/
+       DELETE /api/v1/admin/categories/<id>/
     ===================================== */
 
     async function getCategories() {
@@ -242,6 +231,13 @@ const Admin = (() => {
         );
     }
 
+    async function deleteCategory(categoryId) {
+        validateId(categoryId, "Category ID");
+
+        return API.delete(
+            `/admin/categories/${encodeURIComponent(categoryId)}/`
+        );
+    }
 
     /* =====================================
        ORDERS
@@ -276,22 +272,64 @@ const Admin = (() => {
         );
     }
 
-
     /* =====================================
        CUSTOMERS
+
+       GET /api/v1/admin/customers/
+
+       Supports:
+       - Username search
+       - First name search
+       - Last name search
+       - Email search
+       - Pagination
     ===================================== */
 
-    async function getCustomers() {
-        unavailable("Admin customers");
-    }
+    async function getCustomers(params = {}) {
+        if (
+            !params ||
+            typeof params !== "object" ||
+            Array.isArray(params)
+        ) {
+            throw new Error("Invalid customer request parameters.");
+        }
 
+        const query = new URLSearchParams();
+
+        const search = String(params.search || "").trim();
+
+        if (search) {
+            query.set("search", search);
+        }
+
+        const page = Number(params.page || 1);
+        const pageSize = Number(params.page_size || 10);
+
+        if (!Number.isInteger(page) || page < 1) {
+            throw new Error("Invalid customer page number.");
+        }
+
+        if (
+            !Number.isInteger(pageSize) ||
+            pageSize < 1 ||
+            pageSize > 50
+        ) {
+            throw new Error("Page size must be between 1 and 50.");
+        }
+
+        query.set("page", String(page));
+        query.set("page_size", String(pageSize));
+
+        return API.get(
+            `/admin/customers/?${query.toString()}`
+        );
+    }
 
     /* =====================================
        PUBLIC SERVICE METHODS
     ===================================== */
 
     return {
-
         // Dashboard
         getDashboard,
 
@@ -307,6 +345,7 @@ const Admin = (() => {
         getCategories,
         addCategory,
         updateCategory,
+        deleteCategory,
 
         // Orders
         getOrders,
@@ -315,7 +354,6 @@ const Admin = (() => {
 
         // Customers
         getCustomers
-
     };
 
 })();
