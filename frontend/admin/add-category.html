@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet"
@@ -22,879 +22,784 @@
             --ea-navy: #071a36;
             --ea-blue: #1455a0;
             --ea-gold: #e4b84c;
-            --ea-bg: #f5f7fb;
-            --ea-text: #263449;
-            --ea-muted: #7c8798;
-            --ea-border: #e4e9f0;
+            --ea-bg: #f4f7fb;
+            --ea-white: #ffffff;
+            --ea-text: #172b4d;
+            --ea-muted: #718096;
+            --ea-border: #e3eaf2;
+            --ea-danger: #dc3545;
+            --ea-success: #198754;
+            --ea-radius: 12px;
         }
 
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         body {
-            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
             background: var(--ea-bg);
             color: var(--ea-text);
-            min-height: 100vh;
+            font-family: "DM Sans", sans-serif;
         }
 
-        button,
-        input,
-        textarea,
-        select {
-            font: inherit;
-        }
-
-        .page-container {
-            max-width: 1100px;
-            margin: auto;
-            padding: 35px 25px;
+        a {
+            color: inherit;
+            text-decoration: none;
         }
 
         .page-header {
+            background: linear-gradient(120deg, var(--ea-navy), var(--ea-blue));
+            color: white;
+            padding: 25px 30px;
+        }
+
+        .header-content {
+            max-width: 1100px;
+            margin: auto;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 20px;
-            margin-bottom: 30px;
         }
 
-        .back-link {
+        .header-title h1 {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .header-title p {
+            color: rgba(255, 255, 255, .75);
+            font-size: 13px;
+        }
+
+        .back-button {
             display: inline-flex;
             align-items: center;
             gap: 9px;
-            text-decoration: none;
-            color: var(--ea-blue);
-            font-weight: 600;
-            font-size: 14px;
-            margin-bottom: 15px;
+            padding: 11px 16px;
+            border: 1px solid rgba(255, 255, 255, .3);
+            border-radius: 8px;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s ease;
         }
 
-        .back-link:hover {
-            color: var(--ea-navy);
+        .back-button:hover {
+            background: rgba(255, 255, 255, .12);
         }
 
-        .page-title {
-            font-family: 'Manrope', sans-serif;
-            font-size: 27px;
-            font-weight: 800;
-            color: var(--ea-navy);
-        }
-
-        .page-subtitle {
-            color: var(--ea-muted);
-            font-size: 14px;
-            margin-top: 7px;
-        }
-
-        .header-icon {
-            width: 55px;
-            height: 55px;
-            display: grid;
-            place-items: center;
-            background: #e7f0fc;
-            color: var(--ea-blue);
-            border-radius: 15px;
-            font-size: 22px;
-            flex-shrink: 0;
-        }
-
-        .form-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 340px;
-            gap: 25px;
-            align-items: start;
+        .page-container {
+            width: min(100% - 36px, 850px);
+            margin: 35px auto;
         }
 
         .form-card {
-            background: #fff;
+            background: var(--ea-white);
             border: 1px solid var(--ea-border);
-            border-radius: 13px;
-            padding: 26px;
-            margin-bottom: 22px;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(7, 26, 54, .05);
         }
 
-        .card-title {
-            font-family: 'Manrope', sans-serif;
-            font-size: 17px;
+        .card-heading {
+            margin-bottom: 27px;
+        }
+
+        .card-heading h2 {
+            font-size: 19px;
             font-weight: 800;
-            color: var(--ea-navy);
-            margin-bottom: 6px;
+            margin-bottom: 7px;
         }
 
-        .card-description {
+        .card-heading p {
             color: var(--ea-muted);
             font-size: 13px;
             line-height: 1.6;
-            margin-bottom: 25px;
         }
 
         .form-group {
             margin-bottom: 22px;
         }
 
-        .form-group:last-child {
-            margin-bottom: 0;
-        }
-
-        .form-label {
+        .form-group label {
             display: block;
             font-size: 13px;
             font-weight: 700;
             margin-bottom: 9px;
-            color: var(--ea-text);
         }
 
         .required {
-            color: #e14c4c;
+            color: var(--ea-danger);
         }
 
         .form-control {
             width: 100%;
+            padding: 13px 14px;
             border: 1px solid var(--ea-border);
             border-radius: 8px;
-            padding: 13px 14px;
-            background: #fff;
             outline: none;
-            font-size: 14px;
+            background: white;
             color: var(--ea-text);
+            font-family: inherit;
+            font-size: 14px;
             transition: border-color .2s, box-shadow .2s;
         }
 
         .form-control:focus {
             border-color: var(--ea-blue);
-            box-shadow: 0 0 0 3px rgba(20, 85, 160, .09);
+            box-shadow: 0 0 0 3px rgba(20, 85, 160, .1);
         }
 
         textarea.form-control {
-            min-height: 125px;
+            min-height: 130px;
             resize: vertical;
+            line-height: 1.6;
         }
 
-        .field-hint {
+        .field-help {
             display: block;
+            margin-top: 7px;
             color: var(--ea-muted);
-            font-size: 12px;
-            margin-top: 8px;
-            line-height: 1.5;
+            font-size: 11px;
         }
 
         .image-upload {
-            display: block;
-            border: 2px dashed #cbd7e6;
+            border: 2px dashed #cbd6e3;
             border-radius: 10px;
-            padding: 25px 15px;
+            padding: 25px;
             text-align: center;
             cursor: pointer;
-            transition: .2s;
-            background: #fafcff;
+            transition: .2s ease;
         }
 
         .image-upload:hover {
             border-color: var(--ea-blue);
-            background: #f2f7ff;
+            background: #f8fbff;
         }
 
-        .upload-icon {
-            font-size: 30px;
+        .image-upload i {
+            font-size: 28px;
             color: var(--ea-blue);
             margin-bottom: 12px;
         }
 
-        .upload-title {
+        .image-upload h3 {
             font-size: 14px;
-            font-weight: 700;
-            color: var(--ea-navy);
+            margin-bottom: 6px;
         }
 
-        .upload-description {
-            font-size: 12px;
+        .image-upload p {
             color: var(--ea-muted);
-            margin-top: 7px;
+            font-size: 12px;
         }
 
-        #categoryImage {
+        .image-upload input {
             display: none;
         }
 
         .image-preview {
             display: none;
             margin-top: 15px;
+            position: relative;
+            width: fit-content;
         }
 
         .image-preview img {
-            width: 100%;
-            max-height: 190px;
-            object-fit: contain;
+            display: block;
+            width: 150px;
+            height: 120px;
+            object-fit: cover;
             border-radius: 9px;
             border: 1px solid var(--ea-border);
-            background: #f7f9fc;
         }
 
         .remove-image {
             margin-top: 9px;
             border: none;
-            background: none;
-            color: #d04444;
+            background: #fff0f0;
+            color: var(--ea-danger);
+            padding: 8px 11px;
+            border-radius: 6px;
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-        }
-
-        .status-box {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            padding: 15px;
-            border: 1px solid var(--ea-border);
-            border-radius: 9px;
-        }
-
-        .status-title {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--ea-navy);
-        }
-
-        .status-description {
-            font-size: 12px;
-            color: var(--ea-muted);
-            margin-top: 5px;
-            line-height: 1.5;
-        }
-
-        .status-select {
-            width: 125px;
-            padding: 9px;
-            border: 1px solid var(--ea-border);
-            border-radius: 7px;
-            background: #f5f7fb;
-            font-size: 13px;
         }
 
         .form-actions {
             display: flex;
-            flex-direction: column;
+            justify-content: flex-end;
             gap: 12px;
-            margin-top: 25px;
+            margin-top: 30px;
+            padding-top: 22px;
+            border-top: 1px solid var(--ea-border);
         }
 
-        .admin-button {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            gap: 9px;
-            padding: 12px 19px;
-            border-radius: 8px;
+        .btn {
             border: none;
+            border-radius: 8px;
+            padding: 12px 19px;
+            font-family: inherit;
             font-size: 13px;
             font-weight: 700;
-            text-decoration: none;
             cursor: pointer;
-            transition: .2s;
+            transition: .2s ease;
         }
 
-        .admin-button-primary {
-            background: var(--ea-navy);
-            color: #fff;
+        .btn-secondary {
+            background: #edf1f6;
+            color: var(--ea-text);
         }
 
-        .admin-button-primary:hover {
+        .btn-secondary:hover {
+            background: #e0e7ef;
+        }
+
+        .btn-primary {
             background: var(--ea-blue);
+            color: white;
         }
 
-        .admin-button-primary:disabled {
-            opacity: .65;
+        .btn-primary:hover {
+            background: var(--ea-navy);
+        }
+
+        .btn:disabled {
+            opacity: .6;
             cursor: not-allowed;
         }
 
-        .admin-button-secondary {
-            background: #fff;
-            color: var(--ea-text);
-            border: 1px solid var(--ea-border);
-        }
-
-        .admin-button-secondary:hover {
-            background: #f4f6fa;
-        }
-
-        .form-message {
+        .message {
             display: none;
             padding: 13px 15px;
             border-radius: 8px;
+            margin-bottom: 22px;
             font-size: 13px;
-            margin-bottom: 20px;
             line-height: 1.5;
         }
 
-        .form-message.success {
+        .message.success {
             display: block;
-            background: #e9f8ef;
-            color: #187a42;
-            border: 1px solid #b9e7ca;
+            color: #146c43;
+            background: #d1e7dd;
+            border: 1px solid #badbcc;
         }
 
-        .form-message.error {
+        .message.error {
             display: block;
-            background: #fff0f0;
-            color: #b42323;
-            border: 1px solid #f2c1c1;
+            color: #842029;
+            background: #f8d7da;
+            border: 1px solid #f5c2c7;
         }
 
-        @media(max-width: 850px) {
-            .form-layout {
-                grid-template-columns: 1fr;
+        .message.info {
+            display: block;
+            color: #084298;
+            background: #cfe2ff;
+            border: 1px solid #b6d4fe;
+        }
+
+        @media (max-width: 600px) {
+            .page-header {
+                padding: 21px 17px;
             }
-        }
 
-        @media(max-width: 550px) {
+            .header-content {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .header-title h1 {
+                font-size: 20px;
+            }
+
             .page-container {
-                padding: 25px 15px;
-            }
-
-            .page-title {
-                font-size: 22px;
+                width: calc(100% - 24px);
+                margin: 20px auto;
             }
 
             .form-card {
-                padding: 19px;
+                padding: 20px 16px;
             }
 
-            .header-icon {
-                width: 45px;
-                height: 45px;
+            .form-actions {
+                flex-direction: column-reverse;
             }
 
-            .page-header {
-                align-items: flex-start;
+            .form-actions .btn {
+                width: 100%;
             }
         }
     </style>
 </head>
 
-<body>
+<body data-admin-page="add-category">
+
+    <header class="page-header">
+        <div class="header-content">
+
+            <div class="header-title">
+                <h1>Add Category</h1>
+                <p>Create a new product category for Eagle Arena.</p>
+            </div>
+
+            <a href="categories.html" class="back-button">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Categories
+            </a>
+
+        </div>
+    </header>
 
     <main class="page-container">
 
-        <header class="page-header">
+        <section class="form-card">
 
-            <div>
-
-                <a href="categories.html" class="back-link">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    Back to categories
-                </a>
-
-                <h1 class="page-title">Add New Category</h1>
-
-                <p class="page-subtitle">
-                    Create a new product category for Eagle Arena.
+            <div class="card-heading">
+                <h2>Category Information</h2>
+                <p>
+                    Enter the category details below. Fields marked with
+                    an asterisk are required.
                 </p>
-
             </div>
 
-            <div class="header-icon" aria-hidden="true">
-                <i class="fa-solid fa-layer-group"></i>
-            </div>
+            <div id="categoryMessage" class="message" role="alert" aria-live="polite"></div>
 
-        </header>
+            <form id="categoryForm" novalidate>
 
-        <div
-            id="categoryMessage"
-            class="form-message"
-            role="alert"
-            aria-live="polite"
-            hidden>
-        </div>
+                <div class="form-group">
 
-        <form id="categoryForm" novalidate>
+                    <label for="categoryName">
+                        Category Name <span class="required">*</span>
+                    </label>
 
-            <div class="form-layout">
+                    <input
+                        type="text"
+                        id="categoryName"
+                        class="form-control"
+                        placeholder="e.g. Smartphones"
+                        maxlength="100"
+                        autocomplete="off"
+                        required
+                    >
 
-                <div>
+                    <small class="field-help">
+                        Enter a clear name for this product category.
+                    </small>
 
-                    <section class="form-card">
+                </div>
 
-                        <h2 class="card-title">Category Information</h2>
+                <div class="form-group">
 
-                        <p class="card-description">
-                            Enter the basic information for this category.
+                    <label for="categoryDescription">
+                        Category Description
+                    </label>
+
+                    <textarea
+                        id="categoryDescription"
+                        class="form-control"
+                        placeholder="Describe the products that belong to this category..."
+                        maxlength="500"
+                    ></textarea>
+
+                    <small class="field-help">
+                        Maximum 500 characters.
+                    </small>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="categoryImage">
+                        Category Image
+                    </label>
+
+                    <label for="categoryImage" class="image-upload">
+
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+
+                        <h3>Choose an image</h3>
+
+                        <p>
+                            Select an image from your device to preview it.
                         </p>
-
-                        <div class="form-group">
-
-                            <label class="form-label" for="categoryName">
-                                Category Name <span class="required">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                id="categoryName"
-                                name="name"
-                                class="form-control"
-                                placeholder="e.g. Smartphones"
-                                required
-                                maxlength="100"
-                                autocomplete="off">
-
-                        </div>
-
-                        <div class="form-group">
-
-                            <label class="form-label" for="categoryDescription">
-                                Description
-                            </label>
-
-                            <textarea
-                                id="categoryDescription"
-                                name="description"
-                                class="form-control"
-                                placeholder="Describe the products in this category..."
-                                maxlength="500"></textarea>
-
-                            <span class="field-hint">
-                                Briefly explain what customers will find in this category.
-                            </span>
-
-                        </div>
-
-                    </section>
-
-                    <section class="form-card">
-
-                        <h2 class="card-title">Category Image</h2>
-
-                        <p class="card-description">
-                            You can preview an image here. Uploading category
-                            images requires a confirmed backend endpoint.
-                        </p>
-
-                        <label class="image-upload" for="categoryImage">
-
-                            <div class="upload-icon">
-                                <i class="fa-solid fa-cloud-arrow-up"></i>
-                            </div>
-
-                            <p class="upload-title">
-                                Click to preview an image
-                            </p>
-
-                            <p class="upload-description">
-                                PNG, JPG or WEBP (maximum 5MB)
-                            </p>
-
-                        </label>
 
                         <input
                             type="file"
                             id="categoryImage"
-                            accept="image/png,image/jpeg,image/webp">
+                            accept="image/png,image/jpeg,image/webp"
+                        >
 
-                        <div class="image-preview" id="imagePreview">
+                    </label>
 
-                            <img
-                                id="previewImage"
-                                src=""
-                                alt="Selected category image preview">
+                    <div class="image-preview" id="imagePreview">
 
-                            <button
-                                type="button"
-                                class="remove-image"
-                                id="removeImage">
+                        <img
+                            src=""
+                            alt="Category image preview"
+                            id="previewImage"
+                        >
 
-                                <i class="fa-solid fa-trash"></i>
-                                Remove image
+                        <br>
 
-                            </button>
+                        <button
+                            type="button"
+                            class="remove-image"
+                            id="removeImage"
+                        >
+                            <i class="fa-solid fa-trash"></i>
+                            Remove Image
+                        </button>
 
-                        </div>
+                    </div>
 
-                    </section>
-
-                </div>
-
-                <div>
-
-                    <section class="form-card">
-
-                        <h2 class="card-title">Category Settings</h2>
-
-                        <p class="card-description">
-                            Additional visibility settings.
-                        </p>
-
-                        <div class="form-group">
-
-                            <label class="form-label">
-                                Category Status
-                            </label>
-
-                            <div class="status-box">
-
-                                <div>
-
-                                    <p class="status-title">Default visibility</p>
-
-                                    <p class="status-description">
-                                        The backend currently controls category
-                                        availability.
-                                    </p>
-
-                                </div>
-
-                                <select
-                                    id="categoryStatus"
-                                    class="status-select"
-                                    disabled>
-
-                                    <option value="active">Default</option>
-
-                                </select>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <section class="form-card">
-
-                        <h2 class="card-title">Publish Category</h2>
-
-                        <p class="card-description">
-                            Review your information before submitting.
-                        </p>
-
-                        <div class="form-actions">
-
-                            <button
-                                type="submit"
-                                id="saveCategoryButton"
-                                class="admin-button admin-button-primary">
-
-                                <i class="fa-solid fa-plus"></i>
-                                Save Category
-
-                            </button>
-
-                            <a
-                                href="categories.html"
-                                class="admin-button admin-button-secondary">
-
-                                <i class="fa-solid fa-xmark"></i>
-                                Cancel
-
-                            </a>
-
-                        </div>
-
-                    </section>
+                    <small class="field-help">
+                        Image selection currently provides a local preview only.
+                        Uploading requires backend support.
+                    </small>
 
                 </div>
 
-            </div>
+                <div class="form-group">
 
-        </form>
+                    <label for="categoryStatus">
+                        Category Status
+                    </label>
+
+                    <select
+                        id="categoryStatus"
+                        class="form-control"
+                        disabled
+                    >
+                        <option value="active" selected>Active</option>
+                    </select>
+
+                    <small class="field-help">
+                        Category status management is not yet connected to the backend.
+                    </small>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <a href="categories.html" class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="saveCategoryButton"
+                        disabled
+                    >
+                        <i class="fa-solid fa-plus"></i>
+                        Create Category
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
 
     </main>
 
-    <!-- API DEPENDENCIES -->
+    <!-- API AND ADMIN SCRIPTS -->
     <script src="../assets/js/config.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/auth.js"></script>
     <script src="../assets/js/admin.js"></script>
 
     <script>
+        (() => {
+            "use strict";
 
-        "use strict";
+            const categoryForm = document.getElementById("categoryForm");
+            const categoryName = document.getElementById("categoryName");
+            const categoryDescription = document.getElementById("categoryDescription");
 
-        const categoryImage = document.getElementById("categoryImage");
-        const imagePreview = document.getElementById("imagePreview");
-        const previewImage = document.getElementById("previewImage");
-        const removeImage = document.getElementById("removeImage");
+            const categoryImage = document.getElementById("categoryImage");
+            const imagePreview = document.getElementById("imagePreview");
+            const previewImage = document.getElementById("previewImage");
+            const removeImage = document.getElementById("removeImage");
 
-        const categoryForm = document.getElementById("categoryForm");
-        const categoryMessage = document.getElementById("categoryMessage");
-        const saveCategoryButton = document.getElementById("saveCategoryButton");
+            const categoryMessage = document.getElementById("categoryMessage");
+            const saveCategoryButton = document.getElementById("saveCategoryButton");
 
-        let selectedImageURL = null;
+            let adminAuthorized = false;
+            let imageObjectURL = null;
 
-        /* =====================================
-           MESSAGE HANDLING
-        ===================================== */
+            /* =====================================
+               MESSAGE HANDLING
+            ===================================== */
 
-        function showMessage(message, type) {
+            function showMessage(message, type = "info") {
+                categoryMessage.textContent = message;
+                categoryMessage.className = `message ${type}`;
+            }
 
-            categoryMessage.textContent = message;
-            categoryMessage.className = `form-message ${type}`;
-            categoryMessage.hidden = false;
+            function clearMessage() {
+                categoryMessage.textContent = "";
+                categoryMessage.className = "message";
+            }
 
-            categoryMessage.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
+            /* =====================================
+               IMAGE PREVIEW
+            ===================================== */
+
+            function clearImagePreview() {
+                if (imageObjectURL) {
+                    URL.revokeObjectURL(imageObjectURL);
+                    imageObjectURL = null;
+                }
+
+                categoryImage.value = "";
+                previewImage.src = "";
+                imagePreview.style.display = "none";
+            }
+
+            categoryImage.addEventListener("change", () => {
+                clearMessage();
+
+                const file = categoryImage.files[0];
+
+                if (!file) {
+                    return;
+                }
+
+                const allowedTypes = [
+                    "image/jpeg",
+                    "image/png",
+                    "image/webp"
+                ];
+
+                if (!allowedTypes.includes(file.type)) {
+                    clearImagePreview();
+
+                    showMessage(
+                        "Please select a JPG, PNG or WEBP image.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    clearImagePreview();
+
+                    showMessage(
+                        "Image size must not exceed 5MB.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                if (imageObjectURL) {
+                    URL.revokeObjectURL(imageObjectURL);
+                }
+
+                imageObjectURL = URL.createObjectURL(file);
+
+                previewImage.src = imageObjectURL;
+                imagePreview.style.display = "block";
             });
 
-        }
-
-        function clearMessage() {
-
-            categoryMessage.textContent = "";
-            categoryMessage.className = "form-message";
-            categoryMessage.hidden = true;
-
-        }
-
-        /* =====================================
-           BUTTON STATE
-        ===================================== */
-
-        function setSavingState(isSaving) {
-
-            saveCategoryButton.disabled = isSaving;
-
-            saveCategoryButton.innerHTML = isSaving
-                ? '<i class="fa-solid fa-spinner fa-spin"></i> Saving...'
-                : '<i class="fa-solid fa-plus"></i> Save Category';
-
-        }
-
-        /* =====================================
-           IMAGE CLEANUP
-        ===================================== */
-
-        function clearImagePreview() {
-
-            categoryImage.value = "";
-            previewImage.src = "";
-            imagePreview.style.display = "none";
-
-            if (selectedImageURL) {
-
-                URL.revokeObjectURL(selectedImageURL);
-                selectedImageURL = null;
-
-            }
-
-        }
-
-        /* =====================================
-           IMAGE PREVIEW
-        ===================================== */
-
-        categoryImage.addEventListener("change", function () {
-
-            clearMessage();
-
-            const file = this.files[0];
-
-            if (!file) return;
-
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png",
-                "image/webp"
-            ];
-
-            if (!allowedTypes.includes(file.type)) {
-
-                showMessage(
-                    "Please select a PNG, JPG or WEBP image.",
-                    "error"
-                );
-
+            removeImage.addEventListener("click", () => {
                 clearImagePreview();
-                return;
+            });
 
+            /* =====================================
+               FORM STATE
+            ===================================== */
+
+            function setSavingState(isSaving) {
+                saveCategoryButton.disabled = isSaving || !adminAuthorized;
+
+                saveCategoryButton.innerHTML = isSaving
+                    ? '<i class="fa-solid fa-spinner fa-spin"></i> Creating...'
+                    : '<i class="fa-solid fa-plus"></i> Create Category';
             }
 
-            if (file.size > 5 * 1024 * 1024) {
+            /* =====================================
+               ERROR HANDLING
+            ===================================== */
 
-                showMessage(
-                    "Image size must not exceed 5MB.",
-                    "error"
-                );
+            function getCategoryError(error) {
+                const data =
+                    error?.response?.data ||
+                    error?.data ||
+                    error?.response ||
+                    null;
 
-                clearImagePreview();
-                return;
+                if (typeof data === "string") {
+                    return data;
+                }
 
+                if (data && typeof data === "object") {
+                    const messages = Object.values(data)
+                        .flat()
+                        .filter(value => typeof value === "string");
+
+                    if (messages.length) {
+                        return messages.join(" ");
+                    }
+                }
+
+                return error?.message ||
+                    "Unable to create category. Please try again.";
             }
 
-            if (selectedImageURL) {
-                URL.revokeObjectURL(selectedImageURL);
-            }
+            /* =====================================
+               ADMIN AUTHORIZATION
+            ===================================== */
 
-            selectedImageURL = URL.createObjectURL(file);
+            document.addEventListener("DOMContentLoaded", async () => {
+                saveCategoryButton.disabled = true;
 
-            previewImage.src = selectedImageURL;
-            imagePreview.style.display = "block";
+                if (
+                    typeof Auth === "undefined" ||
+                    typeof Auth.requireAdmin !== "function"
+                ) {
+                    showMessage(
+                        "Authentication service could not be loaded.",
+                        "error"
+                    );
 
-        });
+                    return;
+                }
 
-        /* =====================================
-           REMOVE IMAGE
-        ===================================== */
+                try {
+                    const authorized = await Auth.requireAdmin();
 
-        removeImage.addEventListener("click", function () {
+                    if (!authorized) {
+                        return;
+                    }
 
-            clearImagePreview();
-            clearMessage();
+                    adminAuthorized = true;
+                    saveCategoryButton.disabled = false;
 
-        });
+                } catch (error) {
+                    console.error("Admin authorization error:", error);
 
-        /* =====================================
-           ERROR MESSAGE
-        ===================================== */
+                    showMessage(
+                        "Unable to verify administrator access.",
+                        "error"
+                    );
+                }
+            });
 
-        function getCategoryError(error) {
+            /* =====================================
+               CREATE CATEGORY
+            ===================================== */
 
-            const data = error?.response?.data ||
-                error?.data ||
-                error;
+            categoryForm.addEventListener("submit", async event => {
+                event.preventDefault();
 
-            if (typeof data === "string") {
-                return data;
-            }
+                clearMessage();
 
-            if (data?.detail) {
-                return data.detail;
-            }
+                if (!adminAuthorized) {
+                    showMessage(
+                        "You are not authorized to create categories.",
+                        "error"
+                    );
 
-            if (data?.name) {
-                return Array.isArray(data.name)
-                    ? data.name.join(" ")
-                    : data.name;
-            }
+                    return;
+                }
 
-            if (data?.description) {
-                return Array.isArray(data.description)
-                    ? data.description.join(" ")
-                    : data.description;
-            }
+                const name = categoryName.value.trim();
+                const description = categoryDescription.value.trim();
 
-            return error?.message ||
-                "Unable to create category. Please try again.";
+                if (!name) {
+                    showMessage(
+                        "Please enter a category name.",
+                        "error"
+                    );
 
-        }
+                    categoryName.focus();
+                    return;
+                }
 
-        /* =====================================
-           CREATE CATEGORY
-        ===================================== */
+                if (name.length > 100) {
+                    showMessage(
+                        "Category name cannot exceed 100 characters.",
+                        "error"
+                    );
 
-        categoryForm.addEventListener("submit", async function (event) {
+                    categoryName.focus();
+                    return;
+                }
 
-            event.preventDefault();
+                if (description.length > 500) {
+                    showMessage(
+                        "Description cannot exceed 500 characters.",
+                        "error"
+                    );
 
-            clearMessage();
+                    categoryDescription.focus();
+                    return;
+                }
 
-            const name = document.getElementById("categoryName")
-                .value.trim();
+                if (
+                    typeof Admin === "undefined" ||
+                    typeof Admin.addCategory !== "function"
+                ) {
+                    showMessage(
+                        "Category service is unavailable. Please check admin.js.",
+                        "error"
+                    );
 
-            const description = document.getElementById(
-                "categoryDescription"
-            ).value.trim();
+                    return;
+                }
 
-            if (!name) {
+                setSavingState(true);
 
-                showMessage(
-                    "Please enter a category name.",
-                    "error"
-                );
+                try {
+                    await Admin.addCategory({
+                        name,
+                        description
+                    });
 
-                document.getElementById("categoryName").focus();
-                return;
+                    showMessage(
+                        "Category created successfully. Redirecting...",
+                        "success"
+                    );
 
-            }
+                    categoryForm.reset();
+                    clearImagePreview();
 
-            if (name.length > 100) {
+                    setTimeout(() => {
+                        window.location.href = "categories.html";
+                    }, 1200);
 
-                showMessage(
-                    "Category name cannot exceed 100 characters.",
-                    "error"
-                );
+                } catch (error) {
+                    console.error("Category creation failed:", error);
 
-                return;
+                    showMessage(
+                        getCategoryError(error),
+                        "error"
+                    );
 
-            }
+                    setSavingState(false);
+                }
+            });
 
-            if (description.length > 500) {
+            /* =====================================
+               CLEANUP
+            ===================================== */
 
-                showMessage(
-                    "Description cannot exceed 500 characters.",
-                    "error"
-                );
+            window.addEventListener("beforeunload", () => {
+                if (imageObjectURL) {
+                    URL.revokeObjectURL(imageObjectURL);
+                }
+            });
 
-                return;
-
-            }
-
-            if (
-                typeof Admin === "undefined" ||
-                typeof Admin.addCategory !== "function"
-            ) {
-
-                showMessage(
-                    "The category service could not be loaded. Please check the admin scripts.",
-                    "error"
-                );
-
-                return;
-
-            }
-
-            setSavingState(true);
-
-            try {
-
-                await Admin.addCategory({
-                    name,
-                    description
-                });
-
-                showMessage(
-                    "Category created successfully. Redirecting...",
-                    "success"
-                );
-
-                categoryForm.reset();
-                clearImagePreview();
-
-                setTimeout(() => {
-                    window.location.href = "categories.html";
-                }, 1200);
-
-            } catch (error) {
-
-                console.error("Category creation failed:", error);
-
-                showMessage(
-                    getCategoryError(error),
-                    "error"
-                );
-
-                setSavingState(false);
-
-            }
-
-        });
-
-        /* =====================================
-           CLEANUP ON PAGE EXIT
-        ===================================== */
-
-        window.addEventListener("beforeunload", () => {
-
-            if (selectedImageURL) {
-                URL.revokeObjectURL(selectedImageURL);
-            }
-
-        });
-
+        })();
     </script>
 
 </body>
-
 </html>
