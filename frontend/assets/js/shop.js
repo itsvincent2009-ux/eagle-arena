@@ -49,7 +49,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stockOnly = false;
 
-    // Category supplied through the URL.
     let urlCategory = "";
 
     /* =====================================
@@ -190,7 +189,84 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       4. URL PARAMETERS
+       4. CATEGORY ALIASES
+    ===================================== */
+
+    const categoryAliases = {
+        phones: [
+            "phones",
+            "phone",
+            "smartphones",
+            "smartphone",
+            "mobile"
+        ],
+
+        laptops: [
+            "laptops",
+            "laptop",
+            "notebooks"
+        ],
+
+        tablets: [
+            "tablets",
+            "tablet",
+            "ipad"
+        ],
+
+        accessories: [
+            "accessories",
+            "accessory"
+        ],
+
+        audio: [
+            "audio",
+            "headphones",
+            "earphones",
+            "speakers"
+        ],
+
+        gaming: [
+            "gaming",
+            "games",
+            "game"
+        ],
+
+        wearables: [
+            "wearables",
+            "wearable",
+            "smartwatch",
+            "smartwatches"
+        ],
+
+        electronics: [
+            "electronics",
+            "electronic"
+        ]
+    };
+
+    function categoryMatches(product, selectedCategory) {
+        const categoryName = normalizeCategory(
+            getProductCategoryName(product)
+        );
+
+        const categoryId = normalizeCategory(
+            getProductCategoryId(product)
+        );
+
+        const selected = normalizeCategory(selectedCategory);
+
+        const aliases = categoryAliases[selected] || [selected];
+
+        return (
+            categoryId === selected ||
+            aliases.some(alias =>
+                normalizeCategory(alias) === categoryName
+            )
+        );
+    }
+
+    /* =====================================
+       5. URL PARAMETERS
     ===================================== */
 
     function initializeURLFilters() {
@@ -200,7 +276,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const urlSort = params.get("sort") || "";
 
-        // Apply sorting from URL.
         if (sortSelect && urlSort) {
             const validSortOptions = Array.from(sortSelect.options)
                 .map(option => option.value);
@@ -208,7 +283,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if (validSortOptions.includes(urlSort)) {
                 sortSelect.value = urlSort;
             } else if (urlSort === "newest") {
-                // Add Newest option if missing from the HTML.
                 const newestOption = document.createElement("option");
 
                 newestOption.value = "newest";
@@ -219,7 +293,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // Match URL category to existing checkbox where possible.
         if (urlCategory) {
             const normalizedURLCategory =
                 normalizeCategory(urlCategory);
@@ -244,47 +317,11 @@ document.addEventListener("DOMContentLoaded", () => {
             return true;
         }
 
-        const productCategory = normalizeCategory(
-            getProductCategoryName(product)
-        );
-
-        const productCategoryId = normalizeCategory(
-            getProductCategoryId(product)
-        );
-
-        const requestedCategory = normalizeCategory(urlCategory);
-
-        // Exact category name or category ID match.
-        if (
-            productCategory === requestedCategory ||
-            productCategoryId === requestedCategory
-        ) {
-            return true;
-        }
-
-        // Handle common category naming differences.
-        const categoryAliases = {
-            phones: ["phone", "phones", "smartphone", "smartphones", "mobile"],
-            laptops: ["laptop", "laptops", "notebook", "notebooks"],
-            tablets: ["tablet", "tablets", "ipad"],
-            accessories: ["accessory", "accessories"],
-            audio: ["audio", "headphones", "earphones", "speakers"],
-            gaming: ["gaming", "game", "games"],
-            wearables: ["wearable", "wearables", "smartwatch", "smartwatches"],
-            electronics: ["electronics", "electronic"]
-        };
-
-        const aliases = categoryAliases[requestedCategory] || [
-            requestedCategory
-        ];
-
-        return aliases.some(alias =>
-            productCategory === normalizeCategory(alias)
-        );
+        return categoryMatches(product, urlCategory);
     }
 
     /* =====================================
-       5. WISHLIST STORAGE
+       6. WISHLIST STORAGE
     ===================================== */
 
     function getWishlist() {
@@ -310,7 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       6. PRODUCT CARD
+       7. PRODUCT CARD
     ===================================== */
 
     function createProductCard(product) {
@@ -408,7 +445,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       7. DISPLAY PRODUCTS
+       8. DISPLAY PRODUCTS
     ===================================== */
 
     function renderProducts(products) {
@@ -429,7 +466,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       8. SEARCH
+       9. SEARCH
     ===================================== */
 
     function applySearch() {
@@ -459,7 +496,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       9. CATEGORY AND PRICE FILTERS
+       10. CATEGORY AND PRICE FILTERS
     ===================================== */
 
     function applyProductFilters() {
@@ -473,35 +510,27 @@ document.addEventListener("DOMContentLoaded", () => {
         // Checkbox category filters.
         if (selectedCategories.length) {
             filtered = filtered.filter(product => {
-                const categoryName =
-                    normalizeCategory(getProductCategoryName(product));
-
-                const categoryId =
-                    normalizeCategory(getProductCategoryId(product));
-
-                return selectedCategories.some(selected => {
-                    const value = normalizeCategory(selected);
-
-                    return (
-                        categoryName === value ||
-                        categoryId === value
-                    );
-                });
+                return selectedCategories.some(selected =>
+                    categoryMatches(product, selected)
+                );
             });
         }
 
+        // Minimum price.
         if (minimumPrice !== "") {
             filtered = filtered.filter(product =>
                 getProductPrice(product) >= Number(minimumPrice)
             );
         }
 
+        // Maximum price.
         if (maximumPrice !== "") {
             filtered = filtered.filter(product =>
                 getProductPrice(product) <= Number(maximumPrice)
             );
         }
 
+        // In-stock filter.
         if (stockOnly) {
             filtered = filtered.filter(isProductAvailable);
         }
@@ -510,7 +539,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       10. SORT PRODUCTS
+       11. SORT PRODUCTS
     ===================================== */
 
     function sortProducts(products) {
@@ -550,7 +579,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       11. UPDATE SHOP
+       12. UPDATE SHOP
     ===================================== */
 
     function updateShop() {
@@ -561,7 +590,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       12. LOAD PRODUCTS
+       13. LOAD PRODUCTS
     ===================================== */
 
     async function loadProducts() {
@@ -605,7 +634,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
-       13. SEARCH EVENTS
+       14. SEARCH EVENTS
     ===================================== */
 
     function handleSearch(event) {
@@ -632,13 +661,13 @@ document.addEventListener("DOMContentLoaded", () => {
     mobileSearchForm?.addEventListener("submit", handleSearch);
 
     /* =====================================
-       14. SORT EVENTS
+       15. SORT EVENTS
     ===================================== */
 
     sortSelect?.addEventListener("change", updateShop);
 
     /* =====================================
-       15. CATEGORY FILTER EVENTS
+       16. CATEGORY FILTER EVENTS
     ===================================== */
 
     categoryFilters.forEach(filter => {
@@ -652,7 +681,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* =====================================
-       16. PRICE FILTER EVENTS
+       17. PRICE FILTER EVENTS
     ===================================== */
 
     applyPriceButton?.addEventListener("click", () => {
@@ -663,7 +692,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* =====================================
-       17. STOCK FILTER EVENTS
+       18. STOCK FILTER EVENTS
     ===================================== */
 
     inStockFilter?.addEventListener("change", () => {
@@ -672,7 +701,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* =====================================
-       18. APPLY FILTERS
+       19. APPLY FILTERS
     ===================================== */
 
     applyFiltersButton?.addEventListener("click", () => {
@@ -689,7 +718,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* =====================================
-       19. RESET FILTERS
+       20. RESET FILTERS
     ===================================== */
 
     resetFiltersButton?.addEventListener("click", () => {
@@ -718,8 +747,6 @@ document.addEventListener("DOMContentLoaded", () => {
         selectedCategories = [];
         stockOnly = false;
         currentSearch = "";
-
-        // Clear URL category filter too.
         urlCategory = "";
 
         if (headerSearch) {
@@ -734,7 +761,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* =====================================
-       20. PRODUCT CARD EVENTS
+       21. PRODUCT CARD EVENTS
     ===================================== */
 
     productGrid.addEventListener("click", async event => {
@@ -829,7 +856,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* =====================================
-       21. INITIAL LOAD
+       22. INITIAL LOAD
     ===================================== */
 
     initializeURLFilters();
