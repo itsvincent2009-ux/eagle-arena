@@ -41,7 +41,6 @@ const Admin = (() => {
         }
     }
 
-
     /* =====================================
        DASHBOARD
        GET /api/v1/admin/dashboard/
@@ -50,7 +49,6 @@ const Admin = (() => {
     async function getDashboard() {
         return API.get("/admin/dashboard/");
     }
-
 
     /* =====================================
        PRODUCTS
@@ -62,7 +60,6 @@ const Admin = (() => {
     ===================================== */
 
     async function getProducts() {
-
         const products = [];
         const visitedPages = new Set();
 
@@ -71,11 +68,9 @@ const Admin = (() => {
         );
 
         const baseUrl = new URL(API_BASE_URL);
-
         const basePath = baseUrl.pathname.replace(/\/+$/, "");
 
         while (currentUrl) {
-
             // Only allow requests to the configured API server.
             if (
                 currentUrl.origin !== baseUrl.origin ||
@@ -135,7 +130,6 @@ const Admin = (() => {
         return products;
     }
 
-
     async function getProduct(productId) {
         validateId(productId, "Product ID");
 
@@ -168,7 +162,6 @@ const Admin = (() => {
         );
     }
 
-
     /* =====================================
        PRODUCT IMAGE UPLOAD
     ===================================== */
@@ -189,7 +182,6 @@ const Admin = (() => {
             formData
         );
     }
-
 
     /* =====================================
        CATEGORIES
@@ -242,7 +234,6 @@ const Admin = (() => {
         );
     }
 
-
     /* =====================================
        ORDERS
     ===================================== */
@@ -276,22 +267,59 @@ const Admin = (() => {
         );
     }
 
-
     /* =====================================
        CUSTOMERS
+
+       GET /api/v1/admin/customers/
+
+       Supported search fields:
+       - Username
+       - First name
+       - Last name
+       - Email
+
+       Supports pagination.
     ===================================== */
 
-    async function getCustomers() {
-        unavailable("Admin customers");
-    }
+    async function getCustomers(params = {}) {
+        if (
+            !params ||
+            typeof params !== "object" ||
+            Array.isArray(params)
+        ) {
+            throw new Error("Invalid customer request parameters.");
+        }
 
+        const query = new URLSearchParams();
+
+        const search = String(params.search || "").trim();
+
+        if (search) {
+            query.set("search", search);
+        }
+
+        if (params.page !== undefined && params.page !== null) {
+            const page = Number(params.page);
+
+            if (!Number.isInteger(page) || page < 1) {
+                throw new Error("Invalid customer page number.");
+            }
+
+            query.set("page", String(page));
+        }
+
+        const endpoint = `/admin/customers/${
+            query.toString() ? `?${query.toString()}` : ""
+        }`;
+
+        return API.get(endpoint);
+    }
 
     /* =====================================
        PUBLIC SERVICE METHODS
     ===================================== */
 
     return {
-
         // Dashboard
         getDashboard,
 
@@ -315,7 +343,6 @@ const Admin = (() => {
 
         // Customers
         getCustomers
-
     };
 
 })();
