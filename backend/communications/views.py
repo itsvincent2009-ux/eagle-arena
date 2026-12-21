@@ -30,7 +30,7 @@ class ContactMessageCreateView(generics.CreateAPIView):
             recipient_list=[
                 getattr(settings, "CONTACT_NOTIFICATION_EMAIL", settings.DEFAULT_FROM_EMAIL)
             ],
-            fail_silently=True,
+            fail_silently=False,
         )
 
 
