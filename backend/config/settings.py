@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+from corsheaders.defaults import default_headers
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -192,6 +193,11 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost",
     "http://127.0.0.1:80",
     "https://eagle-arena-56mh.netlify.app",
+]
+
+CORS_ALLOW_HEADERS = [
+    *default_headers,
+    "idempotency-key",
 ]
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
