@@ -17,7 +17,15 @@ from django.contrib.auth.tokens import default_token_generator
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+import json
+import logging
+import urllib.request
+import urllib.error
 
+from django.conf import settings
+from django.template.loader import render_to_string
+
+logger = logging.getLogger(__name__)
 User = get_user_model()
 
 
@@ -49,11 +57,76 @@ class CurrentUserView(generics.RetrieveUpdateAPIView):
 
 User = get_user_model()
 
+class BrevoPasswordResetForm(PasswordResetForm):
+
+    def send_mail(
+        self,
+        subject_template_name,
+        email_template_name,
+        context,
+        from_email,
+        to_email,
+        html_email_template_name=None,
+    ):
+        subject = render_to_string(
+            subject_template_name, context
+        ).strip()
+
+        body = render_to_string(
+            email_template_name, context
+        )
+
+        payload = {
+            "sender": {
+                "name": "Eagle Arena",
+                "email": settings.DEFAULT_FROM_EMAIL,
+            },
+            "to": [
+                {"email": to_email}
+            ],
+            "subject": subject,
+            "textContent": body,
+        }
+
+        if html_email_template_name:
+            payload["htmlContent"] = render_to_string(
+                html_email_template_name, context
+            )
+
+        request = urllib.request.Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "accept": "application/json",
+                "api-key": settings.BREVO_API_KEY,
+                "content-type": "application/json",
+            },
+            method="POST",
+        )
+
+        try:
+            with urllib.request.urlopen(request, timeout=15) as response:
+                logger.info(
+                    "Brevo password-reset email sent successfully."
+                )
+
+        except urllib.error.HTTPError as error:
+            logger.error(
+                "Brevo password-reset HTTP error: %s - %s",
+                error.code,
+                error.read().decode("utf-8", errors="replace"),
+            )
+
+        except Exception:
+            logger.exception(
+                "Brevo password-reset email delivery failed."
+            )
+
 class PasswordResetRequestView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        form = PasswordResetForm(data=request.data)
+        form = BrevoPasswordResetForm(data=request.data)
 
         if form.is_valid():
             form.save(
