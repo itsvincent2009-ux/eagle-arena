@@ -193,6 +193,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost",
     "http://127.0.0.1:80",
     "https://eagle-arena-56mh.netlify.app",
+    "https://eagle-arena.pages.dev",
 ]
 
 CORS_ALLOW_HEADERS = [
