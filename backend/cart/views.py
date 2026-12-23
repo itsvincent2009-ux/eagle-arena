@@ -1,7 +1,6 @@
-
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, serializers
 from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 
@@ -18,9 +17,26 @@ class CartView(APIView):
             user=request.user
         )
 
-        serializer = CartSerializer(cart)
+        serializer = CartSerializer(
+            cart,
+            context={'request': request}
+        )
 
         return Response(serializer.data)
+
+    def delete(self, request):
+        cart, created = Cart.objects.get_or_create(
+            user=request.user
+        )
+
+        cart.items.all().delete()
+
+        serializer = CartSerializer(
+            cart,
+            context={'request': request}
+        )
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class AddToCartView(APIView):
@@ -32,6 +48,7 @@ class AddToCartView(APIView):
 
         try:
             quantity = int(quantity)
+
             if quantity < 1:
                 raise ValueError
         except (ValueError, TypeError):
@@ -70,6 +87,75 @@ class AddToCartView(APIView):
         item.save()
 
         return Response(
-            CartSerializer(cart).data,
+            CartSerializer(
+                cart,
+                context={'request': request}
+            ).data,
+            status=status.HTTP_200_OK
+        )
+
+
+class CartItemDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        item = get_object_or_404(
+            CartItem,
+            id=pk,
+            cart__user=request.user
+        )
+
+        quantity_serializer = serializers.IntegerField(
+            min_value=1
+        )
+
+        try:
+            quantity = quantity_serializer.run_validation(
+                request.data.get('quantity')
+            )
+        except serializers.ValidationError as error:
+            return Response(
+                {'quantity': error.detail},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if not item.product.is_available:
+            return Response(
+                {'error': 'This product is unavailable.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if quantity > item.product.stock:
+            return Response(
+                {'error': 'Requested quantity exceeds available stock.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        item.quantity = quantity
+        item.save()
+
+        return Response(
+            CartSerializer(
+                item.cart,
+                context={'request': request}
+            ).data,
+            status=status.HTTP_200_OK
+        )
+
+    def delete(self, request, pk):
+        item = get_object_or_404(
+            CartItem,
+            id=pk,
+            cart__user=request.user
+        )
+
+        cart = item.cart
+        item.delete()
+
+        return Response(
+            CartSerializer(
+                cart,
+                context={'request': request}
+            ).data,
             status=status.HTTP_200_OK
         )
