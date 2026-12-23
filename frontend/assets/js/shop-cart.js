@@ -1,6 +1,6 @@
 /* =========================================
    EAGLE ARENA — SHOP PAGE CART DRAWER
-   Reuses the existing Cart API service
+   Backend-compatible cart calculations
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -70,7 +70,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       4. UPDATE CART COUNTS
+       4. CALCULATE CART TOTALS
+    ===================================== */
+
+    function calculateCart(items) {
+
+        return items.reduce((totals, item) => {
+
+            const price = Number(item.product_price) || 0;
+            const quantity = Number(item.quantity) || 0;
+
+            totals.totalItems += quantity;
+            totals.totalPrice += price * quantity;
+
+            return totals;
+
+        }, {
+            totalItems: 0,
+            totalPrice: 0
+        });
+
+    }
+
+
+    /* =====================================
+       5. UPDATE CART COUNTS
     ===================================== */
 
     function updateCartCounts(total) {
@@ -93,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       5. RENDER CART ITEMS
+       6. RENDER CART ITEMS
     ===================================== */
 
     function renderCart(items) {
@@ -137,9 +161,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 item.product_name || "Product"
             );
 
-            const subtotal = formatPrice(item.subtotal ?? 0);
-
+            const price = Number(item.product_price) || 0;
             const quantity = Number(item.quantity) || 0;
+
+            const subtotal = price * quantity;
 
             return `
 
@@ -151,7 +176,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         <p>Quantity: ${quantity}</p>
 
-                        <strong>${subtotal}</strong>
+                        <strong>${formatPrice(subtotal)}</strong>
 
                     </div>
 
@@ -175,7 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       6. LOAD CART
+       7. LOAD CART
     ===================================== */
 
     async function loadCart() {
@@ -190,13 +215,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? response.items
                 : [];
 
+            const totals = calculateCart(items);
+
             renderCart(items);
 
-            updateCartCounts(response?.total_items ?? 0);
+            updateCartCounts(totals.totalItems);
 
             if (cartSubtotal) {
                 cartSubtotal.textContent =
-                    formatPrice(response?.total_price ?? 0);
+                    formatPrice(totals.totalPrice);
             }
 
         } catch (error) {
@@ -232,7 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       7. OPEN CART DRAWER
+       8. OPEN CART DRAWER
     ===================================== */
 
     function openCartDrawer() {
@@ -250,7 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       8. CLOSE CART DRAWER
+       9. CLOSE CART DRAWER
     ===================================== */
 
     function closeCartDrawer() {
@@ -266,7 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       9. CART BUTTON EVENTS
+       10. CART BUTTON EVENTS
     ===================================== */
 
     if (desktopOpenCartButton) {
@@ -299,7 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       10. DRAWER BUTTON EVENTS
+       11. DRAWER BUTTON EVENTS
     ===================================== */
 
     if (cartItemsContainer) {
@@ -334,7 +361,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 } catch (error) {
 
                     console.error("Remove cart item error:", error);
-                    alert("Unable to remove this item. Please try again.");
+
+                    alert(
+                        "Unable to remove this item. Please try again."
+                    );
 
                 }
 
@@ -346,7 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       11. INITIAL CART COUNT
+       12. INITIAL CART COUNT
     ===================================== */
 
     loadCart();

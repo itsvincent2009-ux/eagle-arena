@@ -4,52 +4,695 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071a36">
+
 <title>Products | Eagle Arena Admin</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="../assets/css/admin.css">
-</head>
-<body class="admin-body" data-admin-page="products">
-<div class="admin-app" id="adminApp">
-<aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
-<a class="admin-brand" href="dashboard.html"><span class="brand-mark"><i class="fa-solid fa-eagle"></i></span><span class="brand-copy"><strong>EAGLE ARENA</strong><small>ADMIN PANEL</small></span></a>
-<button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true"><i class="fa-solid fa-angles-left"></i></button>
-<div class="sidebar-section-label">WORKSPACE</div>
-<nav class="admin-nav">
-<a href="dashboard.html" class="admin-nav-link "><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
-<a href="products.html" class="admin-nav-link active"><i class="fa-solid fa-box"></i><span>Products</span></a>
-<a href="categories.html" class="admin-nav-link "><i class="fa-solid fa-layer-group"></i><span>Categories</span></a>
-<a href="orders.html" class="admin-nav-link "><i class="fa-solid fa-bag-shopping"></i><span>Orders</span></a>
-<a href="customers.html" class="admin-nav-link "><i class="fa-solid fa-users"></i><span>Customers</span></a>
-<a href="inventory.html" class="admin-nav-link "><i class="fa-solid fa-warehouse"></i><span>Inventory</span></a>
-<a href="sales.html" class="admin-nav-link "><i class="fa-solid fa-chart-line"></i><span>Sales</span></a>
-</nav>
-<div class="sidebar-bottom"><a href="../customer/index.html" class="admin-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>View store</span></a><button class="admin-nav-link logout-link" id="adminLogout" type="button"><i class="fa-solid fa-right-from-bracket"></i><span>Sign out</span></button></div>
-</aside>
-<div class="admin-main">
-<header class="admin-topbar">
-<button class="mobile-sidebar-toggle" id="mobileSidebarToggle" type="button" aria-label="Open navigation" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
-<div class="topbar-heading"><span class="eyebrow">EAGLE ARENA / ADMIN</span><h1>Products</h1></div>
-<div class="topbar-actions"><a href="../customer/index.html" class="store-link"><i class="fa-solid fa-store"></i><span>View store</span></a><div class="admin-profile"><span class="profile-avatar">EA</span><span class="profile-copy"><strong id="adminDisplayName">Administrator</strong><small>Store admin</small></span></div></div>
-</header>
-<main class="admin-content">
 
-<section class="admin-page-toolbar"><div><p>Manage the products available in your store.</p></div><a class="admin-button admin-button-primary" href="add-product.html"><i class="fa-solid fa-plus"></i> Add product</a></section>
-<section class="admin-panel">
- <div class="table-toolbar"><label class="admin-search"><i class="fa-solid fa-magnifying-glass"></i><input id="productSearch" type="search" placeholder="Search products..." aria-label="Search products"></label><select id="productCategoryFilter"><option value="">All categories</option></select><select id="productStockFilter"><option value="">All stock statuses</option><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
- <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminProductsTable"><tr><td colspan="6" class="table-empty">Products will load when the admin API is connected.</td></tr></tbody></table></div>
- <div class="table-footer"><span id="productsCount">0 products</span><div class="table-pagination" id="productsPagination"></div></div>
-</section>
-</main>
-<footer class="admin-footer"><span>© <span data-current-year></span> Eagle Arena</span><span>Store administration</span></footer>
-</div></div>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<link rel="stylesheet" href="../assets/css/admin.css">
+
+<style>
+/* =========================================
+   EAGLE ARENA ADMIN — PRODUCTS PAGE
+========================================= */
+
+:root {
+    --ea-navy: #071a36;
+    --ea-blue: #1455a0;
+    --ea-blue-light: #eaf3ff;
+    --ea-gold: #e4b84c;
+    --ea-text: #17243a;
+    --ea-muted: #78869a;
+    --ea-border: #e8edf4;
+    --ea-bg: #f4f7fb;
+    --ea-white: #ffffff;
+    --ea-green: #159b69;
+    --ea-red: #dc5252;
+    --ea-orange: #d78b26;
+    --ea-radius: 15px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.admin-body {
+    background: var(--ea-bg);
+    color: var(--ea-text);
+    font-family: "DM Sans", sans-serif;
+}
+
+.admin-main {
+    min-width: 0;
+}
+
+.admin-topbar {
+    min-height: 88px;
+    padding: 18px 32px;
+    background: var(--ea-white);
+    border-bottom: 1px solid var(--ea-border);
+}
+
+.topbar-heading .eyebrow {
+    color: var(--ea-blue);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+
+.topbar-heading h1 {
+    margin-top: 5px;
+    font-family: "Manrope", sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--ea-navy);
+}
+
+.admin-content {
+    max-width: 1600px;
+    margin: auto;
+    padding: 32px;
+}
+
+/* PAGE INTRO */
+
+.admin-page-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 27px;
+}
+
+.admin-page-toolbar p {
+    margin: 0;
+    color: var(--ea-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* BUTTON */
+
+.admin-button-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 21px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(120deg, var(--ea-navy), var(--ea-blue));
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(20, 85, 160, .16);
+    transition: .2s ease;
+}
+
+.admin-button-primary:hover {
+    transform: translateY(-2px);
+    color: white;
+    box-shadow: 0 9px 22px rgba(20, 85, 160, .23);
+}
+
+/* MAIN PANEL */
+
+.admin-panel {
+    overflow: hidden;
+    background: white;
+    border: 1px solid var(--ea-border);
+    border-radius: var(--ea-radius);
+    box-shadow: 0 5px 22px rgba(7, 26, 54, .035);
+}
+
+/* SEARCH AND FILTERS */
+
+.table-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+    padding: 22px;
+    border-bottom: 1px solid var(--ea-border);
+}
+
+.admin-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 230px;
+    max-width: 440px;
+}
+
+.admin-search i {
+    position: absolute;
+    left: 15px;
+    color: #91a0b4;
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.admin-search input {
+    width: 100%;
+    height: 45px;
+    padding: 0 15px 0 43px;
+    border: 1px solid var(--ea-border);
+    border-radius: 9px;
+    outline: none;
+    background: #f9fbfe;
+    color: var(--ea-text);
+    font-family: inherit;
+    font-size: 13px;
+    transition: .2s ease;
+}
+
+.admin-search input:focus {
+    border-color: var(--ea-blue);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(20, 85, 160, .08);
+}
+
+.table-toolbar select {
+    min-width: 165px;
+    height: 45px;
+    padding: 0 34px 0 13px;
+    border: 1px solid var(--ea-border);
+    border-radius: 9px;
+    outline: none;
+    background-color: #f9fbfe;
+    color: #526178;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.table-toolbar select:focus {
+    border-color: var(--ea-blue);
+}
+
+/* TABLE */
+
+.admin-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+.admin-table thead {
+    background: #f8fafd;
+}
+
+.admin-table th {
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--ea-border);
+    color: #8794a7;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.admin-table td {
+    padding: 17px 20px;
+    border-bottom: 1px solid #f0f3f8;
+    color: #526178;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.admin-table tbody tr {
+    transition: background .18s ease;
+}
+
+.admin-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.table-empty {
+    padding: 65px 20px !important;
+    color: #96a2b3 !important;
+    font-size: 13px !important;
+    text-align: center;
+}
+
+/* PRODUCT CONTENT GENERATED BY JAVASCRIPT */
+
+.admin-table td img {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--ea-border);
+    border-radius: 9px;
+    background: #f7f9fc;
+    object-fit: contain;
+}
+
+.admin-table td strong {
+    color: var(--ea-navy);
+    font-weight: 700;
+}
+
+/* FOOTER */
+
+.table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    min-height: 67px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--ea-border);
+    color: var(--ea-muted);
+    font-size: 12px;
+}
+
+.table-pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.table-pagination button {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid var(--ea-border);
+    border-radius: 7px;
+    background: white;
+    color: #61718a;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.table-pagination button:hover,
+.table-pagination button.active {
+    border-color: var(--ea-blue);
+    background: var(--ea-blue);
+    color: white;
+}
+
+/* TOPBAR */
+
+.store-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ea-blue);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.store-link:hover {
+    color: var(--ea-navy);
+}
+
+.admin-profile {
+    padding-left: 18px;
+    border-left: 1px solid var(--ea-border);
+}
+
+.profile-avatar {
+    background: var(--ea-blue-light);
+    color: var(--ea-blue);
+    font-weight: 800;
+}
+
+/* SIDEBAR */
+
+.admin-sidebar {
+    background: linear-gradient(180deg, #071a36 0%, #0b2347 100%);
+}
+
+.admin-brand {
+    text-decoration: none;
+}
+
+.brand-mark {
+    background: linear-gradient(135deg, #e4b84c, #f3d77e);
+    color: var(--ea-navy);
+}
+
+.sidebar-section-label {
+    color: #8398b8;
+}
+
+.admin-nav-link {
+    border-radius: 9px;
+    transition: .2s ease;
+}
+
+.admin-nav-link:hover {
+    background: rgba(255,255,255,.07);
+}
+
+.admin-nav-link.active {
+    background: linear-gradient(100deg, rgba(20,85,160,.65), rgba(20,85,160,.18));
+    color: white;
+    box-shadow: inset 3px 0 var(--ea-gold);
+}
+
+/* FOOTER */
+
+.admin-footer {
+    padding: 18px 32px;
+    border-top: 1px solid var(--ea-border);
+    color: #8b98aa;
+    font-size: 11px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .admin-content {
+        padding: 24px 20px;
+    }
+
+    .admin-topbar {
+        padding: 16px 20px;
+    }
+
+    .table-toolbar {
+        padding: 17px;
+    }
+
+    .admin-search {
+        max-width: none;
+        flex-basis: 100%;
+    }
+
+    .table-toolbar select {
+        flex: 1;
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-content {
+        padding: 19px 13px;
+    }
+
+    .admin-topbar {
+        min-height: 75px;
+        padding: 13px;
+    }
+
+    .topbar-heading h1 {
+        font-size: 20px;
+    }
+
+    .topbar-heading .eyebrow {
+        font-size: 8px;
+    }
+
+    .admin-page-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .admin-page-toolbar .admin-button {
+        width: 100%;
+    }
+
+    .table-toolbar {
+        gap: 10px;
+        padding: 13px;
+    }
+
+    .table-toolbar select {
+        min-width: 0;
+        width: 100%;
+        flex-basis: 100%;
+    }
+
+    .table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 15px;
+    }
+
+    .admin-footer {
+        padding: 16px;
+    }
+
+    .topbar-actions .store-link span,
+    .profile-copy {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body class="admin-body" data-admin-page="products">
+
+<div class="admin-app" id="adminApp">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+
+        <a class="admin-brand" href="dashboard.html">
+            <span class="brand-mark">
+                <i class="fa-solid fa-eagle"></i>
+            </span>
+
+            <span class="brand-copy">
+                <strong>EAGLE ARENA</strong>
+                <small>ADMIN PANEL</small>
+            </span>
+        </a>
+
+        <button class="sidebar-toggle" id="sidebarToggle"
+            type="button"
+            aria-label="Collapse sidebar"
+            aria-expanded="true">
+            <i class="fa-solid fa-angles-left"></i>
+        </button>
+
+        <div class="sidebar-section-label">WORKSPACE</div>
+
+        <nav class="admin-nav">
+
+            <a href="dashboard.html" class="admin-nav-link">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="products.html" class="admin-nav-link active">
+                <i class="fa-solid fa-box"></i>
+                <span>Products</span>
+            </a>
+
+            <a href="categories.html" class="admin-nav-link">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Categories</span>
+            </a>
+
+            <a href="orders.html" class="admin-nav-link">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span>Orders</span>
+            </a>
+
+            <a href="customers.html" class="admin-nav-link">
+                <i class="fa-solid fa-users"></i>
+                <span>Customers</span>
+            </a>
+
+            <a href="inventory.html" class="admin-nav-link">
+                <i class="fa-solid fa-warehouse"></i>
+                <span>Inventory</span>
+            </a>
+
+            <a href="sales.html" class="admin-nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Sales</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="../customer/index.html" class="admin-nav-link">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>View store</span>
+            </a>
+
+            <button class="admin-nav-link logout-link"
+                id="adminLogout"
+                type="button">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sign out</span>
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="admin-main">
+
+        <!-- TOPBAR -->
+        <header class="admin-topbar">
+
+            <button class="mobile-sidebar-toggle"
+                id="mobileSidebarToggle"
+                type="button"
+                aria-label="Open navigation"
+                aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="topbar-heading">
+                <span class="eyebrow">EAGLE ARENA / ADMIN</span>
+                <h1>Products</h1>
+            </div>
+
+            <div class="topbar-actions">
+
+                <a href="../customer/index.html" class="store-link">
+                    <i class="fa-solid fa-store"></i>
+                    <span>View store</span>
+                </a>
+
+                <div class="admin-profile">
+                    <span class="profile-avatar">EA</span>
+
+                    <span class="profile-copy">
+                        <strong id="adminDisplayName">Administrator</strong>
+                        <small>Store admin</small>
+                    </span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="admin-content">
+
+            <section class="admin-page-toolbar">
+
+                <div>
+                    <p>Manage the products available in your store.</p>
+                </div>
+
+                <a class="admin-button admin-button-primary"
+                    href="add-product.html">
+                    <i class="fa-solid fa-plus"></i>
+                    Add product
+                </a>
+
+            </section>
+
+            <!-- PRODUCTS PANEL -->
+            <section class="admin-panel">
+
+                <div class="table-toolbar">
+
+                    <label class="admin-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        <input
+                            id="productSearch"
+                            type="search"
+                            placeholder="Search products..."
+                            aria-label="Search products">
+                    </label>
+
+                    <select id="productCategoryFilter">
+                        <option value="">All categories</option>
+                    </select>
+
+                    <select id="productStockFilter">
+                        <option value="">All stock statuses</option>
+                        <option value="in">In stock</option>
+                        <option value="low">Low stock</option>
+                        <option value="out">Out of stock</option>
+                    </select>
+
+                </div>
+
+                <div class="admin-table-wrap">
+
+                    <table class="admin-table">
+
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="adminProductsTable">
+
+                            <tr>
+                                <td colspan="6" class="table-empty">
+                                    Products will load when the admin API is connected.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="table-footer">
+
+                    <span id="productsCount">0 products</span>
+
+                    <div class="table-pagination"
+                        id="productsPagination">
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer class="admin-footer">
+            <span>© <span data-current-year></span> Eagle Arena</span>
+            <span>Store administration</span>
+        </footer>
+
+    </div>
+
+</div>
+
 <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
+<!-- EXISTING JAVASCRIPT — PRESERVED -->
 <script src="../assets/js/config.js"></script>
 <script src="../assets/js/api.js"></script>
 <script src="../assets/js/utils.js"></script>
 <script src="../assets/js/auth.js"></script>
 <script src="../assets/js/admin.js"></script>
 <script src="../assets/js/admin-ui.js"></script>
-</body></html>
+
+</body>
+</html>

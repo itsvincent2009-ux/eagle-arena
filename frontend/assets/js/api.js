@@ -167,13 +167,16 @@ const API = (() => {
 
         headers.set("Accept", "application/json");
 
-        const token = getAccessToken();
+     const isPublicEndpoint =
+    endpoint === "/accounts/password-reset/" ||
+    endpoint.startsWith("/accounts/password-reset-confirm/") ||
+    endpoint === "/contact/";
 
-        if (token) {
-            headers.set("Authorization", `Bearer ${token}`);
-        }
+const token = getAccessToken();
 
-        let response;
+if (token && !isPublicEndpoint) {
+    headers.set("Authorization", `Bearer ${token}`);
+}        let response;
 
         try {
 
@@ -189,12 +192,12 @@ const API = (() => {
             );
         }
 
-        if (
-            response.status === 401 &&
-            retry &&
-            getRefreshToken()
-        ) {
-
+      if (
+    response.status === 401 &&
+    retry &&
+    !isPublicEndpoint &&
+    getRefreshToken()
+) {
             if (!refreshPromise) {
 
                 refreshPromise = refreshAccessToken()
@@ -230,12 +233,13 @@ const API = (() => {
         });
     }
 
-    function post(endpoint, body = {}) {
-        return request(endpoint, {
-            method: "POST",
-            body: JSON.stringify(body)
-        });
-    }
+   function post(endpoint, body = {}, headers = {}) {
+    return request(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body)
+    });
+}
 
     function patch(endpoint, body = {}) {
         return request(endpoint, {

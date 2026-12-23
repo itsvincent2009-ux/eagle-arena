@@ -60,15 +60,19 @@ const Checkout = (() => {
         }
 
         try {
-            const response = await API.post(
-                "/orders/checkout/",
-                {
-                    full_name: fullName,
-                    phone,
-                    address
-                }
-            );
+            const idempotencyKey = crypto.randomUUID();
 
+const response = await API.post(
+    "/orders/checkout/",
+    {
+        full_name: fullName,
+        phone,
+        address
+    },
+    {
+        "Idempotency-Key": idempotencyKey
+    }
+);
             return response;
 
         } catch (error) {

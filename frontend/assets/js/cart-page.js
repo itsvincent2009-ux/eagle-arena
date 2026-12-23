@@ -1,15 +1,14 @@
 /* =========================================
    EAGLE ARENA — CART PAGE
-   Temporary Frontend Testing Version
-
-   Backend is not ready yet.
-   Uses localStorage temporarily.
+   Django REST API Integration
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
+    "use strict";
+
     /* =====================================
-       ELEMENTS
+       1. ELEMENTS
     ===================================== */
 
     const cartItemsContainer = document.getElementById("cartItems");
@@ -31,114 +30,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       TEMPORARY STORAGE
-    ===================================== */
-
-    const STORAGE_KEY = "eagleArenaDemoCart";
-
-    /*
-       These products are temporary examples
-       for testing the cart interface.
-
-       They will be replaced with real API
-       products when the backend is ready.
-    */
-
-    const demoProducts = [
-
-        {
-            id: 1,
-            product_name: "Premium Smartphone",
-            brand: "Technology",
-            price: 450000,
-            quantity: 1,
-            image: ""
-        },
-
-        {
-            id: 2,
-            product_name: "Wireless Headphones",
-            brand: "Audio",
-            price: 85000,
-            quantity: 2,
-            image: ""
-        }
-
-    ];
-
-
-    /* =====================================
-       LOAD TEMPORARY CART
-    ===================================== */
-
-    function getStoredCart() {
-
-        try {
-
-            const savedCart = localStorage.getItem(STORAGE_KEY);
-
-            if (savedCart === null) {
-
-                localStorage.setItem(
-                    STORAGE_KEY,
-                    JSON.stringify(demoProducts)
-                );
-
-                return [...demoProducts];
-
-            }
-
-            const parsedCart = JSON.parse(savedCart);
-
-            return Array.isArray(parsedCart) ? parsedCart : [];
-
-        } catch (error) {
-
-            console.error("Unable to load temporary cart:", error);
-
-            return [];
-
-        }
-
-    }
-
-
-    let cart = getStoredCart();
-
-
-    /* =====================================
-       SAVE CART
-    ===================================== */
-
-    function saveCart() {
-
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(cart)
-        );
-
-    }
-
-
-    /* =====================================
-       FORMAT NAIRA
+       2. FORMAT MONEY
     ===================================== */
 
     function formatMoney(amount) {
 
         return new Intl.NumberFormat("en-NG", {
-
             style: "currency",
             currency: "NGN",
             minimumFractionDigits: 2
-
-        }).format(amount);
+        }).format(Number(amount) || 0);
 
     }
 
 
     /* =====================================
-       ESCAPE HTML
+       3. ESCAPE HTML
     ===================================== */
 
     function escapeHTML(value) {
@@ -161,130 +68,151 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       CALCULATE CART TOTALS
+       4. CALCULATE TOTALS
     ===================================== */
 
-    function calculateTotals() {
+    function calculateTotals(items) {
 
-        const subtotal = cart.reduce((total, item) => {
+        return items.reduce((totals, item) => {
 
-            return total +
-                (Number(item.price) * Number(item.quantity));
+            const price = Number(item.product_price) || 0;
+            const quantity = Number(item.quantity) || 0;
 
-        }, 0);
+            totals.subtotal += price * quantity;
+            totals.totalItems += quantity;
 
-        const totalItems = cart.reduce((total, item) => {
+            return totals;
 
-            return total + Number(item.quantity);
-
-        }, 0);
-
-        return {
-            subtotal,
-            totalItems
-        };
+        }, {
+            subtotal: 0,
+            totalItems: 0
+        });
 
     }
 
 
     /* =====================================
-       UPDATE ORDER SUMMARY
+       5. UPDATE SUMMARY
     ===================================== */
 
-    function updateSummary() {
+    function updateSummary(items) {
 
-        const totals = calculateTotals();
+        const totals = calculateTotals(items);
 
-        cartSubtotal.textContent = formatMoney(totals.subtotal);
+        if (cartSubtotal) {
+            cartSubtotal.textContent = formatMoney(totals.subtotal);
+        }
 
-        cartShipping.textContent = "Calculated at checkout";
+        if (cartShipping) {
+            cartShipping.textContent = "Calculated at checkout";
+        }
 
-        cartDiscount.textContent = formatMoney(0);
+        if (cartDiscount) {
+            cartDiscount.textContent = formatMoney(0);
+        }
 
-        cartTotal.textContent = formatMoney(totals.subtotal);
+        if (cartTotal) {
+            cartTotal.textContent = formatMoney(totals.subtotal);
+        }
 
-        cartItemCount.textContent =
-            `${totals.totalItems} ${totals.totalItems === 1 ? "Item" : "Items"}`;
+        if (cartItemCount) {
+            cartItemCount.textContent =
+                `${totals.totalItems} ${totals.totalItems === 1 ? "Item" : "Items"}`;
+        }
 
-        cartProductCount.textContent =
-            `${cart.length} ${cart.length === 1 ? "product" : "products"}`;
+        if (cartProductCount) {
+            cartProductCount.textContent =
+                `${items.length} ${items.length === 1 ? "product" : "products"}`;
+        }
 
     }
 
 
     /* =====================================
-       RENDER CART PRODUCTS
+       6. RENDER EMPTY CART
     ===================================== */
 
-    function renderCart() {
+    function renderEmptyCart() {
+
+        if (cartItemsContainer) {
+            cartItemsContainer.innerHTML = "";
+        }
+
+        if (emptyCart) {
+            emptyCart.hidden = false;
+        }
+
+        if (cartBottomActions) {
+            cartBottomActions.style.display = "none";
+        }
+
+        if (cartSummary) {
+            cartSummary.style.display = "none";
+        }
+
+        updateSummary([]);
+
+    }
+
+
+    /* =====================================
+       7. RENDER CART ITEMS
+    ===================================== */
+
+    function renderCart(items) {
 
         if (!cartItemsContainer) return;
 
-        if (cart.length === 0) {
-
-            cartItemsContainer.innerHTML = "";
-
-            emptyCart.hidden = false;
-
-            cartBottomActions.style.display = "none";
-
-            cartSummary.style.display = "none";
-
-            updateSummary();
-
+        if (!items.length) {
+            renderEmptyCart();
             return;
-
         }
 
+        if (emptyCart) {
+            emptyCart.hidden = true;
+        }
 
-        emptyCart.hidden = true;
+        if (cartBottomActions) {
+            cartBottomActions.style.display = "flex";
+        }
 
-        cartBottomActions.style.display = "flex";
+        if (cartSummary) {
+            cartSummary.style.display = "block";
+        }
 
-        cartSummary.style.display = "block";
-
-
-        cartItemsContainer.innerHTML = cart.map(item => {
+        cartItemsContainer.innerHTML = items.map(item => {
 
             const id = escapeHTML(item.id);
 
-            const name = escapeHTML(item.product_name);
+            const productId = escapeHTML(item.product);
 
-            const brand = escapeHTML(item.brand || "Eagle Arena");
+            const name = escapeHTML(
+                item.product_name || "Product"
+            );
 
-            const price = Number(item.price);
+            const price = Number(item.product_price) || 0;
 
-            const quantity = Number(item.quantity);
+            const quantity = Number(item.quantity) || 0;
 
-            const image = item.image
-                ? `
-                    <img
-                        src="${escapeHTML(item.image)}"
-                        alt="${name}"
-                        onerror="this.parentElement.innerHTML='<i class=\\'fas fa-box-open\\'></i>'"
-                    >
-                `
-                : `<i class="fas fa-box-open"></i>`;
-
+            const subtotal = price * quantity;
 
             return `
 
                 <article class="cart-item" data-id="${id}">
 
                     <div class="cart-item-image">
-                        ${image}
+                        <i class="fas fa-box-open"></i>
                     </div>
-
 
                     <div class="cart-item-info">
 
                         <span class="cart-item-brand">
-                            ${brand}
+                            Eagle Arena
                         </span>
 
                         <h3>${name}</h3>
 
-                        <p>Available for purchase</p>
+                        <p>Product ID: ${productId}</p>
 
                         <span class="cart-item-stock">
                             <i class="fas fa-circle"></i>
@@ -293,13 +221,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     </div>
 
-
                     <div class="cart-item-actions">
 
                         <strong class="cart-item-price">
-                            ${formatMoney(price * quantity)}
+                            ${formatMoney(subtotal)}
                         </strong>
-
 
                         <div class="quantity-control">
 
@@ -307,26 +233,26 @@ document.addEventListener("DOMContentLoaded", () => {
                                 type="button"
                                 data-action="decrease"
                                 data-id="${id}"
+                                data-quantity="${quantity}"
                                 aria-label="Decrease quantity"
+                                ${quantity <= 1 ? "disabled" : ""}
                             >
                                 <i class="fas fa-minus"></i>
                             </button>
 
-
                             <span>${quantity}</span>
-
 
                             <button
                                 type="button"
                                 data-action="increase"
                                 data-id="${id}"
+                                data-quantity="${quantity}"
                                 aria-label="Increase quantity"
                             >
                                 <i class="fas fa-plus"></i>
                             </button>
 
                         </div>
-
 
                         <button
                             type="button"
@@ -348,61 +274,137 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }).join("");
 
-
-        updateSummary();
-
-    }
-
-
-    /* =====================================
-       UPDATE QUANTITY
-    ===================================== */
-
-    function updateQuantity(productId, change) {
-
-        const item = cart.find(product =>
-            String(product.id) === String(productId)
-        );
-
-        if (!item) return;
-
-        const newQuantity = Number(item.quantity) + change;
-
-        if (newQuantity < 1) return;
-
-        item.quantity = newQuantity;
-
-        saveCart();
-
-        renderCart();
+        updateSummary(items);
 
     }
 
 
     /* =====================================
-       REMOVE PRODUCT
+       8. LOAD CART FROM BACKEND
+       GET /api/v1/cart/
     ===================================== */
 
-    function removeProduct(productId) {
+    async function loadCart() {
 
-        cart = cart.filter(item =>
-            String(item.id) !== String(productId)
-        );
+        if (!cartItemsContainer) return;
 
-        saveCart();
+        cartItemsContainer.innerHTML = `
 
-        renderCart();
+            <div class="cart-loading">
+
+                <i class="fas fa-spinner fa-spin"></i>
+
+                <p>Loading your cart...</p>
+
+            </div>
+
+        `;
+
+        try {
+
+            if (typeof Cart === "undefined") {
+                throw new Error("Cart service is unavailable.");
+            }
+
+            const response = await Cart.getCart();
+
+            const items = Array.isArray(response?.items)
+                ? response.items
+                : [];
+
+            renderCart(items);
+
+        } catch (error) {
+
+            console.error("Cart loading error:", error);
+
+            cartItemsContainer.innerHTML = `
+
+                <div class="cart-loading">
+
+                    <i class="fas fa-triangle-exclamation"></i>
+
+                    <h3>Unable to load your cart</h3>
+
+                    <p>
+                        Please check your connection and try again.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="shop-now-button"
+                        id="retryCart"
+                    >
+                        Retry
+                    </button>
+
+                </div>
+
+            `;
+
+        }
 
     }
 
 
     /* =====================================
-       CLEAR CART
+       9. UPDATE QUANTITY
+       Requires backend PATCH endpoint
     ===================================== */
 
-    function clearCart() {
+    async function updateQuantity(itemId, quantity) {
 
-        if (cart.length === 0) return;
+        try {
+
+            await Cart.updateItem(itemId, quantity);
+
+            await loadCart();
+
+        } catch (error) {
+
+            console.error("Cart quantity update error:", error);
+
+            alert(
+                "Quantity updates are not yet available. Please try again later."
+            );
+
+        }
+
+    }
+
+
+    /* =====================================
+       10. REMOVE PRODUCT
+       Requires backend DELETE endpoint
+    ===================================== */
+
+    async function removeProduct(itemId) {
+
+        try {
+
+            await Cart.removeItem(itemId);
+
+            await loadCart();
+
+        } catch (error) {
+
+            console.error("Remove cart item error:", error);
+
+            alert(
+                "Removing cart items is not yet available. Please try again later."
+            );
+
+        }
+
+    }
+
+
+    /* =====================================
+       11. CLEAR CART
+       Requires backend DELETE endpoint
+    ===================================== */
+
+    async function clearCart() {
 
         const confirmed = confirm(
             "Are you sure you want to remove all items from your cart?"
@@ -410,55 +412,86 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!confirmed) return;
 
-        cart = [];
+        try {
 
-        saveCart();
+            await Cart.clearCart();
 
-        renderCart();
+            await loadCart();
+
+        } catch (error) {
+
+            console.error("Clear cart error:", error);
+
+            alert(
+                "Clearing your cart is not yet available. Please try again later."
+            );
+
+        }
 
     }
 
 
     /* =====================================
-       CART BUTTON EVENTS
+       12. CART ITEM EVENTS
     ===================================== */
 
-    cartItemsContainer.addEventListener("click", event => {
+    if (cartItemsContainer) {
 
-        const button = event.target.closest("[data-action]");
+        cartItemsContainer.addEventListener("click", async event => {
 
-        if (!button) return;
+            const retryButton = event.target.closest("#retryCart");
 
-        const action = button.dataset.action;
+            if (retryButton) {
+                loadCart();
+                return;
+            }
 
-        const productId = button.dataset.id;
+            const button = event.target.closest("[data-action]");
 
+            if (!button || button.disabled) return;
 
-        if (action === "increase") {
+            const action = button.dataset.action;
 
-            updateQuantity(productId, 1);
+            const itemId = button.dataset.id;
 
-        }
+            const currentQuantity =
+                Number(button.dataset.quantity) || 0;
 
+            if (action === "increase") {
 
-        if (action === "decrease") {
+                await updateQuantity(
+                    itemId,
+                    currentQuantity + 1
+                );
 
-            updateQuantity(productId, -1);
+            }
 
-        }
+            if (action === "decrease") {
 
+                if (currentQuantity > 1) {
 
-        if (action === "remove") {
+                    await updateQuantity(
+                        itemId,
+                        currentQuantity - 1
+                    );
 
-            removeProduct(productId);
+                }
 
-        }
+            }
 
-    });
+            if (action === "remove") {
+
+                await removeProduct(itemId);
+
+            }
+
+        });
+
+    }
 
 
     /* =====================================
-       CLEAR CART BUTTON
+       13. CLEAR CART BUTTON
     ===================================== */
 
     if (clearCartBtn) {
@@ -469,18 +502,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       CHECKOUT BUTTON
+       14. CHECKOUT BUTTON
     ===================================== */
 
     if (checkoutButton) {
 
         checkoutButton.addEventListener("click", event => {
 
-            if (cart.length === 0) {
+            const displayedCount =
+                Number(
+                    cartItemCount?.textContent.match(/\d+/)?.[0] || 0
+                );
+
+            if (displayedCount === 0) {
 
                 event.preventDefault();
 
-                alert("Your cart is empty. Add products before checkout.");
+                alert(
+                    "Your cart is empty. Add products before checkout."
+                );
 
             }
 
@@ -490,9 +530,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       INITIALIZE CART PAGE
+       15. INITIALIZE CART PAGE
     ===================================== */
 
-    renderCart();
+    loadCart();
 
 });

@@ -1,7 +1,6 @@
 /* =========================================
    EAGLE ARENA — FORGOT PASSWORD
-   Frontend Validation
-   Backend Integration Pending
+   Backend API Integration
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -16,7 +15,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const formMessage = document.getElementById("formMessage");
 
     if (!forgotPasswordForm || !emailInput || !emailError) {
-        console.error("Eagle Arena: Forgot password form elements are missing.");
+        console.error(
+            "Eagle Arena: Forgot password form elements are missing."
+        );
         return;
     }
 
@@ -86,6 +87,30 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =====================================
+       BUTTON LOADING STATE
+    ===================================== */
+
+    function setLoading(isLoading) {
+        if (!resetButton) return;
+
+        if (isLoading) {
+            resetButton.disabled = true;
+            resetButton.dataset.originalText =
+                resetButton.innerHTML;
+
+            resetButton.innerHTML =
+                '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        } else {
+            resetButton.disabled = false;
+
+            if (resetButton.dataset.originalText) {
+                resetButton.innerHTML =
+                    resetButton.dataset.originalText;
+            }
+        }
+    }
+
+    /* =====================================
        CLEAR ERRORS WHEN TYPING
     ===================================== */
 
@@ -95,10 +120,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* =====================================
-       FORM SUBMISSION
+       PASSWORD RESET REQUEST
     ===================================== */
 
-    forgotPasswordForm.addEventListener("submit", event => {
+    forgotPasswordForm.addEventListener("submit", async event => {
         event.preventDefault();
 
         clearEmailError();
@@ -109,24 +134,53 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Please enter a valid email address.",
                 "error"
             );
+            return;
+        }
+
+        if (typeof API === "undefined" ||
+            typeof API.post !== "function") {
+
+            console.error("Eagle Arena: API service is unavailable.");
+
+            showMessage(
+                "Unable to connect to the server. Please try again later.",
+                "error"
+            );
 
             return;
         }
 
-        /*
-           BACKEND INTEGRATION PENDING
+        const email = emailInput.value.trim();
 
-           No password-reset request is sent.
+        setLoading(true);
 
-           Django password-reset endpoint and
-           email delivery must be confirmed
-           before implementing this feature.
-        */
+        try {
+            await API.post(
+                "/accounts/password-reset/",
+                {
+                    email: email
+                }
+            );
 
-        showMessage(
-            "Your email address is valid. Password reset requests will be available when the backend is connected.",
-            "success"
-        );
+            showMessage(
+                "If an account exists with this email address, password-reset instructions will be sent when email delivery is available.",
+                "success"
+            );
+
+        } catch (error) {
+            console.error(
+                "Eagle Arena password reset error:",
+                error
+            );
+
+            showMessage(
+                "We couldn't process your request right now. Please try again later.",
+                "error"
+            );
+
+        } finally {
+            setLoading(false);
+        }
     });
 
 });

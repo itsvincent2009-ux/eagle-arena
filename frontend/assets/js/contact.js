@@ -5,18 +5,16 @@
 
 const Contact = (() => {
 
+    "use strict";
+
     /* =====================================
        ELEMENTS
     ===================================== */
 
     const form = document.getElementById("contactFormElement");
-
     const submitButton = document.getElementById("submitButton");
-
     const formMessage = document.getElementById("formMessage");
-
     const messageInput = document.getElementById("contactMessage");
-
     const characterCount = document.getElementById("characterCount");
 
 
@@ -62,7 +60,6 @@ const Contact = (() => {
         if (!formMessage) return;
 
         formMessage.textContent = message;
-
         formMessage.className = "form-message " + type;
 
     }
@@ -77,9 +74,7 @@ const Contact = (() => {
         if (!messageInput || !characterCount) return;
 
         messageInput.addEventListener("input", () => {
-
             characterCount.textContent = messageInput.value.length;
-
         });
 
     }
@@ -96,56 +91,37 @@ const Contact = (() => {
         let valid = true;
 
         const name = document.getElementById("contactName").value.trim();
-
         const email = document.getElementById("contactEmail").value.trim();
-
         const phone = document.getElementById("contactPhone").value.trim();
-
         const subject = document.getElementById("contactSubject").value;
-
         const message = messageInput.value.trim();
 
 
-        // NAME
         if (name.length < 2) {
 
-            showFieldError(
-                "nameError",
-                "Please enter your full name."
-            );
-
+            showFieldError("nameError", "Please enter your full name.");
             valid = false;
 
         }
 
 
-        // EMAIL
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailPattern.test(email)) {
 
-            showFieldError(
-                "emailError",
-                "Please enter a valid email address."
-            );
-
+            showFieldError("emailError", "Please enter a valid email address.");
             valid = false;
 
         }
 
 
-        // PHONE (OPTIONAL)
         if (phone) {
 
             const digits = phone.replace(/\D/g, "");
 
             if (digits.length < 10 || digits.length > 15) {
 
-                showFieldError(
-                    "phoneError",
-                    "Please enter a valid phone number."
-                );
-
+                showFieldError("phoneError", "Please enter a valid phone number.");
                 valid = false;
 
             }
@@ -153,20 +129,14 @@ const Contact = (() => {
         }
 
 
-        // SUBJECT
         if (!subject) {
 
-            showFieldError(
-                "subjectError",
-                "Please select an enquiry type."
-            );
-
+            showFieldError("subjectError", "Please select an enquiry type.");
             valid = false;
 
         }
 
 
-        // MESSAGE
         if (message.length < 10) {
 
             showFieldError(
@@ -191,24 +161,70 @@ const Contact = (() => {
 
         event.preventDefault();
 
-        if (!validateForm()) {
+        if (!validateForm()) return;
+
+        if (!window.API || typeof API.post !== "function") {
+
+            showFormMessage(
+                "The contact service is temporarily unavailable. Please try again later.",
+                "error"
+            );
+
             return;
+
         }
 
+        const originalButtonText = submitButton
+            ? submitButton.innerHTML
+            : "";
 
-        /*
-            BACKEND NOT CONNECTED YET
+        const payload = {
+            name: document.getElementById("contactName").value.trim(),
+            email: document.getElementById("contactEmail").value.trim(),
+            subject: document.getElementById("contactSubject").value,
+            message: messageInput.value.trim()
+        };
 
-            The contact form is currently frontend-only.
+        try {
 
-            Do not display a successful submission message
-            until the Django contact endpoint is available.
-        */
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.innerHTML =
+                    '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+            }
 
-        showFormMessage(
-            "Your message has been validated, but it has not been sent yet. Contact form submission will be available when the backend is connected.",
-            "info"
-        );
+            showFormMessage("Sending your message...", "info");
+
+            const response = await API.post("/contact/", payload);
+
+            showFormMessage(
+                response?.message || "Your message has been sent successfully. Thank you for contacting Eagle Arena!",
+                "success"
+            );
+
+            form.reset();
+
+            if (characterCount) {
+                characterCount.textContent = "0";
+            }
+
+        } catch (error) {
+
+            console.error("Contact form submission failed:", error);
+
+            showFormMessage(
+                error.message || "Unable to send your message. Please try again.",
+                "error"
+            );
+
+        } finally {
+
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonText;
+            }
+
+        }
 
     }
 
@@ -227,10 +243,10 @@ const Contact = (() => {
 
                 const currentItem = question.closest(".faq-item");
 
+                if (!currentItem) return;
+
                 const isOpen = currentItem.classList.contains("active");
 
-
-                // Close all FAQ items
                 document.querySelectorAll(".faq-item").forEach(item => {
 
                     item.classList.remove("active");
@@ -243,12 +259,9 @@ const Contact = (() => {
 
                 });
 
-
-                // Open selected item
                 if (!isOpen) {
 
                     currentItem.classList.add("active");
-
                     question.setAttribute("aria-expanded", "true");
 
                 }
@@ -266,12 +279,11 @@ const Contact = (() => {
 
     function init() {
 
-        if (!form) return;
-
-        form.addEventListener("submit", handleSubmit);
+        if (form) {
+            form.addEventListener("submit", handleSubmit);
+        }
 
         initializeCharacterCounter();
-
         initializeFAQ();
 
     }
@@ -294,7 +306,5 @@ const Contact = (() => {
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
-
     Contact.init();
-
 });

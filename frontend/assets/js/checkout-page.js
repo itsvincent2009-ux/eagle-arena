@@ -31,8 +31,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const placeOrderBtn = document.getElementById("placeOrderBtn");
 
     let cartSubtotal = 0;
-    let orderSubmitting = false;
     let cartLoaded = false;
+    let cartItemCount = 0;
+    let orderSubmitting = false;
 
 
     /* =====================================
@@ -204,8 +205,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* =====================================
        9. DELIVERY METHOD
-       Standard delivery is free.
-       Express delivery is not supported.
     ===================================== */
 
     document.querySelectorAll(".delivery-option").forEach(option => {
@@ -305,7 +304,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       13. LOAD CART
+       13. LOAD CART FROM BACKEND
+       GET /api/v1/cart/
     ===================================== */
 
     async function loadCheckoutCart() {
@@ -314,6 +314,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         cartLoaded = false;
         cartSubtotal = 0;
+        cartItemCount = 0;
 
         updateTotals();
 
@@ -324,9 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 typeof Cart.getCart !== "function"
             ) {
 
-                showCartMessage("Cart service is unavailable. Please refresh the page.");
-
-                return;
+                throw new Error("Cart service is unavailable.");
 
             }
 
@@ -344,49 +343,50 @@ document.addEventListener("DOMContentLoaded", () => {
 
             }
 
-            /*
-             * Use the backend cart total as the
-             * authoritative subtotal.
-             */
+            /* Calculate totals using actual backend fields */
 
-            const backendTotal = Number(response.total_price);
+            cartSubtotal = items.reduce((total, item) => {
 
-            cartSubtotal = Number.isFinite(backendTotal)
-                ? backendTotal
-                : 0;
+                const price = Number(item.product_price);
+                const quantity = Number(item.quantity);
 
-            /*
-             * Render individual cart items.
-             */
+                if (
+                    !Number.isFinite(price) ||
+                    !Number.isFinite(quantity) ||
+                    price < 0 ||
+                    quantity < 1
+                ) {
+                    throw new Error(
+                        "The cart contains invalid product pricing or quantity."
+                    );
+                }
+
+                return total + (price * quantity);
+
+            }, 0);
+
+            cartItemCount = items.reduce((total, item) => {
+                return total + Number(item.quantity);
+            }, 0);
+
+
+            /* Render checkout products */
 
             checkoutItems.innerHTML = items.map(item => {
 
                 const name = escapeHTML(
-                    item.product_name ||
-                    item.name ||
-                    "Product"
+                    item.product_name || "Product"
                 );
 
-                const quantity = Math.max(
-                    1,
-                    Number(item.quantity) || 1
-                );
+                const quantity = Number(item.quantity) || 0;
+                const price = Number(item.product_price) || 0;
 
-                const itemSubtotal = Number(item.subtotal);
-
-                const unitPrice = Number(item.price);
-
-                const itemTotal = Number.isFinite(itemSubtotal)
-                    ? itemSubtotal
-                    : (
-                        Number.isFinite(unitPrice)
-                            ? unitPrice * quantity
-                            : 0
-                    );
+                const itemTotal = price * quantity;
 
                 const imageURL = getSafeImageURL(item);
 
                 return `
+
                     <div class="summary-product">
 
                         ${
@@ -414,49 +414,25 @@ document.addEventListener("DOMContentLoaded", () => {
                         </span>
 
                     </div>
+
                 `;
 
             }).join("");
 
-            /*
-             * If the backend did not provide a valid
-             * total_price, calculate from item subtotals.
-             */
 
-            if (!Number.isFinite(backendTotal)) {
-
-                cartSubtotal = items.reduce((total, item) => {
-
-                    const quantity = Math.max(
-                        1,
-                        Number(item.quantity) || 1
-                    );
-
-                    const subtotal = Number(item.subtotal);
-
-                    if (Number.isFinite(subtotal)) {
-                        return total + subtotal;
-                    }
-
-                    const price = Number(item.price);
-
-                    return total + (
-                        Number.isFinite(price)
-                            ? price * quantity
-                            : 0
-                    );
-
-                }, 0);
-
-            }
-
-            cartLoaded = cartSubtotal > 0;
+            cartLoaded = true;
 
             updateTotals();
 
         } catch (error) {
 
             console.error("Checkout cart error:", error);
+
+            cartLoaded = false;
+            cartSubtotal = 0;
+            cartItemCount = 0;
+
+            updateTotals();
 
             showCartMessage(
                 "Unable to load your cart. Please refresh and try again."
@@ -531,7 +507,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!contactForm?.reportValidity()) {
 
             showStep(1);
-
             return;
 
         }
@@ -539,12 +514,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!deliveryForm?.reportValidity()) {
 
             showStep(2);
-
             return;
 
         }
-
-        /* Validate checkout service */
 
         if (
             typeof Checkout === "undefined" ||
@@ -552,12 +524,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ) {
 
             alert("Checkout service is unavailable. Please refresh the page.");
-
             return;
 
         }
-
-        /* Validate authentication */
 
         if (
             typeof API === "undefined" ||
@@ -568,22 +537,21 @@ document.addEventListener("DOMContentLoaded", () => {
             alert("Please log in before placing your order.");
 
             window.location.href = "login.html";
-
             return;
 
         }
 
-        /* Validate cart */
+        if (!cartLoaded || cartItemCount === 0) {
 
-        if (!cartLoaded || cartSubtotal <= 0) {
+            alert(
+                "Your cart is empty or could not be loaded. Please check your cart."
+            );
 
-            alert("Your cart is empty or could not be loaded. Please check your cart.");
+            await loadCheckoutCart();
 
             return;
 
         }
-
-        /* Validate payment method */
 
         const selectedPayment = document.querySelector(
             'input[name="paymentMethod"]:checked'
@@ -595,12 +563,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ) {
 
             alert("Please select Pay on Delivery.");
-
             return;
 
         }
-
-        /* Collect order information */
 
         const orderData = getOrderData();
 
@@ -611,12 +576,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ) {
 
             alert("Please complete your contact and delivery information.");
-
             return;
 
         }
-
-        /* Prevent duplicate submissions */
 
         orderSubmitting = true;
 
@@ -641,7 +603,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const orderTotal = Number(response.total_amount || 0);
 
-            const confirmation = `
+            alert(`
 Order placed successfully!
 
 Order ID: #${response.id}
@@ -653,9 +615,7 @@ Status: ${response.status || "pending"}
 Payment: Pay on Delivery
 
 Your cart has been cleared.
-            `;
-
-            alert(confirmation);
+            `);
 
             window.location.href = "orders.html";
 

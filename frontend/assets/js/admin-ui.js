@@ -509,10 +509,9 @@
                 ) {
                     const imageData = new FormData();
 
-                    Array.from(imageInput.files).forEach(file => {
-                        imageData.append("images", file);
-                    });
-
+                   Array.from(imageInput.files).forEach(file => {
+    imageData.append("image", file);
+});
                     await Admin.uploadProductImage(
                         product.id,
                         imageData
@@ -614,7 +613,7 @@
                     const imageData = new FormData();
 
                     Array.from(imageInput.files).forEach(file => {
-                        imageData.append("images", file);
+                        imageData.append("image", file);
                     });
 
                     await Admin.uploadProductImage(
@@ -1273,6 +1272,63 @@
             console.error("Admin page initialization failed:", error);
         }
     }
+    /* =====================================
+   ADMIN MOBILE SIDEBAR
+===================================== */
+
+function initializeAdminSidebar() {
+    const sidebar = document.getElementById("adminSidebar");
+    const toggleButton = document.getElementById("mobileSidebarToggle");
+    const backdrop = document.getElementById("adminSidebarBackdrop");
+
+    if (!sidebar || !toggleButton || !backdrop) {
+        return;
+    }
+
+    function openSidebar() {
+        sidebar.classList.add("mobile-open");
+        backdrop.classList.add("visible");
+
+        toggleButton.setAttribute("aria-expanded", "true");
+        toggleButton.setAttribute("aria-label", "Close navigation");
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove("mobile-open");
+        backdrop.classList.remove("visible");
+
+        toggleButton.setAttribute("aria-expanded", "false");
+        toggleButton.setAttribute("aria-label", "Open navigation");
+    }
+
+    toggleButton.addEventListener("click", () => {
+        const isOpen = sidebar.classList.contains("mobile-open");
+
+        if (isOpen) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+    });
+
+    backdrop.addEventListener("click", closeSidebar);
+
+    sidebar.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", closeSidebar);
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeSidebar();
+        }
+    });
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 900) {
+            closeSidebar();
+        }
+    });
+}
 
     /* =====================================
        EVENT LISTENERS
@@ -1299,11 +1355,10 @@
        START
     ===================================== */
 
-    document.addEventListener(
-        "DOMContentLoaded",
-        initializeAdminPage
-    );
-
+   document.addEventListener("DOMContentLoaded", () => {
+    initializeAdminSidebar();
+    initializeAdminPage();
+});
     /* =====================================
        EXPOSE SHARED HELPERS
     ===================================== */

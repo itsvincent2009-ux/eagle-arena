@@ -369,11 +369,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         try {
-            if (!window.Products ||
-                typeof Products.getById !== "function") {
-                throw new Error("Product service is unavailable.");
-            }
-
+            if (
+    typeof Products === "undefined" ||
+    typeof Products.getById !== "function"
+) {
+    throw new Error("Product service is unavailable.");
+}
             const response = await Products.getById(productId);
 
             const product = normalizeProductResponse(response);
@@ -438,9 +439,10 @@ document.addEventListener("DOMContentLoaded", () => {
     addToCartButton.addEventListener("click", async () => {
         if (!currentProduct) return;
 
-        if (!window.Cart ||
-            typeof Cart.addItem !== "function") {
-            alert("Your shopping cart is currently unavailable.");
+if (
+    typeof Cart === "undefined" ||
+    typeof Cart.addItem !== "function"
+) {            alert("Your shopping cart is currently unavailable.");
             return;
         }
 

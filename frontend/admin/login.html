@@ -134,12 +134,65 @@
 
 
     <!-- JAVASCRIPT -->
-    <script src="../assets/js/config.js"></script>
-    <script src="../assets/js/api.js"></script>
-    <script src="../assets/js/utils.js"></script>
-    <script src="../assets/js/auth.js"></script>
-    <script src="../assets/js/admin.js"></script>
-    <script src="../assets/js/admin-ui.js"></script>
+    ```html
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script src="../assets/js/admin-ui.js"></script>
+
+<script>
+(() => {
+    "use strict";
+
+    const form = document.getElementById("adminLoginForm");
+    const feedback = document.getElementById("adminLoginFeedback");
+    const submitButton = form?.querySelector('[type="submit"]');
+
+    if (!form || !feedback || !submitButton) return;
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const username = document.getElementById("adminEmail").value.trim();
+        const password = document.getElementById("adminPassword").value;
+
+        feedback.textContent = "";
+        feedback.className = "form-feedback";
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Signing in...";
+
+        try {
+            const result = await Auth.login(username, password);
+
+            if (!result.success) {
+                throw new Error(result.message);
+            }
+
+            if (result.user?.is_staff !== true) {
+                Auth.logout();
+                return;
+            }
+
+            feedback.textContent = "Login successful. Redirecting...";
+            feedback.classList.add("success");
+
+            window.location.replace("dashboard.html");
+
+        } catch (error) {
+            feedback.textContent = error.message || "Login failed. Please try again.";
+            feedback.classList.add("error");
+
+            submitButton.disabled = false;
+            submitButton.innerHTML =
+                'Sign in <i class="fa-solid fa-arrow-right"></i>';
+        }
+    });
+})();
+</script>
+```
 
 </body>
 </html>

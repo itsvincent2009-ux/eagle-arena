@@ -5,6 +5,8 @@
 
 const Cart = (() => {
 
+    "use strict";
+
     /* =====================================
        VALIDATE API SERVICE
     ===================================== */
@@ -18,7 +20,9 @@ const Cart = (() => {
             typeof API.patch !== "function" ||
             typeof API.delete !== "function"
         ) {
-            throw new Error("API service is unavailable. Please refresh the page.");
+            throw new Error(
+                "API service is unavailable. Please refresh the page."
+            );
         }
 
     }
@@ -33,7 +37,9 @@ const Cart = (() => {
         const value = Number(quantity);
 
         if (!Number.isInteger(value) || value < 1) {
-            throw new Error("Quantity must be a valid whole number greater than zero.");
+            throw new Error(
+                "Quantity must be a valid whole number greater than zero."
+            );
         }
 
         return value;
@@ -57,7 +63,7 @@ const Cart = (() => {
 
     /* =====================================
        ADD ITEM TO CART
-       POST /api/v1/cart/items/
+       POST /api/v1/cart/add/
     ===================================== */
 
     async function addItem(productId, quantity = 1) {
@@ -74,7 +80,7 @@ const Cart = (() => {
 
         const validQuantity = validateQuantity(quantity);
 
-        return API.post("/cart/items/", {
+        return API.post("/cart/add/", {
 
             product_id: productId,
             quantity: validQuantity
@@ -86,7 +92,7 @@ const Cart = (() => {
 
     /* =====================================
        UPDATE CART ITEM
-       PATCH /api/v1/cart/items/{id}/
+       NOT YET IMPLEMENTED IN BACKEND
     ===================================== */
 
     async function updateItem(itemId, quantity) {
@@ -115,7 +121,7 @@ const Cart = (() => {
 
     /* =====================================
        REMOVE CART ITEM
-       DELETE /api/v1/cart/items/{id}/
+       NOT YET IMPLEMENTED IN BACKEND
     ===================================== */
 
     async function removeItem(itemId) {
@@ -139,7 +145,7 @@ const Cart = (() => {
 
     /* =====================================
        CLEAR SHOPPING CART
-       DELETE /api/v1/cart/
+       NOT YET IMPLEMENTED IN BACKEND
     ===================================== */
 
     async function clearCart() {

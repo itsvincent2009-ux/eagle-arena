@@ -49,7 +49,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let stockOnly = false;
 
-    let urlCategory = "";
+   let urlCategory = "";
+let urlBrand = "";
 
     /* =====================================
        3. HELPERS
@@ -269,13 +270,39 @@ document.addEventListener("DOMContentLoaded", () => {
        5. URL PARAMETERS
     ===================================== */
 
-    function initializeURLFilters() {
-        const params = new URLSearchParams(window.location.search);
+   function initializeURLFilters() {
+   const params = new URLSearchParams(window.location.search);
 
-        urlCategory = params.get("category") || "";
+// URL category filter
+urlCategory = params.get("category") || "";
 
-        const urlSort = params.get("sort") || "";
+// URL brand filter
+urlBrand = params.get("brand") || "";
 
+// URL budget filter
+minimumPrice = params.get("min") || "";
+maximumPrice = params.get("max") || "";
+
+// Populate price inputs
+if (minPriceInput) {
+    minPriceInput.value = minimumPrice;
+}
+
+if (maxPriceInput) {
+    maxPriceInput.value = maximumPrice;
+}
+
+    currentSearch = params.get("search") || "";
+
+    if (headerSearch) {
+        headerSearch.value = currentSearch;
+    }
+
+    if (mobileSearch) {
+        mobileSearch.value = currentSearch;
+    }
+
+    const urlSort = params.get("sort") || "";
         if (sortSelect && urlSort) {
             const validSortOptions = Array.from(sortSelect.options)
                 .map(option => option.value);
@@ -502,10 +529,13 @@ document.addEventListener("DOMContentLoaded", () => {
     function applyProductFilters() {
         let filtered = applySearch();
 
-        // URL category filter.
-        if (urlCategory) {
-            filtered = filtered.filter(matchesURLCategory);
-        }
+       // URL brand filter.
+if (urlBrand) {
+    filtered = filtered.filter(product =>
+        String(product.brand || "").trim().toLowerCase() ===
+        urlBrand.trim().toLowerCase()
+    );
+}
 
         // Checkbox category filters.
         if (selectedCategories.length) {
