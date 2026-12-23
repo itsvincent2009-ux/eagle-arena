@@ -765,7 +765,7 @@
     ===================================== */
 
     async function initializeOrderDetails() {
-        const container = $("#orderDetailsContainer");
+       const container = $("#adminOrderDetails");
 
         if (!container) return;
 

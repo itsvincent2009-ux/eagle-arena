@@ -256,6 +256,11 @@ const Admin = (() => {
     async function getOrders() {
         return API.get("/orders/admin/");
     }
+    async function getOrder(orderId) {
+    validateId(orderId, "Order ID");
+
+    return API.get(`/orders/${encodeURIComponent(orderId)}/`);
+}
 
     async function updateOrderStatus(orderId, status) {
         validateId(orderId, "Order ID");
@@ -347,11 +352,11 @@ const Admin = (() => {
         updateCategory,
         deleteCategory,
 
-        // Orders
-        getOrders,
-        updateOrderStatus,
-        ORDER_STATUSES,
-
+       // Orders
+getOrders,
+getOrder,
+updateOrderStatus,
+ORDER_STATUSES,
         // Customers
         getCustomers
     };
