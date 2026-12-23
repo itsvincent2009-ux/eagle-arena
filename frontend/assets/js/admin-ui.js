@@ -127,6 +127,27 @@
             0
         );
     }
+        function getOrderProducts(order) {
+        const items = Array.isArray(order?.items) ? order.items : [];
+
+        if (!items.length) {
+            return "No products recorded";
+        }
+
+        return items.map(item => {
+           const name = escapeHTML(item.product_name || item.name || "Product");
+            const quantity = Number(item.quantity || 0);
+
+            return `${name} × ${quantity}`;
+        }).join("<br>");
+    }
+
+    function getPaymentInfo(order) {
+        const method = order?.payment_method || "Not specified";
+        const paymentStatus = order?.payment_status || "Pending";
+
+        return `${method} — ${paymentStatus}`;
+    }
 
     function getStatusClass(status) {
         return String(status || "pending")
@@ -640,84 +661,87 @@
        ORDERS TABLE
     ===================================== */
 
-    async function loadOrdersTable() {
-        const tableBody = $("#adminOrdersTable");
+   async function loadOrdersTable() {
+    const tableBody = $("#adminOrdersTable");
 
-        if (!tableBody) return;
+    if (!tableBody) return;
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="7">Loading orders...</td>
+        </tr>
+    `;
+
+    try {
+        const response = await Admin.getOrders();
+        const orders = getList(response);
+
+        if (!orders.length) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7">No orders found.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = orders.map(order => `
+            <tr>
+                <td>${escapeHTML(getOrderNumber(order))}</td>
+
+                <td>${escapeHTML(getCustomerName(order))}</td>
+
+                <td>
+                    ${getOrderProducts(order)}
+                </td>
+
+                <td>${formatDate(order.created_at || order.date_created)}</td>
+
+                <td>${formatCurrency(getOrderTotal(order))}</td>
+
+                <td>${escapeHTML(getPaymentInfo(order))}</td>
+
+                <td>
+                    <span class="status-badge ${getStatusClass(order.status)}">
+                        ${escapeHTML(order.status || "Pending")}
+                    </span>
+                </td>
+
+                <td>
+                    <a
+                        href="order-details.html?id=${encodeURIComponent(getOrderId(order))}"
+                        class="btn btn-sm btn-outline-primary"
+                    >
+                        View
+                    </a>
+
+                    <select
+                        class="form-select form-select-sm mt-2"
+                        data-order-status="${escapeHTML(getOrderId(order))}"
+                    >
+                        ${ORDER_STATUSES.map(status => `
+                            <option
+                                value="${status}"
+                                ${status === order.status ? "selected" : ""}
+                            >
+                                ${status.replace(/_/g, " ")}
+                            </option>
+                        `).join("")}
+                    </select>
+                </td>
+            </tr>
+        `).join("");
+
+    } catch (error) {
+        console.error("Orders loading failed:", error);
 
         tableBody.innerHTML = `
             <tr>
-                <td colspan="7">Loading orders...</td>
+                <td colspan="7">Unable to load orders.</td>
             </tr>
         `;
-
-        try {
-            const response = await Admin.getOrders();
-            const orders = getList(response);
-
-            if (!orders.length) {
-                tableBody.innerHTML = `
-                    <tr>
-                        <td colspan="7">No orders found.</td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tableBody.innerHTML = orders.map(order => `
-                <tr>
-                    <td>${escapeHTML(getOrderNumber(order))}</td>
-
-                    <td>${escapeHTML(getCustomerName(order))}</td>
-
-                    <td>${formatCurrency(getOrderTotal(order))}</td>
-
-                    <td>
-                        <span class="status-badge ${getStatusClass(order.status)}">
-                            ${escapeHTML(order.status || "Pending")}
-                        </span>
-                    </td>
-
-                    <td>${formatDate(order.created_at || order.date_created)}</td>
-
-                    <td>
-                        <a
-                            href="order-details.html?id=${encodeURIComponent(getOrderId(order))}"
-                            class="btn btn-sm btn-outline-primary"
-                        >
-                            View
-                        </a>
-                    </td>
-
-                    <td>
-                        <select
-                            class="form-select form-select-sm"
-                            data-order-status="${escapeHTML(getOrderId(order))}"
-                        >
-                            ${ORDER_STATUSES.map(status => `
-                                <option
-                                    value="${status}"
-                                    ${status === order.status ? "selected" : ""}
-                                >
-                                    ${status.replace(/_/g, " ")}
-                                </option>
-                            `).join("")}
-                        </select>
-                    </td>
-                </tr>
-            `).join("");
-
-        } catch (error) {
-            console.error("Orders loading failed:", error);
-
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="7">Unable to load orders.</td>
-                </tr>
-            `;
-        }
     }
-
+}
     /* =====================================
        ORDER STATUS UPDATE
     ===================================== */
