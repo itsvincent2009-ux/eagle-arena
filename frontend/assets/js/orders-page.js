@@ -216,6 +216,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     <div class="order-bottom">
 
+    <div class="order-total">
+
+        <small>Order Total</small>
+
+        <strong>
+            ${formatPrice(total)}
+        </strong>
+
+    </div>
+
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+
+        <span class="text-muted small">
+            <i class="fa-solid fa-truck me-1"></i>
+            Pay on Delivery
+        </span>
+
+        <a
+            href="order-details.html?id=${encodeURIComponent(orderId)}"
+            class="btn btn-sm btn-primary">
+
+            <i class="fa-solid fa-eye me-1"></i>
+            View Details
+
+        </a>
+
+    </div>
+
+</div>
+
                         <div class="order-total">
 
                             <small>Order Total</small>
